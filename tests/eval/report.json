@@ -1,0 +1,14 @@
+{
+  "kind": "deterministic-fixture-not-model-benchmark",
+  "cases": 2,
+  "recallAt5": 1,
+  "citationCorrectness": 1,
+  "answerCorrectness": 1,
+  "outOfDomainRejection": 1,
+  "insufficientEvidenceHandling": 1,
+  "latencyMs": [
+    16,
+    7
+  ],
+  "processPeakRssKiB": 67796
+}

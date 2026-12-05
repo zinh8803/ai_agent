@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "startedAt": "2026-12-03T18:38:50.827Z",
+  "completedAt": "2026-12-03T18:38:50.977Z",
+  "mode": "lite",
+  "failure": null,
+  "hardware": {
+    "platform": "win32",
+    "arch": "x64",
+    "node": "v22.22.3",
+    "cpu": "Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz",
+    "logicalCpus": 12,
+    "totalMemoryBytes": 34100277248
+  },
+  "configuration": {
+    "chatModel": null,
+    "embeddingModel": null,
+    "documents": 32,
+    "contextLength": 4096,
+    "maxOutputTokens": 256,
+    "sampleCount": 5
+  },
+  "modelInfo": null,
+  "importMs": 103.68000000000006,
+  "medianMs": 4.202799999999797,
+  "p95Ms": 18.849099999999908,
+  "nodePeakRssBytes": 92692480,
+  "hostMinimumFreeMemoryBytes": 18623352832,
+  "ollamaResidencySamples": [],
+  "caveats": [
+    "First query may include model loading; later queries may benefit from caches.",
+    "Node RSS excludes Ollama/GPU. Host memory includes other applications. Ollama residency is sampled, not peak process/GPU usage.",
+    "Expected-port substring checks and citation counts are not comprehensive answer-quality evaluation.",
+    "A run on this host does not certify 8 GB or 16 GB minimum hardware."
+  ],
+  "samples": [
+    {
+      "index": 0,
+      "question": "What port does Service A0 listen on?",
+      "durationMs": 10.29950000000008,
+      "firstTokenMs": 7.963400000000092,
+      "answer": "Các đoạn kiến thức liên quan tìm thấy trong kho tài liệu (Lite Mode):\n\n- **service-0.md** — **Service A0**:\n # Service A0\n\nService A0 listens on port 4300.\n\nService A0 retains backups for 7 days.\n\nDịch vụ A0 lưu bản sao trong 7 ngày.\n\nBackups are local database snapshots. Copy the entire data directory to preserve source files as well. [1]\n\n- **service-1.md** — **Service A1**:\n # Service A1\n\nService A1 listens on port 4301.\n\nService A1 retains backups for 8 days.\n\nDịch vụ A1 lưu bản sao trong 8 ngày.\n\nBackups are local database snapshots. Copy the entire data directory to preserve source files as well. [2]\n\n- **service-2.md** — **Service A2**:\n # Service A2\n\nService A2 listens on port 4302.\n\nService A2 retains backups for 9 days.\n\nDịch vụ A2 lưu bản sao trong 9 ngày.\n\nBackups are local database snapshots. Copy the entire data directory to preserve source files as well. [3]\n\n- **service-3.md** — **Service A3**:\n # Service A3\n\nService A3 listens on port 4303.\n\nService A3 retains backups for 10 days.\n\nDịch vụ A3 lưu bản sao trong 10 ngày.\n\nBackups are local database snapshots. Copy the entire data directory to preserve source files as well. [4]\n\n- **service-4.md** — **Service A4**:\n # Service A4\n\nService A4 listens on port 4304.\n\nService A4 retains backups for 11 days.\n\nDịch vụ A4 lưu bản sao trong 11 ngày.\n\nBackups are local database snapshots. Copy the entire data directory to preserve source files as well. [5]",
+      "expectedPort": 4300,
+      "containsExpectedPort": true,
+      "verifiedCitations": 5,
+      "retrievedChunks": 5,
+      "insufficientEvidence": false,
+      "tokenUsage": {
+        "promptTokens": null,
+        "completionTokens": null
+      }
+    },
+    {
+      "index": 1,
+      "question": "What port does Service A1 listen on?",
+      "durationMs": 4.202799999999797,
+      "firstTokenMs": 3.1088999999999487,
+      "answer": "Các đoạn kiến thức liên quan tìm thấy trong kho tài liệu (Lite Mode):\n\n- **service-1.md** — **Service A1**:\n # Service A1\n\nService A1 listens on port 4301.\n\nService A1 retains backups for 8 days.\n\nDịch vụ A1 lưu bản sao trong 8 ngày.\n\nBackups are local database snapshots. Copy the entire data directory to preserve source files as well. [1]\n\n- **service-0.md** — **Service A0**:\n # Service A0\n\nService A0 listens on port 4300.\n\nService A0 retains backups for 7 days.\n\nDịch vụ A0 lưu bản sao trong 7 ngày.\n\nBackups are local database snapshots. Copy the entire data directory to preserve source files as well. [2]\n\n- **service-2.md** — **Service A2**:\n # Service A2\n\nService A2 listens on port 4302.\n\nService A2 retains backups for 9 days.\n\nDịch vụ A2 lưu bản sao trong 9 ngày.\n\nBackups are local database snapshots. Copy the entire data directory to preserve source files as well. [3]\n\n- **service-3.md** — **Service A3**:\n # Service A3\n\nService A3 listens on port 4303.\n\nService A3 retains backups for 10 days.\n\nDịch vụ A3 lưu bản sao trong 10 ngày.\n\nBackups are local database snapshots. Copy the entire data directory to preserve source files as well. [4]\n\n- **service-4.md** — **Service A4**:\n # Service A4\n\nService A4 listens on port 4304.\n\nService A4 retains backups for 11 days.\n\nDịch vụ A4 lưu bản sao trong 11 ngày.\n\nBackups are local database snapshots. Copy the entire data directory to preserve source files as well. [5]",
+      "expectedPort": 4301,
+      "containsExpectedPort": true,
+      "verifiedCitations": 5,
+      "retrievedChunks": 5,
+      "insufficientEvidence": false,
+      "tokenUsage": {
+        "promptTokens": null,
+        "completionTokens": null
+      }
+    },
+    {
+      "index": 2,
+      "question": "What port does Service A2 listen on?",
+      "durationMs": 4.186799999999948,
+      "firstTokenMs": 3.0091999999999643,
+      "answer": "Các đoạn kiến thức liên quan tìm thấy trong kho tài liệu (Lite Mode):\n\n- **service-2.md** — **Service A2**:\n # Service A2\n\nService A2 listens on port 4302.\n\nService A2 retains backups for 9 days.\n\nDịch vụ A2 lưu bản sao trong 9 ngày.\n\nBackups are local database snapshots. Copy the entire data directory to preserve source files as well. [1]\n\n- **service-0.md** — **Service A0**:\n # Service A0\n\nService A0 listens on port 4300.\n\nService A0 retains backups for 7 days.\n\nDịch vụ A0 lưu bản sao trong 7 ngày.\n\nBackups are local database snapshots. Copy the entire data directory to preserve source files as well. [2]\n\n- **service-1.md** — **Service A1**:\n # Service A1\n\nService A1 listens on port 4301.\n\nService A1 retains backups for 8 days.\n\nDịch vụ A1 lưu bản sao trong 8 ngày.\n\nBackups are local database snapshots. Copy the entire data directory to preserve source files as well. [3]\n\n- **service-3.md** — **Service A3**:\n # Service A3\n\nService A3 listens on port 4303.\n\nService A3 retains backups for 10 days.\n\nDịch vụ A3 lưu bản sao trong 10 ngày.\n\nBackups are local database snapshots. Copy the entire data directory to preserve source files as well. [4]\n\n- **service-4.md** — **Service A4**:\n # Service A4\n\nService A4 listens on port 4304.\n\nService A4 retains backups for 11 days.\n\nDịch vụ A4 lưu bản sao trong 11 ngày.\n\nBackups are local database snapshots. Copy the entire data directory to preserve source files as well. [5]",
+      "expectedPort": 4302,
+      "containsExpectedPort": true,
+      "verifiedCitations": 5,
+      "retrievedChunks": 5,
+      "insufficientEvidence": false,
+      "tokenUsage": {
+        "promptTokens": null,
+        "completionTokens": null
+      }
+    },
+    {
+      "index": 3,
+      "question": "What port does Service A0 listen on?",
+      "durationMs": 18.849099999999908,
+      "firstTokenMs": 17.474099999999908,
+      "answer": "Các đoạn kiến thức liên quan tìm thấy trong kho tài liệu (Lite Mode):\n\n- **service-0.md** — **Service A0**:\n # Service A0\n\nService A0 listens on port 4300.\n\nService A0 retains backups for 7 days.\n\nDịch vụ A0 lưu bản sao trong 7 ngày.\n\nBackups are local database snapshots. Copy the entire data directory to preserve source files as well. [1]\n\n- **service-1.md** — **Service A1**:\n # Service A1\n\nService A1 listens on port 4301.\n\nService A1 retains backups for 8 days.\n\nDịch vụ A1 lưu bản sao trong 8 ngày.\n\nBackups are local database snapshots. Copy the entire data directory to preserve source files as well. [2]\n\n- **service-2.md** — **Service A2**:\n # Service A2\n\nService A2 listens on port 4302.\n\nService A2 retains backups for 9 days.\n\nDịch vụ A2 lưu bản sao trong 9 ngày.\n\nBackups are local database snapshots. Copy the entire data directory to preserve source files as well. [3]\n\n- **service-3.md** — **Service A3**:\n # Service A3\n\nService A3 listens on port 4303.\n\nService A3 retains backups for 10 days.\n\nDịch vụ A3 lưu bản sao trong 10 ngày.\n\nBackups are local database snapshots. Copy the entire data directory to preserve source files as well. [4]\n\n- **service-4.md** — **Service A4**:\n # Service A4\n\nService A4 listens on port 4304.\n\nService A4 retains backups for 11 days.\n\nDịch vụ A4 lưu bản sao trong 11 ngày.\n\nBackups are local database snapshots. Copy the entire data directory to preserve source files as well. [5]",
+      "expectedPort": 4300,
+      "containsExpectedPort": true,
+      "verifiedCitations": 5,
+      "retrievedChunks": 5,
+      "insufficientEvidence": false,
+      "tokenUsage": {
+        "promptTokens": null,
+        "completionTokens": null
+      }
+    },
+    {
+      "index": 4,
+      "question": "What port does Service A1 listen on?",
+      "durationMs": 3.7142999999998665,
+      "firstTokenMs": 2.4139000000000124,
+      "answer": "Các đoạn kiến thức liên quan tìm thấy trong kho tài liệu (Lite Mode):\n\n- **service-1.md** — **Service A1**:\n # Service A1\n\nService A1 listens on port 4301.\n\nService A1 retains backups for 8 days.\n\nDịch vụ A1 lưu bản sao trong 8 ngày.\n\nBackups are local database snapshots. Copy the entire data directory to preserve source files as well. [1]\n\n- **service-0.md** — **Service A0**:\n # Service A0\n\nService A0 listens on port 4300.\n\nService A0 retains backups for 7 days.\n\nDịch vụ A0 lưu bản sao trong 7 ngày.\n\nBackups are local database snapshots. Copy the entire data directory to preserve source files as well. [2]\n\n- **service-2.md** — **Service A2**:\n # Service A2\n\nService A2 listens on port 4302.\n\nService A2 retains backups for 9 days.\n\nDịch vụ A2 lưu bản sao trong 9 ngày.\n\nBackups are local database snapshots. Copy the entire data directory to preserve source files as well. [3]\n\n- **service-3.md** — **Service A3**:\n # Service A3\n\nService A3 listens on port 4303.\n\nService A3 retains backups for 10 days.\n\nDịch vụ A3 lưu bản sao trong 10 ngày.\n\nBackups are local database snapshots. Copy the entire data directory to preserve source files as well. [4]\n\n- **service-4.md** — **Service A4**:\n # Service A4\n\nService A4 listens on port 4304.\n\nService A4 retains backups for 11 days.\n\nDịch vụ A4 lưu bản sao trong 11 ngày.\n\nBackups are local database snapshots. Copy the entire data directory to preserve source files as well. [5]",
+      "expectedPort": 4301,
+      "containsExpectedPort": true,
+      "verifiedCitations": 5,
+      "retrievedChunks": 5,
+      "insufficientEvidence": false,
+      "tokenUsage": {
+        "promptTokens": null,
+        "completionTokens": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "name": "local-knowledge-agent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local-first Knowledge AI Agent Runtime powered by Ollama and SQLite",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=10.0.0"
+  },
+  "scripts": {
+    "build": "pnpm -r --if-present build",
+    "typecheck": "pnpm -r --if-present typecheck && tsc -p scripts/tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint .",
+    "verify": "pnpm build && pnpm lint && pnpm typecheck && pnpm test",
+    "format": "prettier --write \"**/*.{ts,tsx,js,json,md,yaml,yml}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,json,md,yaml,yml}\"",
+    "lka": "node packages/cli/dist/bin.js",
+    "dev:server": "pnpm --filter @lka/server dev",
+    "dev:web": "pnpm --filter @lka/web dev",
+    "start": "pnpm --filter @lka/server start",
+    "docs:dev": "pnpm --filter @lka/docs dev",
+    "docs:build": "pnpm --filter @lka/docs build",
+    "benchmark": "tsx scripts/benchmark.ts",
+    "release:pack": "node scripts/pack-release.mjs",
+    "release:smoke": "node scripts/smoke-release.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.21.0",
+    "@types/node": "^22.13.5",
+    "eslint": "^9.21.0",
+    "prettier": "^3.5.2",
+    "tsx": "^4.19.3",
+    "typescript": "^5.7.3",
+    "typescript-eslint": "^8.25.0",
+    "vitest": "^3.0.7"
+  },
+  "packageManager": "pnpm@11.5.1"
+}

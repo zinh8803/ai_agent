@@ -1,0 +1,10 @@
+[
+  {
+    "term": "FTS5",
+    "definition": "SQLite full-text search used by Lite Mode."
+  },
+  {
+    "term": "Knowledge Base",
+    "definition": "Kho kiến thức cô lập gồm tài liệu và các đoạn đã lập chỉ mục."
+  }
+]

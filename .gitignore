@@ -1,0 +1,17 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.env
+.env.local
+.lka-data/
+.phase4-preview/
+*.db
+*.db-shm
+*.db-wal
+.DS_Store
+Thumbs.db
+
+apps/docs/.vitepress/cache/
+release/
+.phase5-preview/

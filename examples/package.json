@@ -1,0 +1,16 @@
+{
+  "name": "@lka/examples",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "sdk": "tsx standalone.ts",
+    "tool": "tsx custom-tool.ts",
+    "pack": "tsx domain-pack.ts"
+  },
+  "dependencies": {
+    "@lka/sdk": "workspace:*",
+    "zod": "^3.24.2"
+  }
+}

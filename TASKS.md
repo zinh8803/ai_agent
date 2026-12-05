@@ -1,0 +1,127 @@
+# TASKS — LocalKnowledge Agent
+
+Bảng theo dõi tiến độ thực thi dự án theo [IMPLEMENTATION_PLAN.md](./IMPLEMENTATION_PLAN.md).
+
+**Quy ước trạng thái:**
+- `[ ]` Chưa thực hiện
+- `[/]` Đang thực hiện
+- `[x]` Hoàn thành *(chỉ đánh dấu khi đã pass lint, typecheck, test và build liên quan)*
+
+---
+
+## Phase 0 — Chuẩn bị & Kế hoạch
+
+- [x] Đọc và phân tích toàn bộ đặc tả [feature.md](./feature.md)
+- [x] Kiểm tra môi trường local (`Node v22.22.3`, `pnpm 11.5.1`, `git 2.54.0`) và tương thích dependency
+- [x] Tạo [ARCHITECTURE.md](./ARCHITECTURE.md)
+- [x] Tạo [IMPLEMENTATION_PLAN.md](./IMPLEMENTATION_PLAN.md)
+- [x] Tạo [TASKS.md](./TASKS.md)
+
+---
+
+## Phase 1 — Core MVP (CLI + FTS5 + Ollama + Citation)
+
+### 1.1. Monorepo & Tooling
+- [x] Khởi tạo `pnpm-workspace.yaml`, `package.json` gốc, `tsconfig.base.json`, `tsconfig.json`
+- [x] Cấu hình ESLint (flat config) + Prettier + Vitest workspace
+- [x] Tạo `.gitignore`, `.env.example`, `LICENSE` (MIT)
+
+### 1.2. `packages/shared`
+- [x] Định nghĩa domain types (KB, Document, Chunk, Agent, Conversation, Message, Citation, Run, Step, Settings)
+- [x] Định nghĩa port interfaces (`ChatProvider`, `EmbeddingProvider`, `StorageRepositories`, `Retriever`, `CitationEngine`, `EventManager`, `TokenCounter`, `Logger`)
+- [x] Tạo error hierarchy chuẩn hóa và Zod schemas dùng chung
+- [x] Triển khai `TokenCounter` ước lượng chính xác cho tiếng Việt & tiếng Anh + unit tests
+
+### 1.3. `packages/storage`
+- [x] Thiết lập SQLite connection (`better-sqlite3`, WAL mode, `foreign_keys = ON`)
+- [x] Xây dựng migration runner và `0001_initial.sql` (14 bảng + FTS5 + indexes + FK cascade)
+- [x] Triển khai repositories: KnowledgeBase, Document, Chunk, Agent, Conversation, Message, Citation, Run, Settings
+- [x] Triển khai Local File Storage với bảo vệ path traversal
+- [x] Viết integration tests (CRUD, cascade delete, cô lập tuyệt đối `knowledge_base_id`)
+
+### 1.4. `packages/providers` (`MODEL-001`)
+- [x] Triển khai `OllamaClient` (health check, list models, show model, pull model có xác nhận, timeout, `AbortSignal`)
+- [x] Triển khai `OllamaChatProvider` (generate + stream + xử lý Qwen3 thinking)
+- [x] Thông báo hướng dẫn rõ ràng khi Ollama chưa chạy hoặc chưa tải model
+- [x] Viết unit & integration tests (mock Ollama HTTP server, streaming, cancellation, error handling)
+
+### 1.5. `packages/knowledge` (`DOC-001`, `KNOW-001`)
+- [x] Triển khai `TxtLoader` và `MarkdownLoader` (giữ metadata heading)
+- [x] Triển khai `TextNormalizer` (Unicode NFC, whitespace, line endings)
+- [x] Triển khai `ChunkingEngine` (`chunkSize=512`, `overlap=64`, heading/paragraph/sentence aware, metadata đầy đủ)
+- [x] Triển khai `DocumentIngestionService` (validate, SHA-256 dedup, 7 trạng thái, transaction lưu DB & FTS5)
+- [x] Viết unit tests cho Chunking Engine và integration tests cho Ingestion pipeline
+
+### 1.6. `packages/retrieval` (`KNOW-002` — FTS5)
+- [x] Triển khai query sanitizer & `Fts5KeywordRetriever` (BM25, lọc theo `knowledge_base_id`)
+- [x] Viết unit & integration tests (từ khóa chính xác, tiếng Việt có dấu, cô lập KB)
+
+### 1.7. `packages/citations` (`CORE-004`)
+- [x] Triển khai prompt source formatter (`[1]`, `[2]`, ...) và response citation parser
+- [x] Triển khai `CitationVerifier` đối chiếu với retrieved chunks & SQLite DB
+- [x] Viết unit tests (citation hợp lệ, citation bịa đặt, citation ngoài tập truy xuất)
+
+### 1.8. `packages/core` (`CORE-001` — MVP Runtime)
+- [x] Triển khai `EventManager` và Lifecycle state machine
+- [x] Triển khai `ContextBuilder` (chống prompt injection, tách system/source data)
+- [x] Triển khai `AgentRuntime` (hỗ trợ Lite Mode và Standard Mode basic RAG, streaming, timeout, `AbortSignal`, lưu lịch sử & runs)
+- [x] Viết unit tests cho Lifecycle, ContextBuilder và Cancellation
+
+### 1.9. `packages/sdk` (MVP Wiring) & `packages/cli`
+- [x] Tạo `createLocalKnowledgeRuntime()` composition root (DI) trong `packages/sdk`
+- [x] Xây dựng CLI (`status`, `kb`, `doc`, `agent`, `ask` với `--stream`, `--lite`, Ctrl+C cancel)
+- [x] Viết E2E test luồng CLI đầy đủ (import -> ask -> citation -> delete -> verify không còn truy xuất)
+- [x] Viết `README.md` hướng dẫn cài đặt & sử dụng Phase 1
+
+### 1.10. Phase 1 Gate
+- [x] Chạy và pass: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` (`pnpm verify` — 8 test suites / 24 tests pass)
+
+---
+
+## Phase 2 — Knowledge Engine
+
+- [x] Triển khai `OllamaEmbeddingProvider` (batch embedding, cache, `AbortSignal`)
+- [x] Tích hợp `sqlite-vec` trong `packages/storage` + cô lập theo embedding model version + rebuild index
+- [x] Triển khai `SemanticRetriever` và `HybridRetriever` (Reciprocal Rank Fusion, dedup, top K)
+- [x] Thêm interface `Reranker` (tùy chọn) và query cache gắn `(knowledge_base_id, index_version)`
+- [x] Bổ sung Document Loaders: PDF (text layer + `page_number`), DOCX, JSON, CSV, HTML
+- [x] Triển khai Incremental Indexing & Background Queue trên bảng `indexing_jobs` (retry, progress)
+- [x] Viết unit & integration tests cho Phase 2 (vector, hybrid, loaders, rebuild index)
+- [x] Pass Phase 2 Gate (`lint`, `typecheck`, `test`, `build` — 9 test suites / 30 tests pass)
+
+---
+
+## Phase 3 — Agent Intelligence
+
+- [x] Triển khai `packages/domain`: `DomainGuard` (5 phân loại câu hỏi + Strict Mode; offline lexical policy, SDK/Core wiring, 45/45 tests pass)
+- [x] Triển khai Query Rewrite và Multi-step Retrieval Loop (giới hạn `maxRetrievalAttempts`, chống lặp vô hạn)
+- [x] Triển khai `packages/validation`: `EvidenceValidator` (pre-generation & post-generation verification)
+- [x] Triển khai `packages/tools`: `ToolRegistry`, Zod validation, permission & timeout guard, 5 read-only tools mặc định
+- [x] Triển khai `packages/memory`: Short-term sliding window theo token budget, Conversation summary, export/regenerate
+- [x] Hoàn thiện `AgentMode` trong `packages/core` và lưu chi tiết `agent_runs` / `agent_run_steps` (không lưu private CoT)
+- [x] Xây dựng AI Evaluation Harness (`tests/eval/`) đo Recall@K, citation correctness, OOD rejection, latency, peak RAM
+- [x] Pass Phase 3 Gate (`lint`, `typecheck`, `test`, `build`)
+
+---
+
+## Phase 4 — Web Application & REST API
+
+- [x] Xây dựng `apps/server` (Hono): 8 nhóm endpoint theo Section 22 (Domain Pack mutations trả 501 đến Phase 5)
+- [x] Tích hợp Zod validation, Error response thống nhất và tài liệu OpenAPI (`/api/openapi.json`)
+- [x] Triển khai bảo mật API (bind `127.0.0.1`, Origin/CORS, upload limits, optional LAN auth) và SSE abort-on-disconnect
+- [x] Khởi tạo `apps/web` (React + Vite + Tailwind + shadcn/ui, Dark/Light mode, VI/EN)
+- [x] Xây dựng 7 màn hình: Dashboard, Chat, Knowledge Base, Agent Builder, Runtime Inspector, Settings, About
+- [x] Kiểm thử API integration, frontend build, XSS sanitization và full E2E flow
+- [x] Pass Phase 4 Gate (`lint`, `typecheck`, `test`, `build` — 17 suites / 61 tests)
+
+---
+
+## Phase 5 — Open Source Release
+
+- [ ] Hoàn thiện public API và TypeScript declarations của `packages/sdk` (chạy độc lập không cần HTTP/Web)
+- [ ] Triển khai hoàn chỉnh Domain Pack System (`PACK-001`: manifest, import/export, bảo mật zip-slip/size/executable)
+- [ ] Tạo `domain-packs/example/` và các ví dụ trong `examples/`
+- [ ] Xây dựng tài liệu VitePress (`apps/docs`)
+- [ ] Tạo `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`, `.github/FUNDING.yml`, `.github/workflows/ci.yml`
+- [ ] Viết và chạy benchmark thực tế (Lite Mode 8 GB RAM / Standard Mode 16 GB RAM)
+- [ ] Nghiệm thu 100% tiêu chí MVP (Section 29) và pass toàn bộ CI matrix

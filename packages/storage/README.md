@@ -1,0 +1,9 @@
+# @lka/storage
+
+LocalKnowledge Agent storage implementation package.
+
+Part of the LocalKnowledge Agent workspace, version 0.1.0, MIT licensed. Node.js 20+; ESM only. Public declarations are included in `dist/`. This package has not been published to npm by the local release workflow.
+
+Use `@lka/sdk` as the application entry point. It runs without an HTTP server or browser. Runtime and source documents stay local by default; providers may change that boundary when explicitly configured.
+
+Build from the repository root with `pnpm install` and `pnpm build`. See root README.md and apps/docs for installation, API, security, Domain Packs and known limits. Local packages are created with `pnpm release:pack`; all @lka dependencies must be available at matching versions.

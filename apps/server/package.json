@@ -1,0 +1,21 @@
+{
+  "name": "@lka/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "dev": "tsx watch src/main.ts",
+    "start": "node dist/main.js"
+  },
+  "dependencies": {
+    "@lka/sdk": "workspace:*",
+    "@lka/shared": "workspace:*",
+    "hono": "^4.7.0",
+    "@hono/node-server": "^1.19.0",
+    "zod": "^3.24.2",
+    "zod-to-json-schema": "^3.24.0"
+  },
+  "devDependencies": {}
+}

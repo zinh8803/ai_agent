@@ -1,0 +1,26 @@
+{
+  "id": "local-runtime-guide",
+  "name": "Local Runtime Guide",
+  "version": "1.0.0",
+  "description": "A bilingual, offline example pack for LocalKnowledge Agent.",
+  "author": "LocalKnowledge Agent contributors",
+  "license": "MIT",
+  "supportedLanguages": [
+    "vi",
+    "en"
+  ],
+  "runtimeCompatibility": "^0.1.0",
+  "knowledgeDirectory": "knowledge",
+  "instructionsPath": "instructions.md",
+  "defaultPolicies": {
+    "mode": "lite",
+    "strictDomainMode": true,
+    "requireCitations": true,
+    "allowGeneralKnowledge": false,
+    "enabledTools": [
+      "search_knowledge",
+      "read_document",
+      "search_glossary"
+    ]
+  }
+}
