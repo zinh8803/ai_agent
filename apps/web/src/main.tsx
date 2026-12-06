@@ -45,6 +45,7 @@ import { Button } from './button';
 import { AiSetupGuide, EffortSelect, ModelSelect } from './ai-config';
 import './style.css';
 import { PAGE_PATHS, pageFromPath, type Page } from './navigation';
+import { QualityReport, SourceViewer } from './document-inspection';
 
 const MarkdownContent = lazy(() => import('./markdown'));
 type Lang = 'vi' | 'en';
@@ -184,7 +185,7 @@ function App() {
   }, [language]);
   const kbs = useData<KnowledgeBase[]>('/knowledge-bases', version, [], onError);
   const agents = useData<Agent[]>('/agents', version, [], onError);
-  const runs = useData<AgentRun[]>('/runs', version, [], onError, page === 'runs' ? 3000 : 0);
+  const runs = useData<AgentRun[]>('/runs', version, [], onError);
   return (
     <div className="app-shell">
       <aside className={menu ? 'sidebar open' : 'sidebar'}>
@@ -283,7 +284,7 @@ function App() {
           {page === 'knowledge' && <Knowledge {...{ t, version, onError, kbs, act, refresh }} />}
           {page === 'agents' && <Agents {...{ t, agents, kbs, act, refresh }} />}
           {page === 'chat' && <Chat {...{ t, agents, version, onError, act, refresh }} />}
-          {page === 'runs' && <Runs {...{ t, runs, act, refresh }} />}
+          {page === 'runs' && <Runs {...{ t, version, onError, act, refresh }} />}
           {page === 'settings' && <Preferences {...{ t, version, onError, act, refresh }} />}
           {page === 'about' && (
             <>
@@ -698,7 +699,7 @@ function Knowledge({
                               )
                             }
                           >
-                            {t('Preview', 'Xem')}
+                            {t('Preview & check', 'Xem & kiểm tra')}
                           </Button>
                           <Button
                             variant="ghost"
@@ -904,6 +905,7 @@ function Knowledge({
       {preview && (
         <Modal title={preview.doc.name} close={() => setPreview(null)}>
           <h3>{t('Document text', 'Nội dung tài liệu')}</h3>
+          <QualityReport documentId={preview.doc.id} knowledgeBaseId={preview.doc.knowledgeBaseId} t={t} />
           <pre className="document-preview">{preview.doc.extractedText}</pre>
           <h3>{t('Indexed chunks', 'Các đoạn đã lập chỉ mục')}</h3>
           {preview.chunks.map((chunk) => (
@@ -1699,19 +1701,7 @@ function Chat({
           title={`[${citation.citationIndex}] ${citation.documentName}`}
           close={() => setCitation(null)}
         >
-          <Badge>
-            {citation.verified
-              ? t('Verified source', 'Nguồn đã xác minh')
-              : t('Unverified', 'Chưa xác minh')}
-          </Badge>
-          <p>
-            {citation.heading}
-            {citation.pageNumber ? ` · Page ${citation.pageNumber}` : ''}
-          </p>
-          <blockquote>{citation.excerpt}</blockquote>
-          <small>
-            {t('Chunk', 'Đoạn')}: {citation.chunkId}
-          </small>
+          <SourceViewer key={citation.chunkId} citation={citation} knowledgeBaseId={agents.find(agent => agent.id === agentId)?.knowledgeBaseId ?? ''} t={t} />
         </Modal>
       )}
     </>
@@ -1720,16 +1710,26 @@ function Chat({
 
 function Runs({
   t,
-  runs,
+  version,
+  onError,
   act,
   refresh
 }: {
   t: Translate;
-  runs: AgentRun[];
+  version: number;
+  onError: (message: string) => void;
   act: Action;
   refresh: () => void;
 }) {
   const [detail, setDetail] = useState<{ run: AgentRun; steps: AgentRunStep[] } | null>(null);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const result = useData<{ items: AgentRun[]; total: number; page: number; pageSize: number } | null>(
+    `/runs/page?page=${page}&pageSize=${pageSize}`, version, null, onError, 3000
+  );
+  const runs = result?.items ?? [];
+  const currentPage = result?.page ?? page;
+  const totalPages = Math.max(1, Math.ceil((result?.total ?? 0) / pageSize));
   return (
     <>
       <div className="page-heading">
@@ -1748,6 +1748,16 @@ function Runs({
           {t('Refresh', 'Làm mới')}
         </Button>
       </div>
+      <nav className="toolbar" aria-label={t('Run history pagination', 'Phân trang lịch sử chạy')}>
+        <label>{t('Rows per page', 'Số dòng mỗi trang')}{' '}
+          <select value={pageSize} onChange={event => { setPageSize(Number(event.target.value)); setPage(1); }}>
+            {[10, 20, 50].map(size => <option key={size} value={size}>{size}</option>)}
+          </select>
+        </label>
+        <span role="status">{result ? `${t('Page', 'Trang')} ${currentPage}/${totalPages} · ${result.total} ${t('runs', 'lượt chạy')}` : t('Loading…', 'Đang tải…')}</span>
+        <Button variant="outline" disabled={!result || currentPage <= 1} onClick={() => setPage(currentPage - 1)}>{t('Previous', 'Trước')}</Button>
+        <Button variant="outline" disabled={!result || currentPage >= totalPages} onClick={() => setPage(currentPage + 1)}>{t('Next', 'Sau')}</Button>
+      </nav>
       <section className="panel table-wrap">
         <table>
           <thead>
@@ -1806,7 +1816,7 @@ function Runs({
             ))}
           </tbody>
         </table>
-        {!runs.length && (
+        {result && !runs.length && (
           <Empty
             title={t('No executions yet', 'Chưa có lần thực thi')}
             detail={t(

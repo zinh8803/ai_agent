@@ -1024,6 +1024,14 @@ class SqliteRunRepository implements RunRepository {
     }));
   }
 
+  public listPage(page: number, pageSize: number) {
+    const { total } = this.db.prepare('SELECT COUNT(*) AS total FROM agent_runs').get() as { total: number };
+    const currentPage = Math.min(page, Math.max(1, Math.ceil(total / pageSize)));
+    const rows = this.db.prepare('SELECT id FROM agent_runs ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?')
+      .all(pageSize, (currentPage - 1) * pageSize) as Array<{ id: string }>;
+    return { items: rows.map(row => this.findById(row.id)!).filter(Boolean), total, page: currentPage, pageSize };
+  }
+
   public listRecent(limit = 50): AgentRun[] {
     const rows = this.db
       .prepare('SELECT id FROM agent_runs ORDER BY created_at DESC LIMIT ?')

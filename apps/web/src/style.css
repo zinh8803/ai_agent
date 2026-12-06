@@ -1085,3 +1085,18 @@ blockquote {
     font-size: 0.625rem;
   }
 }
+.source-context {
+  max-height: 55vh;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.8;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.source-context mark {
+  background: #facc15;
+  color: #1c1917;
+  border-radius: 3px;
+}

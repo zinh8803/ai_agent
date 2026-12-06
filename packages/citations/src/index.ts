@@ -148,3 +148,4 @@ export class CitationEngine implements CitationEnginePort {
     };
   }
 }
+export * from './source-context.js';

@@ -5,3 +5,11 @@ Choose a knowledge base for each subject, upload readable TXT, Markdown, DOCX or
 Use official documentation, licensed textbooks, public datasets or your authorized internal documents. Check licensing, version and update dates before importing. The runtime does not scrape websites automatically or provide OCR for scanned PDFs. Export a Domain Pack to share a curated collection with instructions and glossary.
 
 Start with [Quickstart](./quickstart), inspect [Domain Packs](./domain-packs), or use [Troubleshooting](./troubleshooting) when extracted text or citations are incomplete.
+
+## Inspect sources and document quality
+
+In chat, click an answer citation to see the highlighted source passage, surrounding text and page/heading when available. **Go to highlighted passage** returns to the selection. This shows extracted text, not the original PDF layout, and does not prove every AI claim. Ask again for a fresh citation after reindexing or deleting a source.
+
+Open **Knowledge → choose a knowledge base → Preview & check** on a document. The report shows character and passage counts and warns about empty/short text, replacement/control characters, repeated passages, matching documents within the same knowledge base and invalid passage positions. Use **Check again** to refresh. OCR scanned files externally or export encoding-damaged files again before importing and reindexing.
+
+These checks run locally without a model or API fees. Warnings need human review; they never edit/delete files and cannot guarantee detection of every missing page or factual error.

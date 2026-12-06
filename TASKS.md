@@ -140,3 +140,6 @@ Bảng theo dõi tiến độ thực thi dự án theo [IMPLEMENTATION_PLAN.md](
 - [x] Mức Low/Medium/High/Tùy chỉnh lưu theo trợ lý, áp dụng giới hạn nguồn/ngữ cảnh/đầu ra; hướng dẫn cho người mới, select model local và tải có tiến độ/dừng; verify131/131, HTTP Low16.4s/2nguồn/1citation. Chưa QA tương tác trình duyệt do công cụ không kết nối được.
 - [x] Đặt Low/Medium/High ngay khung chat cạnh nút Gửi; ghi đè theo yêu cầu cho gửi/tạo lại, không đổi cấu hình trợ lý; verify131/131.
 - [x] URL riêng cho7màn hình, điều hướng History API; docs đủ trang/menu tiếng Việt, giữ locale khi chuyển mục; verify133/133 và HTTP19đường dẫn pass.
+- [x] Mở citation đúng đoạn, tô sáng và ngữ cảnh; báo nguồn cũ không còn khớp, cô lập KB; kiểm thử offset Unicode và HTTP sau reindex.
+- [x] Kiểm tra chất lượng văn bản local và trùng tài liệu cùng KB, hướng dẫn song ngữ; full verify140/140 pass.
+- [x] Phân trang lịch sử chạy từ SQLite,10/20/50 dòng, Trước/Sau và tổng lượt; giữ chi tiết/hủy/làm mới, verify141/141 và live HTTP hai trang khác nhau.

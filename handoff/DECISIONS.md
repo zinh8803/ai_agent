@@ -88,3 +88,10 @@ Các quyết định kỹ thuật đã chốt để giữ tính nhất quán xuy
 ## ADR-015: App URLs and documentation locales
 - Lightweight History API routing maps each top-level app page to a stable path; popstate supports back/forward and initialization supports direct access. Server SPA fallback remains separate from API/docs handling.
 - VitePress locales own their navigation and content. Vietnamese internal links must stay under /vi/, with a corresponding English page for language switching. App docs entry uses its selected UI language. No automatic redirects overriding explicit document URLs.
+
+## Source inspection and document quality — 2026-12-06
+- Citation viewer resolves current chunk offsets against the scoped document; shows highlighted extracted text and up to800characters before/after, page/heading/version. Invalid offsets show indexed text with an explicit limitation; missing/stale chunk returns404 rather than guessing a source.
+- Document inspection is deterministic and read-only: empty/short text, replacement/control characters, repeated long paragraphs, normalized same-KB duplicates and invalid chunk positions. No semantic accuracy/completeness score, OCR, model invocation or automatic deletion. Shared contracts, SDK and scoped HTTP routes; bilingual web/docs.
+
+## Run history pagination — 2026-12-06
+- Added bounded SQL pagination through RunRepository.listPage and GET /api/runs/page; legacy GET /api/runs retains its array contract. Order by created_at DESC,id DESC for deterministic ties, clamp out-of-range pages. The web requests only its selected page,10/20/50 rows, with previous/next, total and3s polling. Live inserts can shift offset-based pages on refresh.

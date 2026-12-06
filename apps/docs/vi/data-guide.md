@@ -54,3 +54,11 @@ pnpm lka pack import example.zip
 ```
 
 Export pack xuất gói gốc, không xuất lịch sử chat hoặc các chỉnh sửa sau khi cài. Gỡ pack xóa KB và dữ liệu liên quan. Backup SQLite trong Settings không bao gồm file nguồn; muốn sao lưu đầy đủ, dừng runtime và sao chép toàn bộ dataDir.
+
+## Đối chiếu nguồn và kiểm tra tài liệu
+
+Trong chat, bấm citation của câu trả lời để mở đoạn nguồn được tô sáng, kèm văn bản trước/sau và trang/tiêu đề nếu có. Nút **Đến đoạn tô sáng** đưa bạn trở lại đoạn đó. Đây là văn bản trích xuất, không phải bố cục PDF gốc và không chứng minh mọi nhận định của AI đều đúng. Nếu tài liệu đã được lập lại chỉ mục hoặc xóa, hãy hỏi lại để có citation mới.
+
+Vào **Kho kiến thức → chọn kho → Xem & kiểm tra** ở tài liệu. Báo cáo hiển thị số ký tự, số đoạn đã lập chỉ mục và cảnh báo văn bản rỗng/quá ngắn, ký tự lỗi, đoạn lặp, tài liệu trùng trong cùng kho hoặc vị trí đoạn không khớp. Bấm **Kiểm tra lại** để cập nhật. File scan cần OCR bằng công cụ riêng trước khi nhập; file lỗi mã hóa nên xuất lại rồi lập lại chỉ mục.
+
+Các kiểm tra chạy local, không gọi model và không mất phí API. Cảnh báo là dấu hiệu cần xem lại, không tự sửa/xóa file và không bảo đảm phát hiện mọi trang bị thiếu hay nội dung sai.

@@ -2,11 +2,12 @@ import { ToolRegistry, registerReadTools } from '@lka/tools';
 import { ConversationMemory } from '@lka/memory';
 import { EvidenceValidator } from '@lka/validation';
 import path from 'node:path';
-import { CitationEngine } from '@lka/citations';
+import { CitationEngine, buildSourceContext } from '@lka/citations';
 import { AgentRuntime } from '@lka/core';
 import { DomainGuard, QuestionInterpreter } from '@lka/domain';
 import {
   BackgroundIndexingQueue,
+  inspectDocumentQuality,
   DocumentIngestionService,
   type IngestBufferInput,
   type IngestResult,
@@ -86,6 +87,19 @@ export interface LocalKnowledgeRuntimeConfig {
 }
 
 export class LocalKnowledgeRuntime {
+  public getDocumentSource(knowledgeBaseId: string, documentId: string, chunkId: string) {
+    const document = this.repositories.documents.listByKnowledgeBase(knowledgeBaseId).find(item => item.id === documentId);
+    const chunk = this.repositories.chunks.findByIds(knowledgeBaseId, [chunkId]).find(item => item.documentId === documentId);
+    if (!document || !chunk) throw new NotFoundError('Document source', chunkId);
+    return buildSourceContext(document, chunk);
+  }
+
+  public inspectDocument(knowledgeBaseId: string, documentId: string) {
+    const peers = this.repositories.documents.listByKnowledgeBase(knowledgeBaseId);
+    const document = peers.find(item => item.id === documentId);
+    if (!document) throw new NotFoundError('Document', documentId);
+    return inspectDocumentQuality(document, this.repositories.chunks.listByDocument(knowledgeBaseId, documentId), peers);
+  }
   public readonly dataDir: string;
   public readonly repositories: StorageRepositories;
   public readonly chatProvider: ChatProvider;

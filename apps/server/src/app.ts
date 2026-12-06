@@ -377,6 +377,14 @@ export function createApp(runtime: LocalKnowledgeRuntime, options: ServerOptions
     const doc = document(c);
     return c.json(repos.chunks.listByDocument(doc.knowledgeBaseId, doc.id));
   });
+  route('GET', '/api/documents/:id/source', empty, (c) => {
+    const doc = document(c);
+    return c.json(runtime.getDocumentSource(doc.knowledgeBaseId, doc.id, idSchema.parse(c.req.query('chunkId'))));
+  });
+  route('GET', '/api/documents/:id/quality', empty, (c) => {
+    const doc = document(c);
+    return c.json(runtime.inspectDocument(doc.knowledgeBaseId, doc.id));
+  });
   route('DELETE', '/api/documents/:id', empty, async (c) =>
     c.json({ deleted: await runtime.deleteDocument(document(c).id) })
   );
@@ -493,6 +501,13 @@ export function createApp(runtime: LocalKnowledgeRuntime, options: ServerOptions
     return c.json(await runtime.regenerate(value.id, value.agentId, c.req.raw.signal, body.responseEffort));
   });
   route('GET', '/api/runs', empty, (c) => c.json(repos.runs.listRecent(100)));
+  route('GET', '/api/runs/page', empty, (c) => {
+    const query = z.object({
+      page: z.coerce.number().int().min(1).max(100000000).default(1),
+      pageSize: z.coerce.number().int().min(1).max(100).default(10)
+    }).parse(c.req.query());
+    return c.json(repos.runs.listPage(query.page, query.pageSize));
+  });
   route('GET', '/api/runs/:id', empty, (c) => c.json(run(c)));
   route('GET', '/api/runs/:id/steps', empty, (c) => c.json(repos.runs.listSteps(run(c).id)));
   route('POST', '/api/runs/:id/cancel', empty, (c) =>

@@ -217,6 +217,7 @@ export interface RunRepository {
   findById(runId: string): AgentRun | null;
   listSteps(runId: string): AgentRunStep[];
   listRecent(limit?: number): AgentRun[];
+  listPage(page: number, pageSize: number): { items: AgentRun[]; total: number; page: number; pageSize: number };
 }
 
 export interface SettingsRepository {

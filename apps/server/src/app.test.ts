@@ -30,6 +30,49 @@ function json(method: string, body: unknown): RequestInit {
 }
 
 describe('Phase 4 HTTP API', () => {
+  it('paginates all runs with stable ordering, bounds and backward compatibility', async () => {
+    const { app, runtime } = await setup();
+    expect(await (await app.request('/api/runs/page')).json()).toMatchObject({ items: [], total: 0, page: 1 });
+    const kb = runtime.createKnowledgeBase({ name: 'History' });
+    const agent = runtime.createAgent({ name: 'History', knowledgeBaseId: kb.id });
+    for (let i = 0; i < 105; i++) runtime.repositories.runs.create({ agentId: agent.id, conversationId: null, mode: 'lite', question: `Question ${i}` });
+    const ids: string[] = [];
+    for (let page = 1; page <= 11; page++) {
+      const result = await (await app.request(`/api/runs/page?page=${page}&pageSize=10`)).json();
+      expect(result.total).toBe(105);
+      expect(result.items).toHaveLength(page === 11 ? 5 : 10);
+      ids.push(...result.items.map((run: { id: string }) => run.id));
+    }
+    expect(new Set(ids).size).toBe(105);
+    expect(await (await app.request('/api/runs/page?page=999&pageSize=10')).json()).toMatchObject({ page: 11, total: 105 });
+    expect(await (await app.request('/api/runs')).json()).toHaveLength(100);
+    for (const query of ['page=0', 'page=-1', 'page=1.5', 'page=abc', 'pageSize=101', 'pageSize=0']) {
+      expect((await app.request(`/api/runs/page?${query}`)).status).toBe(400);
+    }
+  });
+  it('opens scoped source positions and quality warnings without exposing other KBs or stale chunks', async () => {
+    const { app, runtime } = await setup();
+    const kb = runtime.createKnowledgeBase({ name: 'Inspection' });
+    const other = runtime.createKnowledgeBase({ name: 'Private' });
+    const content = 'Sinh viên thực hiện: Lê Minh. Đây là đoạn tài liệu đủ dài để kiểm thử vị trí trích dẫn và việc cô lập kho kiến thức.';
+    const imported = await runtime.importDocumentBuffer({ knowledgeBaseId: kb.id, filename: 'guide.txt', content: Buffer.from(content) });
+    const duplicate = await runtime.importDocumentBuffer({ knowledgeBaseId: kb.id, filename: 'copy.txt', content: Buffer.from(`  ${content}\n`) });
+    await runtime.importDocumentBuffer({ knowledgeBaseId: other.id, filename: 'secret.txt', content: Buffer.from(content) });
+    const chunk = runtime.repositories.chunks.listByDocument(kb.id, imported.document.id)[0]!;
+    const base = `/api/documents/${imported.document.id}`;
+    const sourceUrl = `${base}/source?knowledgeBaseId=${kb.id}&chunkId=${chunk.id}`;
+    const source = await (await app.request(sourceUrl)).json();
+    expect(source.content).toBe(content);
+    expect(source.startOffset).toBe(0);
+    expect(source).not.toHaveProperty('storagePath');
+    const report = await (await app.request(`${base}/quality?knowledgeBaseId=${kb.id}`)).json();
+    expect(report.duplicates).toEqual([{ documentId: duplicate.document.id, name: 'copy.txt' }]);
+    expect((await app.request(`${base}/quality?knowledgeBaseId=${other.id}`)).status).toBe(404);
+    expect((await app.request(`${base}/source?knowledgeBaseId=${other.id}&chunkId=${chunk.id}`)).status).toBe(404);
+    expect((await app.request(`${base}/quality`)).status).toBe(400);
+    await runtime.reindexDocument(imported.document.id);
+    expect((await app.request(sourceUrl)).status).toBe(404);
+  });
   it('installs, exports, rebuilds and removes a validated Domain Pack through HTTP', async () => {
     const { app, runtime } = await setup();
     const archive = await createDomainPackFromDirectory(

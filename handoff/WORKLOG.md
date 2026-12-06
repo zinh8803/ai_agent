@@ -229,3 +229,17 @@ Mỗi lần hoàn thành một hạng mục, ghi nối tiếp vào cuối file n
 ### [2026-12-06] Pre-commit review
 - Reviewed accumulated runtime/provider/source parsing/citation, effort configuration, API and navigation changes. No new blocking defect found in reviewed paths. Moved preset import into the main import group; ignore generated tarballs. Secret-pattern scan found no matching credentials in source/docs/scripts/benchmarks.
 - Repeated pnpm verify: build/lint/typecheck and133tests PASS. git diff --check clean. Remote main matched local base ba9bca6 before commit. Commit scope excludes generated graphify-out changes, local databases/backups/preview files and tarballs. Interactive browser QA and remote CI remain unverified.
+
+## 2026-12-06 — Features2/4: source context and document quality
+- Added shared contracts, citations source resolver, knowledge quality inspector, SDK methods and two KB-scoped GET routes; no migration or new dependency.
+- Web citation modal highlights exact indexed passage with context, handles stale sources honestly; document preview includes local quality check with actionable bilingual warnings. Added EN/VI data-guide usage.
+- Full verify140/140 across29suites; build/lint/typecheck pass. Additional final web/docs builds and diff whitespace check pass. Unit/HTTP regressions cover Unicode positions, repeated text, wrong KB, reindex stale IDs, normalized duplicates and malformed extraction.
+- Restarted verified local server6660 →40636 after ensuring no recent active requests. Real thesis source/content match; quality86546characters/95chunks/no warning. Read-only smoke, no user data/config mutation. Browser interaction not exercised because local browser access unavailable.
+
+## 2026-12-06 — Paginated run history
+- Implemented RunRepository.listPage + validated GET /api/runs/page, deterministic created_at/id ordering, bounded page size, last-page clamping; legacy endpoint preserved.
+- Bilingual web controls10/20/50 rows, previous/next, totals/loading and existing actions, selected-page polling.
+- Full verify141/141 (29suites), build/lint/typecheck pass;105-run regression tests pagination and input bounds. Live pages distinct after safe server restart PID36840. No data migration or user-data mutation.
+
+## Git delivery — 2026-12-06
+- User requested commit/push of source inspection, document quality and run-history pagination to codex/development. Latest gate141/141 plus live HTTP smoke passed; commit excludes unrelated graphify-out artifacts and generated tests/eval/report.json. Commit/push result is recorded in Git history.
