@@ -517,9 +517,9 @@ export function createApp(runtime: LocalKnowledgeRuntime, options: ServerOptions
     );
     return c.text(runtime.memory.export(value.id, value.agentId, format));
   });
-  route('POST', '/api/conversations/:id/regenerate', AskInputSchema.pick({ responseEffort: true }), async (c, body) => {
+  route('POST', '/api/conversations/:id/regenerate', AskInputSchema.pick({ responseEffort: true, answerStyle: true }), async (c, body) => {
     const value = conversation(c);
-    return c.json(await runtime.regenerate(value.id, value.agentId, c.req.raw.signal, body.responseEffort));
+    return c.json(await runtime.regenerate(value.id, value.agentId, c.req.raw.signal, body.responseEffort, body.answerStyle));
   });
   route('GET', '/api/runs', empty, (c) => c.json(repos.runs.listRecent(100)));
   route('GET', '/api/runs/page', empty, (c) => {

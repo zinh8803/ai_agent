@@ -30,6 +30,22 @@ function json(method: string, body: unknown): RequestInit {
 }
 
 describe('Phase 4 HTTP API', () => {
+  it('preserves expanded style through ask, regenerate and saved conversation', async () => {
+    const { app, runtime } = await setup({ name: 'example-provider', async checkStatus() { throw new Error('unused'); }, async listModels() { return []; }, async hasModel() { return true; }, async pullModel() {}, async generate() { throw new Error('unused'); }, async *stream() { yield { token: 'Example: a private field and a public method.', done: true }; } });
+    const kb = runtime.createKnowledgeBase({ name: 'OOP', language: 'en' });
+    await runtime.importDocumentBuffer({ knowledgeBaseId: kb.id, filename: 'oop.txt', content: Buffer.from('Encapsulation protects internal state through methods.') });
+    const agent = runtime.createAgent({ name: 'OOP', knowledgeBaseId: kb.id, mode: 'standard', language: 'en', strictDomainMode: false });
+    const first = await app.request(`/api/agents/${agent.id}/ask`, json('POST', { question: 'Explain encapsulation and give an example', answerStyle: 'expanded' }));
+    expect(first.status).toBe(200);
+    const answer = await first.json();
+    expect(answer.answer).toContain('AI-generated illustration');
+    expect(answer.citations).toHaveLength(1);
+    const regenerated = await app.request(`/api/conversations/${answer.conversationId}/regenerate`, json('POST', { answerStyle: 'expanded' }));
+    expect(regenerated.status).toBe(200);
+    expect((await regenerated.json()).answer).toContain('Example:');
+    expect(runtime.repositories.conversations.listMessages(answer.conversationId).at(-1)?.content).toContain('AI-generated illustration');
+    expect((await app.request(`/api/agents/${agent.id}/ask`, json('POST', { question: 'test', answerStyle: 'invalid' }))).status).toBe(400);
+  });
   it('streams import stages and keeps historical citation scope after an agent changes KB', async () => {
     const { app, runtime } = await setup();
     const kb = runtime.createKnowledgeBase({ name: 'Original' });
@@ -278,12 +294,13 @@ describe('Phase 4 HTTP API', () => {
     ).toBe(200);
     const regeneratedResponse = await app.request(
       `/api/conversations/${answer.conversationId}/regenerate`,
-      json('POST', { responseEffort: 'high' })
+      json('POST', { responseEffort: 'high', answerStyle: 'grounded' })
     );
     expect(regeneratedResponse.status).toBe(200);
     const regenerated = await regeneratedResponse.json();
     const regeneratedSteps = await (await app.request(`/api/runs/${regenerated.runId}/steps`)).json();
     expect(regeneratedSteps.find((step: { type: string }) => step.type === 'generate').payload.responseEffort).toBe('high');
+    expect(regeneratedSteps.find((step: { type: string }) => step.type === 'generate').payload.answerStyle).toBe('grounded');
     expect(runtime.resolveAgent(agent.id).responseEffort).toBe('custom');
     expect((await app.request(`/api/agents/${agent.id}/ask`, json('POST', {
       question: 'port', responseEffort: 'invalid'

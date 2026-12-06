@@ -361,10 +361,11 @@ export class LocalKnowledgeRuntime {
     conversationId: string,
     agentId: string,
     signal?: AbortSignal,
-    responseEffort?: AskOptions['responseEffort']
+    responseEffort?: AskOptions['responseEffort'],
+    answerStyle?: AskOptions['answerStyle']
   ): Promise<AskResult> {
     const question = this.memory.regenerationQuestion(conversationId, agentId);
-    return this.ask({ agentId, conversationId, question, signal, responseEffort, regenerate: true });
+    return this.ask({ agentId, conversationId, question, signal, responseEffort, answerStyle, regenerate: true });
   }
 
   public cancelRun(runId: string): boolean {

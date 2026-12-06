@@ -27,6 +27,7 @@ import type {
   Agent,
   AgentRun,
   AgentRunStep,
+  AnswerStyle,
   ImportProgress,
   AskResult,
   Citation,
@@ -1351,6 +1352,7 @@ function Chat({
   refresh: () => void;
 }) {
   const [agentId, setAgentId] = useState(agents[0]?.id ?? '');
+  const [answerStyle, setAnswerStyle] = useState<AnswerStyle>('grounded');
   const [chatEffort, setChatEffort] = useState<ResponseEffort | ''>('');
   const [conversationId, setConversationId] = useState('');
   const [messages, setMessages] = useState<StoredMessage[]>([]);
@@ -1417,7 +1419,7 @@ function Chat({
       }
       const result = await answerStream(
         `/agents/${agentId}/stream`,
-        { question: input, conversationId: activeConversationId, responseEffort: chatEffort || undefined },
+        { question: input, conversationId: activeConversationId, responseEffort: chatEffort || undefined, answerStyle },
         controller.current.signal,
         setDraft
       );
@@ -1460,7 +1462,7 @@ function Chat({
           disabled={streaming}
           onChange={(event) => {
             setAgentId(event.target.value);
-            setChatEffort('');
+            setChatEffort(''); setAnswerStyle('grounded');
             setConversationId('');
             setMessages([]);
           }}
@@ -1617,7 +1619,7 @@ function Chat({
                       const result = await api<AskResult>(
                         `/conversations/${conversationId}/regenerate`,
                         'POST',
-                        { responseEffort: chatEffort || undefined },
+                        { responseEffort: chatEffort || undefined, answerStyle },
                         abort.signal
                       );
                       await load(result.conversationId);
@@ -1686,7 +1688,16 @@ function Chat({
                 }
               }}
             />
+            {answerStyle === 'expanded' && <small className="muted">{t('Examples are AI-generated, not source quotes. Code is not executed. Medium is recommended for detailed examples. The answer appears after source checks.', 'Ví dụ do AI tạo, không phải trích nguyên văn. Code chưa được chạy. Nên chọn Medium cho ví dụ chi tiết; câu trả lời hiển thị sau khi kiểm tra nguồn.')}</small>}
             <div className="composer-toolbar">
+              <label className="chat-effort">
+                <span>{t('Answer style', 'Cách trả lời')}</span>
+                <select aria-label={t('Answer style', 'Cách trả lời')} value={answerStyle} disabled={!agentId || streaming}
+                  onChange={event => setAnswerStyle(event.target.value as AnswerStyle)}>
+                  <option value="grounded">{t('Based on documents', 'Bám tài liệu')}</option>
+                  <option value="expanded" disabled={agents.find(agent => agent.id === agentId)?.mode === 'lite'}>{t('Expanded explanation (Standard/Agent)', 'Giải thích mở rộng (Standard/Agent)')}</option>
+                </select>
+              </label>
               <label className="chat-effort">
                 <span>{t('Effort', 'Mức xử lý')}</span>
                 <select aria-label={t('Response effort for this chat', 'Mức xử lý trong chat')}

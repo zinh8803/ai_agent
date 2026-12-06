@@ -68,3 +68,9 @@ Các kiểm tra chạy local, không gọi model và không mất phí API. Cả
 Khi chọn nhiều file, mỗi file có phần trăm theo công đoạn: đọc văn bản, chia đoạn, tạo vector và lưu chỉ mục. Đây là ước tính công việc, không phải phần trăm thời gian còn lại; lúc gửi file lên server sẽ hiện “Đang gửi file”. Khi tạo vector, giao diện hiện số đoạn đã xử lý. File lỗi được liệt kê riêng; các file còn lại tiếp tục. Chỉ tính nhập thành công khi server xác nhận hoàn tất.
 
 Với kho nhiều chủ đề, ghi rõ tên tài liệu/chủ đề trong câu hỏi và kiểm tra nguồn trích dẫn. Low ưu tiên đường tìm từ khóa khi cụm từ khớp rõ, vẫn dùng tìm kiếm ngữ nghĩa khi chưa khớp; hệ thống xếp hạng lại để giảm ưu tiên mục lục và tài liệu tham khảo. Chọn Medium khi cần tổng hợp nhiều ý. Tốc độ còn phụ thuộc thời gian model nạp và sinh đáp án; thêm tài liệu không đồng nghĩa đưa toàn bộ kho vào model.
+
+## Giải thích mở rộng và ví dụ tự tạo
+
+Trong Chat, chọn **Cách trả lời → Giải thích mở rộng** cạnh Low/Medium/High. Chế độ này dùng tài liệu làm nền rồi tự tạo ví dụ và giải thích từng bước; phần ví dụ có nhãn riêng, không được coi là trích từ tài liệu. Thử hỏi: “Giải thích tính đóng gói và cho ví dụ code C# ngắn với lớp BankAccount, giải thích từng bước.” Chọn Medium nếu cần code chi tiết.
+
+Cần Standard hoặc Agent; Lite chỉ trích xuất tài liệu. Lựa chọn áp dụng cho lần gửi/tạo lại và không sửa cấu hình trợ lý. Kiến thức nền vẫn phải có nguồn hợp lệ; thiếu nguồn sẽ không tạo ví dụ; ứng dụng tự tách phần trích dẫn và phần AI sinh. Ví dụ dùng kiến thức sẵn có của model local, không duyệt web, không train lại, không mất phí API; code không tự động chạy hoặc được chứng nhận đúng. Câu trả lời mở rộng hiện sau bước kiểm tra nguồn.

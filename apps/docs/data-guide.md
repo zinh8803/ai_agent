@@ -19,3 +19,9 @@ These checks run locally without a model or API fees. Warnings need human review
 Each file reports estimated stage progress: parsing, chunking, embedding and indexing, plus completed/total passages during embedding. This is not a time-remaining percentage. Uploading is shown separately before server processing. Failed files are listed individually while remaining files continue; success requires the server completion result.
 
 For mixed-topic collections, name the intended document or topic and inspect citations. Low can skip query embedding for a strong phrase match, retaining semantic fallback otherwise. Local reranking demotes contents/reference pages and duplicate passages. Medium is useful for broader summaries. Model loading and generation still affect latency; the entire collection is not sent to the model.
+
+## Expanded explanations
+
+In Chat, choose **Answer style → Expanded explanation** beside Low/Medium/High. Standard and Agent can explain document concepts and invent clearly labelled examples; Lite remains extractive. Try “Explain encapsulation and give an example in C# using BankAccount.” Medium allows more room for code and a walkthrough.
+
+This request-level choice also applies to regeneration without changing the saved agent. The documentary foundation still needs valid citations. The app separates original excerpts from the generated explanation; missing evidence prevents illustration generation. Examples use the local model's existing knowledge, without browsing or training; code is not automatically executed or tested. Expanded answers appear after source checks.

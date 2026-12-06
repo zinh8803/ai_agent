@@ -10,6 +10,7 @@ import {
 } from '@lka/shared';
 
 export interface BuildContextParams {
+  answerStyle?: 'grounded' | 'expanded';
   agent: Agent;
   knowledgeBase: KnowledgeBase;
   question: string;
@@ -48,7 +49,7 @@ export class ContextBuilder {
       ''
     ];
 
-    if (agent.strictDomainMode || !agent.allowGeneralKnowledge) {
+    if (params.answerStyle !== 'expanded' && (agent.strictDomainMode || !agent.allowGeneralKnowledge)) {
       systemLines.push(
         'QUY TẮC PHẠM VI KIẾN THỨC (STRICT GROUNDING):',
         '- Chỉ sử dụng thông tin có trong các thẻ `<source>` được cung cấp để trả lời.',
@@ -57,7 +58,7 @@ export class ContextBuilder {
       );
     }
 
-    if (agent.requireCitations) {
+    if (agent.requireCitations && params.answerStyle !== 'expanded') {
       systemLines.push(
         'QUY TẮC TRÍCH DẪN NGUỒN:',
         '- Trích dẫn nguồn tham khảo ngay cuối câu hoặc mệnh đề bằng ký hiệu `[1]`, `[2]` tương ứng với thuộc tính `index` của thẻ `<source>`.',
@@ -77,6 +78,14 @@ export class ContextBuilder {
           ? 'Always write the answer in English, even when the sources or previous answers are in another language.'
           : 'Reply in the language of the current user question, not the language of the sources or previous answers.',
       'Preserve code, identifiers, proper names and citation markers. Translate explanations, but do not invent or alter source facts.'
+    );
+
+    if (params.answerStyle === 'expanded') systemLines.push(
+      'CHẾ ĐỘ GIẢI THÍCH MỞ RỘNG (EXPANDED): Người dùng cho phép tự tạo ví dụ để giải thích chủ đề trong nguồn. Quy tắc này thay thế yêu cầu chỉ chép tài liệu trong cấu hình trợ lý, nhưng không thay đổi phạm vi chủ đề.',
+      'Ứng dụng sẽ hiển thị riêng trích đoạn nguồn có citation. Nhiệm vụ của bạn là viết phần giải thích mở rộng và ví dụ tự tạo, KHÔNG cần nhắc lại trích đoạn và KHÔNG gắn số citation.',
+      'Giải thích khái niệm bằng lời dễ hiểu, tạo ví dụ cụ thể theo câu hỏi (code nếu được hỏi), rồi giải thích từng bước và liên hệ khái niệm trong nguồn.',
+      'Code phải nhất quán với lời giải thích. Rà soát điều kiện đầu vào và quyền thay đổi trạng thái; tránh ví dụ tự mâu thuẫn. Không khẳng định code đã chạy hoặc kiểm thử: đây là code minh họa chưa được thực thi.',
+      'Nếu thiếu nguồn liên quan, nói rõ hạn chế. Không bịa thêm nội dung mà tài liệu không nói. Tôn trọng ngôn ngữ trả lời đã chọn.'
     );
 
     const systemContent = systemLines.join('\n').trim();
@@ -142,13 +151,13 @@ export class ContextBuilder {
       ? `Tài liệu tham khảo:\n\n${formattedSources}\n\n---\nCâu hỏi của người dùng:\n${question}`
       : `Câu hỏi của người dùng:\n${question}`;
 
-    const citationReminder = agent.requireCitations && fittedChunks.length
+    const citationReminder = agent.requireCitations && params.answerStyle !== 'expanded' && fittedChunks.length
       ? `\n\nTrả lời trực tiếp câu hỏi hiện tại, không trình bày lần lượt từng nguồn. Chỉ khi được yêu cầu tóm tắt mới viết 3–5 ý chính; câu hỏi một dữ kiện chỉ trả lời ngắn gọn dữ kiện đó. Không chép lời cảm ơn hay mục lục. Gắn citation cuối thông tin được nguồn hỗ trợ, chọn từ ${fittedChunks.map((_, index) => `[${index + 1}]`).join(', ')}; không bắt buộc dùng hết nguồn. Phân biệt người thực hiện và người hướng dẫn theo nội dung nguồn. Nếu thiếu bằng chứng, nói rõ thay vì đoán.`
       : '';
-    const answerFormat = agent.requireCitations && fittedChunks.length
+    const answerFormat = agent.requireCitations && params.answerStyle !== 'expanded' && fittedChunks.length
       ? '\nĐịnh dạng bắt buộc: mỗi ý gồm thông tin từ nguồn và số nguồn trong ngoặc vuông, ví dụ: <thông tin được nguồn 1 xác nhận> [1]. Không bỏ số nguồn khi diễn giải. Nếu nguồn không trả lời được thì nói chưa đủ thông tin.'
       : '';
-    messages.push({ role: 'user', content: userContent + citationReminder + answerFormat });
+    messages.push({ role: 'user', content: userContent + citationReminder + answerFormat + (params.answerStyle === 'expanded' ? '\nHãy giải thích và viết ví dụ tự tạo đáp ứng câu hỏi, sau đó giải thích từng bước. Không gắn số nguồn: ứng dụng sẽ trình bày trích đoạn nguồn riêng. Không khẳng định code đã chạy.' : '') });
     return messages;
   }
 }

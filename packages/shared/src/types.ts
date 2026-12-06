@@ -269,7 +269,10 @@ export interface OllamaStatus {
   guidance: string | null;
 }
 
+export type AnswerStyle = 'grounded' | 'expanded';
+
 export interface AskOptions {
+  answerStyle?: AnswerStyle;
   responseEffort?: import('./response-effort.js').ResponseEffort;
   regenerate?: boolean;
   /** Explicit read-tool plan; Agent Mode only, at most five calls. */

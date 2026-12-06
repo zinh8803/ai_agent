@@ -146,3 +146,4 @@ Bảng theo dõi tiến độ thực thi dự án theo [IMPLEMENTATION_PLAN.md](
 - [x] Sửa P2 review PR1: citation cũ vẫn mở đúng kho sau khi đổi kho của trợ lý; xác minh Copilot chưa review do hết quota.
 - [x] Import nhiều file có tiến độ theo công đoạn/số đoạn vector, xử lý lỗi từng file và ngắt kết nối; không báo thành công giả.
 - [x] Cải thiện tìm nguồn nhiều tài liệu: giảm mục lục/tham khảo, loại đoạn trùng, Low dùng từ khóa khi khớp rõ;146tests pass và Qwen2.5 real4docs/825chunks sample7.492s/2citations.
+- [x] Thêm Giải thích mở rộng trong chat: ví dụ AI tự tạo có nhãn, nguồn tài liệu tách riêng, gửi/tạo lại/lưu hội thoại;152tests pass và thử model local thực tế. Code minh họa chưa được chạy/kiểm thử.
