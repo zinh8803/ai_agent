@@ -426,7 +426,7 @@ export function createCliProgram(options: CreateCliOptions = {}): Command {
           };
           process.once('SIGINT', onSigInt);
 
-          let streamedAny = false;
+          let streamedText = '';
           try {
             const result = await runtime.ask({
               agentId: targetAgentId,
@@ -437,12 +437,16 @@ export function createCliProgram(options: CreateCliOptions = {}): Command {
               topK: Number.parseInt(cmdOpts.topK, 10) || 5,
               signal: abortController.signal,
               onToken: (token) => {
-                streamedAny = true;
+                if (!streamedText) writeLine(io.stdout, '[Draft / Bản nháp — chưa kiểm chứng]');
+                streamedText += token;
                 io.stdout(token);
               }
             });
 
-            if (!streamedAny) {
+            if (!streamedText) {
+              io.stdout(result.answer);
+            } else if (streamedText.trim() !== result.answer.trim()) {
+              writeLine(io.stdout, '\n\n--- Final result / Kết quả cuối ---');
               io.stdout(result.answer);
             }
             writeLine(io.stdout, '');

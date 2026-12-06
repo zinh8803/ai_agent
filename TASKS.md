@@ -118,10 +118,25 @@ Bảng theo dõi tiến độ thực thi dự án theo [IMPLEMENTATION_PLAN.md](
 
 ## Phase 5 — Open Source Release
 
-- [ ] Hoàn thiện public API và TypeScript declarations của `packages/sdk` (chạy độc lập không cần HTTP/Web)
-- [ ] Triển khai hoàn chỉnh Domain Pack System (`PACK-001`: manifest, import/export, bảo mật zip-slip/size/executable)
-- [ ] Tạo `domain-packs/example/` và các ví dụ trong `examples/`
-- [ ] Xây dựng tài liệu VitePress (`apps/docs`)
-- [ ] Tạo `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`, `.github/FUNDING.yml`, `.github/workflows/ci.yml`
-- [ ] Viết và chạy benchmark thực tế (Lite Mode 8 GB RAM / Standard Mode 16 GB RAM)
-- [ ] Nghiệm thu 100% tiêu chí MVP (Section 29) và pass toàn bộ CI matrix
+- [x] Hoàn thiện public API và TypeScript declarations của `packages/sdk` (chạy độc lập không cần HTTP/Web)
+- [x] Triển khai hoàn chỉnh Domain Pack System (`PACK-001`: manifest, import/export, bảo mật zip-slip/size/executable)
+- [x] Tạo `domain-packs/example/` và các ví dụ trong `examples/`
+- [x] Xây dựng tài liệu VitePress (`apps/docs`)
+- [x] Tạo `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`, `.github/FUNDING.yml`, `.github/workflows/ci.yml`
+- [x] Viết/chạy benchmark Lite và Standard thực tế trên host32GB; cả hai5/5 samples có đáp án mong đợi và citation (xem benchmarks/)
+- [ ] Xác nhận mục tiêu phần cứng trên máy8GB/16GB thực tế
+- [x] Lập bảng bằng chứng20 tiêu chí MVP và nghiệm thu local (RELEASE_CHECKLIST.md)
+- [ ] Chạy/pass CI matrix remote Windows/Linux/macOS Node22/24 khi có repository
+
+## Post-release fixes
+- [x] Giữ câu trả lời dở khi timeout/Stop/mất kết nối, giữ ID hội thoại và báo EOF thiếu result;5 regression tests, pnpm verify82/82 pass.
+- [x] Sửa cấu hình ngôn ngữ trả lời, ưu tiên Agent/KB và tách thinking Qwen3;7 regression tests mới, pnpm verify89/89 pass.
+- [x] Khắc phục chờ tóm tắt kéo dài: user-approved qwen2.5:3b cho vinh, HTTP summary21.5s/2citations; elapsed UI; verify89/89 pass.
+- [x] Nâng cấp lời chào/cảm ơn/tạm biệt, hiểu câu dính chữ và viết tắt có giới hạn qua model local; giữ câu gốc/KB isolation; verify113/113 pass.
+- [x] Siết citation/source integrity, phát hiện stream cắt, sửa false conflict IP, nhãn bản nháp và CLI final; verify121/121, real accuracy fixture7/7 (2extractive fallbacks).
+- [x] Sửa hồi quy chặn câu hỏi luận văn do số chương/hình/bước bị nhận nhầm mâu thuẫn; Standard không hard-block heuristic; verify122/122 và thử tài liệu thật.
+- [x] Cải thiện truy vấn tóm tắt chung; kiểm tra HTTP trên kho thật:5 ý tiếng Việt/2citation/37.6s, hội thoại lưu thành công; server đã nạp bản sửa.
+- [x] Sửa DOCX/HTML làm mất nhãn vai trò cạnh tên in đậm và chữ quanh khối lồng nhau; phân biệt người thực hiện/hướng dẫn, reindex kho luận văn, HTTP trả đúng hai vai trò; verify126/126.
+- [x] Mức Low/Medium/High/Tùy chỉnh lưu theo trợ lý, áp dụng giới hạn nguồn/ngữ cảnh/đầu ra; hướng dẫn cho người mới, select model local và tải có tiến độ/dừng; verify131/131, HTTP Low16.4s/2nguồn/1citation. Chưa QA tương tác trình duyệt do công cụ không kết nối được.
+- [x] Đặt Low/Medium/High ngay khung chat cạnh nút Gửi; ghi đè theo yêu cầu cho gửi/tạo lại, không đổi cấu hình trợ lý; verify131/131.
+- [x] URL riêng cho7màn hình, điều hướng History API; docs đủ trang/menu tiếng Việt, giữ locale khi chuyển mục; verify133/133 và HTTP19đường dẫn pass.

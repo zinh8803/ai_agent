@@ -2,7 +2,7 @@ const OPEN_TAG = '<think>';
 const CLOSE_TAG = '</think>';
 
 export function stripThinkingTags(input: string): string {
-  return input.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+  return input.replace(/<think>[\s\S]*?(?:<\/think>|$)/gi, '').trim();
 }
 
 /**
@@ -24,7 +24,7 @@ export class StreamingThinkingFilter {
 
     while (this.buffer.length > 0) {
       if (this.insideThink) {
-        const closeIdx = this.buffer.indexOf(CLOSE_TAG);
+        const closeIdx = this.buffer.toLowerCase().indexOf(CLOSE_TAG);
         if (closeIdx !== -1) {
           this.buffer = this.buffer.slice(closeIdx + CLOSE_TAG.length);
           this.insideThink = false;
@@ -39,7 +39,7 @@ export class StreamingThinkingFilter {
         this.buffer = keepLen > 0 ? this.buffer.slice(this.buffer.length - keepLen) : '';
         break;
       } else {
-        const openIdx = this.buffer.indexOf(OPEN_TAG);
+        const openIdx = this.buffer.toLowerCase().indexOf(OPEN_TAG);
         if (openIdx !== -1) {
           output += this.buffer.slice(0, openIdx);
           this.buffer = this.buffer.slice(openIdx + OPEN_TAG.length);
@@ -86,7 +86,7 @@ export class StreamingThinkingFilter {
   private partialSuffixMatchLength(text: string, tag: string): number {
     const maxCheck = Math.min(text.length, tag.length - 1);
     for (let len = maxCheck; len >= 1; len--) {
-      if (text.endsWith(tag.slice(0, len))) {
+      if (text.toLowerCase().endsWith(tag.slice(0, len))) {
         return len;
       }
     }

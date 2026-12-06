@@ -1,6 +1,6 @@
 # Contributing
 
-Use Node 20+ and pnpm 11.5.1. Read AGENTS.md, handoff/CURRENT_STATE.md, DECISIONS.md, WORKLOG.md, TASKS.md, IMPLEMENTATION_PLAN.md, ARCHITECTURE.md and feature.md before changing behavior.
+Use Node >=22.13 and pnpm 11.5.1. Read AGENTS.md, handoff/CURRENT_STATE.md, DECISIONS.md, WORKLOG.md, TASKS.md, IMPLEMENTATION_PLAN.md, ARCHITECTURE.md and feature.md before changing behavior.
 
 Install with `pnpm install`, build with `pnpm build`, and use `pnpm dev:server`/`pnpm dev:web` for development. The docs run with `pnpm docs:dev`.
 

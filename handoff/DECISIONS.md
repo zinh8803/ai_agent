@@ -19,7 +19,7 @@ Các quyết định kỹ thuật đã chốt để giữ tính nhất quán xuy
 
 ## ADR-004: Xử lý Qwen3 & Private Chain-of-Thought
 - Đặc tả yêu cầu mặc định dùng `qwen3:4b` / `qwen3:1.7b` và **cấm hiển thị private chain-of-thought** trong Runtime Inspector.
-- Trong `@lka/providers`, khi gọi Ollama `/api/chat`, truyền `think: false` mặc định (nếu model hỗ trợ) và luôn có bộ lọc tách bỏ khối `<think>...</think>` khỏi nội dung hiển thị/lưu trữ.
+- Trong `@lka/providers`, khi gọi Ollama `/api/chat`, truyền `think: false` mặc định; riêng model tag `qwen3` dùng `think: true` để Ollama tách reasoning vào trường riêng (local template phát reasoning không có tag vào content khi false). Không đọc/lưu/phát trường thinking; luôn có bộ lọc tách bỏ khối `<think>...</think>` khỏi nội dung hiển thị/lưu trữ.
 
 ## ADR-005: Cô lập Knowledge Base & Bảo mật dữ liệu truy xuất
 - Mọi hàm repository đọc/tìm kiếm chunk, document, FTS5 hay vector **bắt buộc** nhận tham số `knowledgeBaseId: string` và lọc trong mệnh đề `WHERE`.
@@ -51,3 +51,40 @@ Các quyết định kỹ thuật đã chốt để giữ tính nhất quán xuy
 - Backup chỉ snapshot SQLite; restore local UUID snapshot vào lần khởi động kế tiếp, giữ before-restore.sqlite. Không upload arbitrary database; file nguồn cần backup cả dataDir. Đóng các client DB khác trước restore.
 - React/Vite/Tailwind, owned shadcn-style Button (Radix Slot/CVA), lazy Markdown + sanitize/highlight; chặn remote images trong output. Không dùng cloud hosting.
 - Domain Pack mutations 501 đến Phase 5; About chỉ hiển thị liên kết thực hiện có. Không tạo URL repo/donate giả.
+
+
+## ADR-010: Domain Pack và local release
+- Shared schemas, domain ZIP validator dùng yauzl/yazl, storage migration2 lưu archive BLOB, SDK service tạo dedicated KB/Agent và rollback khi import lỗi.
+- Export bản phân phối gốc, không export lịch sử hay chỉnh sửa cá nhân. Uninstall xóa KB sở hữu và dữ liệu phụ thuộc. Import không tải model.
+- Giới hạn ZIP50MiB, expanded100MiB, file20MiB,512entries,ratio200; path/symlink/type/version checks; DOCX có kiểm tra expansion lồng nhau.
+- User chọn local release chưa có repo/funding URL. Đóng gói13packages, consumer smoke riêng. CI Node22/24 vì pnpm11 yêu cầu Node>=22.13; examples phải dùng run pack tránh trùng lệnh pnpm.
+
+## ADR-011: Response language
+- Explicit agent language wins; auto inherits KB language. When both are auto, generated responses follow the current question. UI locale controls labels only.
+- System prompt states the response language explicitly, overriding conflicting language preferences in source/history/custom instructions while preserving identifiers/citations. Lite quotes remain original text.
+- Qwen3 may consume output tokens on internal thinking. Empty final output raises a clear error rather than completing with an empty assistant message.
+
+## ADR-012: Bounded input interpretation
+- Core depends only on QuestionInterpreterPort in shared; domain implements normalization and optional model interpretation, SDK composes. No orchestration framework.
+- Original input is never overwritten in storage; interpretation is an observable analyze step, not evidence. Scope remains original KB. Known social inputs are answered without model/retrieval.
+- Lite remains model-free. Standard/Agent interpreter is heuristic-triggered and bounded15s, preserves numeric literals/negation and falls back to original normalization. Ambiguity can ask clarification; model judgment remains fallible.
+
+## ADR-013: Final answer integrity
+- Require Citations is enforced on final results. Standard/Lite generated output with missing/invalid citations becomes explicitly labeled source excerpts, or insufficient evidence if none remain. Never attach fabricated citations to a generated claim.
+- Verification includes unchanged source content and location metadata. Source bodies are XML escaped. A verified citation is provenance, not semantic proof.
+- Standard streaming remains draft output; UI labels it and CLI prints authoritative final text if changed. Agent Mode remains buffered/conservative.
+- EOF without model done or output-token exhaustion is an error. Numeric-conflict detection must not split decimals/IPs.
+
+- ADR-013 correction: Standard source preflight must not hard-block on global numeric-conflict heuristics. Different chapter/figure/step numbers are normal. Only Agent Mode uses conservative conflict sufficiency; Standard retains source identity/content checks and lets the answer describe disagreements.
+- Generic summary questions enrich only the scoped retrieval query with KB name and overview terms; original question remains stored and shown. Prompt asks for concise cited source-based points.
+- DOCX/HTML parsing must preserve whole mixed-inline blocks (plain text plus bold/italic/link text) instead of retaining only formatted descendants. Role labels are source evidence, not inferred model metadata. Existing affected documents require reindex from the original file; model fine-tuning cannot repair missing source labels.
+
+## ADR-014: Response effort presets
+- Persist low/medium/high/custom on agents. Migration defaults to custom for backward compatibility. Presets resolve effective context/output/topK at runtime without overwriting custom numeric settings or changing the selected model. Source identity/citation validation remains enabled.
+- Low2sources/4096context/512output; Medium5/8192/1024; High8/16384/2048. These are application budgets, not model reasoning-effort parameters or guarantees of accuracy/latency. Lite remains model-free; Agent retains its evidence policy.
+- UI lists models from configured local Ollama, downloads only on explicit user button, handles completion/error/cancellation and refreshes the local list. Default settings and existing-agent settings are explained separately. Shared browser-safe preset export avoids Node crypto/path dependencies in the web bundle.
+- Chat composer may override responseEffort per request, including regeneration. Omission inherits the saved agent preference. Override never mutates the agent; composer resets to inherited setting when switching agents and locks selection during a running request.
+
+## ADR-015: App URLs and documentation locales
+- Lightweight History API routing maps each top-level app page to a stable path; popstate supports back/forward and initialization supports direct access. Server SPA fallback remains separate from API/docs handling.
+- VitePress locales own their navigation and content. Vietnamese internal links must stay under /vi/, with a corresponding English page for language switching. App docs entry uses its selected UI language. No automatic redirects overriding explicit document URLs.

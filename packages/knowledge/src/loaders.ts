@@ -258,8 +258,12 @@ function extractSectionsFromHtmlTree(root: HTMLElement): ParsedDocument {
       return;
     }
 
-    const hasElementChildren = node.childNodes.some((c) => c.nodeType === NodeType.ELEMENT_NODE);
-    if (!hasElementChildren && BLOCK_TAGS.has(tag)) {
+    // Inline formatting must not discard the surrounding text. For example,
+    // <p>Sinh viên thực hiện: <strong>Name</strong></p> is one complete fact.
+    const hasBlockChildren = node.querySelector(
+      'p, li, pre, blockquote, td, th, article, section, main, div, h1, h2, h3, h4, h5, h6'
+    ) !== null;
+    if (!hasBlockChildren && BLOCK_TAGS.has(tag)) {
       const txt = normalizeDocumentText(node.textContent);
       if (txt) {
         currentBlocks.push(txt);
@@ -270,7 +274,7 @@ function extractSectionsFromHtmlTree(root: HTMLElement): ParsedDocument {
     for (const child of node.childNodes) {
       if (child.nodeType === NodeType.ELEMENT_NODE) {
         walk(child as HTMLElement);
-      } else if (child.nodeType === NodeType.TEXT_NODE && !BLOCK_TAGS.has(tag)) {
+      } else if (child.nodeType === NodeType.TEXT_NODE) {
         const txt = normalizeDocumentText(child.rawText);
         if (txt) {
           currentBlocks.push(txt);

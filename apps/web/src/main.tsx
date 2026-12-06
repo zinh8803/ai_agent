@@ -37,18 +37,20 @@ import type {
   KnowledgeBase,
   Message,
   OllamaStatus,
-  RetrievalResult
+  RetrievalResult,
+  ResponseEffort
 } from '@lka/shared';
-import { api, download, events } from './api';
+import { api, download, answerStream, InterruptedAnswerError } from './api';
 import { Button } from './button';
+import { AiSetupGuide, EffortSelect, ModelSelect } from './ai-config';
 import './style.css';
+import { PAGE_PATHS, pageFromPath, type Page } from './navigation';
 
 const MarkdownContent = lazy(() => import('./markdown'));
 type Lang = 'vi' | 'en';
 type Translate = (en: string, vi: string) => string;
-type Page = 'dashboard' | 'chat' | 'knowledge' | 'agents' | 'runs' | 'settings' | 'about';
 type Action = (work: () => Promise<void>) => void;
-type StoredMessage = Message & { citations: Citation[] };
+type StoredMessage = Message & { citations: Citation[]; interrupted?: boolean };
 type InfoData = {
   agents: number;
   knowledgeBases: number;
@@ -144,7 +146,16 @@ const nav = [
 ] as const;
 
 function App() {
-  const [page, setPage] = useState<Page>('dashboard');
+  const [page, updatePage] = useState<Page>(() => pageFromPath(window.location.pathname));
+  const setPage = (next: Page) => {
+    if (window.location.pathname !== PAGE_PATHS[next]) window.history.pushState(null, '', PAGE_PATHS[next]);
+    updatePage(next);
+  };
+  useEffect(() => {
+    const onPopState = () => { updatePage(pageFromPath(window.location.pathname)); setMenu(false); };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
   const [language, setLanguage] = useState<Lang>(
     (localStorage.getItem('lka-language') as Lang) || 'vi'
   );
@@ -179,7 +190,7 @@ function App() {
       <aside className={menu ? 'sidebar open' : 'sidebar'}>
         <a
           className="brand"
-          href="#"
+          href="/"
           onClick={(event) => {
             event.preventDefault();
             setPage('dashboard');
@@ -195,10 +206,14 @@ function App() {
         <div className="workspace-label">{t('WORKSPACE', 'KHÔNG GIAN LÀM VIỆC')}</div>
         <nav>
           {nav.map(([key, en, vi, Icon]) => (
-            <button
+            <a
               key={key}
+              href={PAGE_PATHS[key]}
+              aria-current={page === key ? 'page' : undefined}
               className={page === key ? 'nav-item selected' : 'nav-item'}
-              onClick={() => {
+              onClick={(event) => {
+                if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                event.preventDefault();
                 setPage(key);
                 setMenu(false);
               }}
@@ -206,7 +221,7 @@ function App() {
               <Icon size={19} />
               {t(en, vi)}
               {key === 'knowledge' && <span className="nav-count">{kbs.length}</span>}
-            </button>
+            </a>
           ))}
         </nav>
         <div className="privacy">
@@ -303,7 +318,7 @@ function App() {
                   OpenAPI documentation
                 </a>
                 <p>
-                  <a href="/docs/" target="_blank" rel="noreferrer">
+                  <a href={language === 'vi' ? '/docs/vi/' : '/docs/'} target="_blank" rel="noreferrer">
                     {t('Local documentation', 'Tài liệu local')}
                   </a>
                 </p>
@@ -1128,6 +1143,7 @@ function Agents({
       )}
       {editor && (
         <Modal title={t('Agent builder', 'Cấu hình trợ lý')} close={() => setEditor(null)}>
+          <AiSetupGuide t={t} />
           <form
             onSubmit={(event) => {
               event.preventDefault();
@@ -1138,6 +1154,7 @@ function Agents({
                 'description',
                 'knowledgeBaseId',
                 'model',
+                'responseEffort',
                 'mode',
                 'language',
                 'systemInstructions'
@@ -1191,21 +1208,15 @@ function Agents({
                   defaultValue={editor === 'new' ? '' : editor.description}
                 />
               </Field>
-              <Field label={t('Model', 'Mô hình')}>
-                <input
-                  name="model"
-                  defaultValue={editor === 'new' ? defaults.chatModel : editor.model}
-                  required
-                />
-              </Field>
+              <ModelSelect name="model" initial={editor === 'new' ? defaults.chatModel : editor.model} label={t('Chat model on this computer', 'Model chat trên máy')} t={t} />
               <Field label={t('Mode', 'Chế độ')}>
-                <select name="mode" defaultValue={editor === 'new' ? 'lite' : editor.mode}>
-                  <option>lite</option>
-                  <option>standard</option>
-                  <option>agent</option>
+                <select name="mode" defaultValue={editor === 'new' ? 'standard' : editor.mode}>
+                  <option value="lite">{t('Lite — Source excerpts, no model', 'Lite — Trích nguồn, không dùng model')}</option>
+                  <option value="standard">{t('Standard — Chat with documents', 'Standard — Hỏi đáp tài liệu')}</option>
+                  <option value="agent">{t('Agent — Conservative evidence checks', 'Agent — Kiểm chứng chặt hơn')}</option>
                 </select>
               </Field>
-              <Field label={t('Language', 'Ngôn ngữ')}>
+              <Field label={t('Answer language (Auto inherits knowledge base)', 'Ngôn ngữ trả lời (Auto theo kho kiến thức)')}>
                 <select name="language" defaultValue={editor === 'new' ? 'vi' : editor.language}>
                   <option>vi</option>
                   <option>en</option>
@@ -1213,6 +1224,7 @@ function Agents({
                 </select>
               </Field>
             </div>
+            <EffortSelect initial={editor === 'new' ? 'low' : editor.responseEffort ?? 'custom'} t={t} />
             <Field label={t('System instructions', 'Chỉ dẫn hệ thống')}>
               <textarea
                 name="systemInstructions"
@@ -1224,6 +1236,9 @@ function Agents({
                 }
               />
             </Field>
+            <details>
+            <summary>{t('Advanced settings', 'Cấu hình nâng cao')}</summary>
+            <p className="muted">{t('Context and output limits below apply only to Custom effort. Temperature controls variation, not intelligence. Retrieval attempts apply to Agent mode.', 'Ngữ cảnh và giới hạn đầu ra bên dưới chỉ áp dụng khi chọn Tùy chỉnh. Temperature chỉnh độ đa dạng, không phải trí thông minh. Số lần tìm lại chỉ dùng trong chế độ Agent.')}</p>
             <div className="form-grid">
               {[
                 ['temperature', 'Temperature', 0.2, 0, 2, 0.1],
@@ -1246,6 +1261,7 @@ function Agents({
                 </Field>
               ))}
             </div>
+            </details>
             {[
               ['strictDomainMode', 'Strict domain mode', 'Giới hạn lĩnh vực'],
               ['requireCitations', 'Require citations', 'Bắt buộc nguồn trích dẫn'],
@@ -1307,11 +1323,13 @@ function Chat({
   refresh: () => void;
 }) {
   const [agentId, setAgentId] = useState(agents[0]?.id ?? '');
+  const [chatEffort, setChatEffort] = useState<ResponseEffort | ''>('');
   const [conversationId, setConversationId] = useState('');
   const [messages, setMessages] = useState<StoredMessage[]>([]);
   const [question, setQuestion] = useState('');
   const [draft, setDraft] = useState('');
   const [streaming, setStreaming] = useState(false);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [citation, setCitation] = useState<Citation | null>(null);
   const controller = useRef<AbortController | null>(null);
   const bottom = useRef<HTMLDivElement>(null);
@@ -1326,6 +1344,13 @@ function Chat({
   }, [agentId, agents]);
   useEffect(() => () => controller.current?.abort(), []);
   useEffect(() => {
+    if (!streaming) return;
+    const startedAt = Date.now();
+    setElapsedSeconds(0);
+    const timer = setInterval(() => setElapsedSeconds(Math.floor((Date.now() - startedAt) / 1000)), 1000);
+    return () => clearInterval(timer);
+  }, [streaming]);
+  useEffect(() => {
     bottom.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }, [messages, draft]);
   const load = async (id: string) => {
@@ -1339,7 +1364,7 @@ function Chat({
     setDraft('');
     setStreaming(true);
     controller.current = new AbortController();
-    let completed = false;
+    let activeConversationId = conversationId;
     setMessages((old) => [
       ...old,
       {
@@ -1354,43 +1379,39 @@ function Chat({
       }
     ]);
     try {
-      await events(
+      // Establish the conversation before generation so failures remain recoverable.
+      if (!activeConversationId) {
+        const conversation = await api<Conversation>('/conversations', 'POST', {
+          agentId, title: input.slice(0, 80)
+        }, controller.current.signal);
+        activeConversationId = conversation.id;
+        setConversationId(conversation.id);
+      }
+      const result = await answerStream(
         `/agents/${agentId}/stream`,
-        { question: input, ...(conversationId ? { conversationId } : {}) },
+        { question: input, conversationId: activeConversationId, responseEffort: chatEffort || undefined },
         controller.current.signal,
-        (event, data) => {
-          if (event === 'token') setDraft((old) => old + (data as { token: string }).token);
-          if (event === 'error') throw new Error((data as { message: string }).message);
-          if (event === 'result') {
-            completed = true;
-            const result = data as AskResult;
-            setConversationId(result.conversationId);
-            setMessages((old) => [
-              ...old,
-              {
-                id: result.messageId,
-                conversationId: result.conversationId,
-                role: 'assistant',
-                content: result.answer,
-                runId: result.runId,
-                tokenCount: 0,
-                createdAt: '',
-                citations: result.citations
-              }
-            ]);
-            setDraft('');
-            refresh();
-          }
-        }
+        setDraft
       );
+      setConversationId(result.conversationId);
+      setMessages((old) => [...old, {
+        id: result.messageId, conversationId: result.conversationId,
+        role: 'assistant', content: result.answer, runId: result.runId,
+        tokenCount: 0, createdAt: '', citations: result.citations
+      }]);
     } catch (error) {
+      if (error instanceof InterruptedAnswerError && error.partialAnswer) {
+        setMessages((old) => [...old, {
+          id: crypto.randomUUID(), conversationId: activeConversationId,
+          role: 'assistant', content: error.partialAnswer, runId: null,
+          tokenCount: 0, createdAt: '', citations: [], interrupted: true
+        }]);
+      }
       if (!controller.current.signal.aborted) throw error;
     } finally {
+      setDraft('');
       setStreaming(false);
-      if (!completed) {
-        setDraft('');
-        refresh();
-      }
+      refresh();
     }
   };
   return (
@@ -1411,6 +1432,7 @@ function Chat({
           disabled={streaming}
           onChange={(event) => {
             setAgentId(event.target.value);
+            setChatEffort('');
             setConversationId('');
             setMessages([]);
           }}
@@ -1506,6 +1528,14 @@ function Chat({
                       <MarkdownContent>{message.content}</MarkdownContent>
                     </Suspense>
                   </div>
+                  {message.interrupted && (
+                    <p role="status" className="muted">
+                      {t(
+                        'Interrupted answer — incomplete, unverified, and only kept in this view. Copy it before leaving or regenerate.',
+                        'Câu trả lời bị ngắt — chưa hoàn tất, chưa kiểm chứng và chỉ giữ ở màn hình này. Sao chép trước khi rời trang hoặc chọn Tạo lại.'
+                      )}
+                    </p>
+                  )}
                   {message.citations?.length > 0 && (
                     <div className="citations">
                       {message.citations.map((source) => (
@@ -1531,7 +1561,15 @@ function Chat({
                   <Bot size={18} />
                 </div>
                 <div className="message-content streaming">
-                  {draft || t('Searching your knowledge…', 'Đang tìm trong kho kiến thức…')}
+                  {draft && <p className="muted">{t('Draft — sources not yet verified', 'Bản nháp — chưa kiểm chứng nguồn')}</p>}
+                  {draft || t('Processing your request…', 'Đang xử lý yêu cầu…')}
+                  <p role="status" className="muted">
+                    {t('Elapsed', 'Đã chờ')}: {elapsedSeconds}s
+                    {!draft && elapsedSeconds >= 30 && t(
+                      ' — No answer tokens yet. The model may still be processing; you can stop this request.',
+                      ' — Chưa có nội dung trả lời. Model có thể vẫn đang xử lý; bạn có thể nhấn Dừng.'
+                    )}
+                  </p>
                 </div>
               </article>
             )}
@@ -1551,7 +1589,7 @@ function Chat({
                       const result = await api<AskResult>(
                         `/conversations/${conversationId}/regenerate`,
                         'POST',
-                        {},
+                        { responseEffort: chatEffort || undefined },
                         abort.signal
                       );
                       await load(result.conversationId);
@@ -1620,6 +1658,18 @@ function Chat({
                 }
               }}
             />
+            <div className="composer-toolbar">
+              <label className="chat-effort">
+                <span>{t('Effort', 'Mức xử lý')}</span>
+                <select aria-label={t('Response effort for this chat', 'Mức xử lý trong chat')}
+                  value={chatEffort} disabled={!agentId || streaming}
+                  onChange={event => setChatEffort(event.target.value as ResponseEffort | '')}>
+                  <option value="">{t('Agent default', 'Theo trợ lý')} ({agents.find(agent => agent.id === agentId)?.responseEffort ?? 'custom'})</option>
+                  <option value="low">{t('Low · Fast', 'Low · Nhanh')}</option>
+                  <option value="medium">{t('Medium · Balanced', 'Medium · Cân bằng')}</option>
+                  <option value="high">{t('High · More context', 'High · Nhiều ngữ cảnh')}</option>
+                </select>
+              </label>
             {streaming ? (
               <Button
                 type="button"
@@ -1634,6 +1684,7 @@ function Chat({
                 <Send size={18} />
               </Button>
             )}
+            </div>
           </form>
           <div className="chat-footnote">
             {t(
@@ -1821,11 +1872,6 @@ function Preferences({
     onError
   );
   const [notice, setNotice] = useState('');
-  const [model, setModel] = useState('');
-  const [progress, setProgress] = useState('');
-  const [pulling, setPulling] = useState(false);
-  const controller = useRef<AbortController | null>(null);
-  useEffect(() => () => controller.current?.abort(), []);
   return (
     <>
       <div className="page-heading">
@@ -1848,6 +1894,7 @@ function Preferences({
       <div className="dashboard-grid">
         <section className="panel">
           <h2>{t('Model & runtime', 'Mô hình & thực thi')}</h2>
+          <AiSetupGuide t={t} />
           {data && (
             <form
               key={version}
@@ -1876,9 +1923,7 @@ function Preferences({
               }}
             >
               {[
-                ['ollamaBaseUrl', t('Ollama URL', 'Địa chỉ Ollama')],
-                ['chatModel', t('Default chat model', 'Mô hình chat mặc định')],
-                ['embeddingModel', t('Default embedding model', 'Mô hình embedding mặc định')]
+                ['ollamaBaseUrl', t('Ollama URL', 'Địa chỉ Ollama')]
               ].map(([key, label]) => (
                 <Field key={key} label={label!}>
                   <input
@@ -1889,6 +1934,9 @@ function Preferences({
                   />
                 </Field>
               ))}
+              <ModelSelect name="chatModel" initial={data.chatModel} label={t('Default chat model', 'Model chat mặc định')} t={t} />
+              <ModelSelect name="embeddingModel" initial={data.embeddingModel} label={t('Search embedding model', 'Model embedding để tìm kiếm')} t={t} />
+              <p className="muted">{t('Defaults apply to new agents. Configure an existing agent under Your agents. Changing the embedding model requires rebuilding knowledge-base vectors.', 'Mặc định dùng cho trợ lý mới. Muốn đổi trợ lý đang dùng, mở Trợ lý → Cấu hình. Đổi model embedding cần tạo lại vector của kho kiến thức.')}</p>
               <div className="form-grid">
                 {[
                   ['contextLength', 'Context length', 512, 131072],
@@ -1943,60 +1991,7 @@ function Preferences({
                 </Button>
               </div>
             ))}
-            <Field label={t('Download model', 'Tải mô hình')}>
-              <input
-                value={model}
-                onChange={(event) => setModel(event.target.value)}
-                placeholder="qwen3:4b"
-              />
-            </Field>
-            <Button
-              variant="outline"
-              disabled={!model || pulling}
-              onClick={() => {
-                if (
-                  !confirm(
-                    t(
-                      `Download ${model}? This can use several GB of bandwidth and disk space.`,
-                      `Tải ${model}? Có thể dùng vài GB băng thông và dung lượng.`
-                    )
-                  )
-                )
-                  return;
-                act(async () => {
-                  setPulling(true);
-                  controller.current = new AbortController();
-                  try {
-                    await events(
-                      '/models/pull',
-                      { model, confirmed: true },
-                      controller.current.signal,
-                      (event, value) => {
-                        if (event === 'error')
-                          throw new Error((value as { message: string }).message);
-                        setProgress(
-                          event === 'done'
-                            ? t('Download complete', 'Tải hoàn tất')
-                            : JSON.stringify(value)
-                        );
-                      }
-                    );
-                    refresh();
-                  } finally {
-                    setPulling(false);
-                  }
-                });
-              }}
-            >
-              <Download size={16} />
-              {t('Download with confirmation', 'Xác nhận tải')}
-            </Button>
-            {pulling && (
-              <Button variant="ghost" onClick={() => controller.current?.abort()}>
-                {t('Stop', 'Dừng')}
-              </Button>
-            )}
-            <p className="muted">{progress}</p>
+
           </section>
           <section className="panel">
             <h2>{t('Storage & backup', 'Lưu trữ & sao lưu')}</h2>

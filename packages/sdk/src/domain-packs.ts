@@ -6,7 +6,18 @@ import {
   type InstalledDomainPack,
   type OperatingMode
 } from '@lka/shared';
-import type { LocalKnowledgeRuntime } from './index.js';
+import type { StorageRepositories, CreateKnowledgeBaseInput, KnowledgeBase, CreateAgentInput, Agent, Document } from '@lka/shared';
+import type { IngestBufferInput } from '@lka/knowledge';
+interface DomainPackHost {
+  repositories: StorageRepositories;
+  createKnowledgeBase(input: CreateKnowledgeBaseInput): KnowledgeBase;
+  createAgent(input: CreateAgentInput): Agent;
+  importDocumentBuffer(input: IngestBufferInput): Promise<unknown>;
+  deleteAgent(id: string): boolean;
+  deleteKnowledgeBase(id: string): Promise<boolean>;
+  listDocuments(id: string): Document[];
+  reindexDocument(id: string, signal?: AbortSignal): Promise<unknown>;
+}
 
 export interface ImportDomainPackOptions {
   signal?: AbortSignal;
@@ -17,7 +28,7 @@ export interface ImportDomainPackOptions {
 }
 /** An installed pack owns the new KB/agent it creates; it never mutates an existing KB. */
 export class DomainPackService {
-  constructor(private readonly runtime: LocalKnowledgeRuntime) {}
+  constructor(private readonly runtime: DomainPackHost) {}
   list(): InstalledDomainPack[] {
     return this.runtime.repositories.domainPacks.list();
   }

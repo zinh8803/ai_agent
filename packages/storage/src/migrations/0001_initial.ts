@@ -239,4 +239,8 @@ export const ALL_MIGRATIONS: readonly Migration[] = [MIGRATION_0001_INITIAL, {
   id: 2,
   name: 'domain_pack_archive',
   sql: 'ALTER TABLE domain_packs ADD COLUMN archive BLOB;'
+}, {
+  id: 3,
+  name: 'agent_response_effort',
+  sql: "ALTER TABLE agents ADD COLUMN response_effort TEXT NOT NULL DEFAULT 'custom';"
 }];

@@ -213,3 +213,54 @@ describe('@lka/providers', () => {
     ).rejects.toThrow(ModelNotFoundError);
   });
 });
+
+
+it('separates Qwen3 thinking from visible generated and streamed answers', async () => {
+  const provider = new OllamaChatProvider({ fetchFn: async (_url, init) => {
+    const body = JSON.parse(String(init?.body)) as { think: boolean; stream: boolean };
+    expect(body.think).toBe(true);
+    const message = { thinking: 'PRIVATE TEST MARKER', content: 'Bản tóm tắt tiếng Việt.' };
+    return body.stream
+      ? new Response(createNdjsonStream([
+          JSON.stringify({ message: { thinking: 'PRIVATE TEST MARKER', content: '' }, done: false }),
+          JSON.stringify({ message, done: true })
+        ]))
+      : new Response(JSON.stringify({ message, done: true }));
+  }});
+  const options = { model: 'qwen3:4b', messages: [{ role: 'user' as const, content: 'Tóm tắt' }] };
+  expect((await provider.generate(options)).content).toBe('Bản tóm tắt tiếng Việt.');
+  let output = '';
+  for await (const delta of provider.stream(options)) output += delta.token;
+  expect(output).toBe('Bản tóm tắt tiếng Việt.');
+});
+it('reports thinking-only token exhaustion instead of an empty successful answer', async () => {
+  const provider = new OllamaChatProvider({ fetchFn: async (_url, init) => {
+    const body = JSON.parse(String(init?.body)) as { stream: boolean };
+    const chunk = { message: { thinking: 'PRIVATE TEST MARKER', content: '' }, done: true };
+    return body.stream ? new Response(createNdjsonStream([JSON.stringify(chunk)])) : new Response(JSON.stringify(chunk));
+  }});
+  const options = { model: 'qwen3:4b', messages: [{ role: 'user' as const, content: 'Tóm tắt' }] };
+  await expect(provider.generate(options)).rejects.toThrow('no final answer');
+  await expect((async () => { for await (const delta of provider.stream(options)) void delta; })()).rejects.toThrow('no final answer');
+});
+
+it.each([
+  { message: { content: 'Partial answer' }, done: false },
+  { message: { content: 'Partial answer' }, done: true, done_reason: 'length' }
+])('does not mark a truncated model stream complete: %j', async (chunk) => {
+  const provider = new OllamaChatProvider({ fetchFn: async () => new Response(createNdjsonStream([JSON.stringify(chunk)])) });
+  const done: boolean[] = [];
+  await expect((async () => {
+    for await (const delta of provider.stream({ model: 'local', messages: [] })) done.push(delta.done);
+  })()).rejects.toThrow(/completion|token limit/);
+  expect(done).not.toContain(true);
+});
+it('filters mixed-case thinking tags split across chunks', () => {
+  const filter = new StreamingThinkingFilter();
+  const output = ['<TH', 'INK>private', '</Thi', 'nk>Visible'].map((part) => filter.push(part)).join('') + filter.flush();
+  expect(output).toBe('Visible');
+});
+it('never returns an unterminated thinking block from generate', async () => {
+  const provider = new OllamaChatProvider({ fetchFn: async () => new Response(JSON.stringify({ message: { content: '<THINK>private' } })) });
+  await expect(provider.generate({ model: 'local', messages: [] })).rejects.toThrow('no final answer');
+});

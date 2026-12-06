@@ -4,6 +4,7 @@ import { CreateAgentSchema } from './schemas.js';
 export const RUNTIME_VERSION = '0.1.0';
 export const DomainPackPoliciesSchema = CreateAgentSchema.pick({
   mode: true,
+  responseEffort: true,
   language: true,
   temperature: true,
   contextLength: true,

@@ -41,6 +41,7 @@ interface OllamaChatChunk {
     content?: string;
   };
   done?: boolean;
+  done_reason?: string;
   prompt_eval_count?: number;
   eval_count?: number;
   error?: string;
@@ -195,7 +196,9 @@ export class OllamaChatProvider implements ChatProvider {
         model: options.model,
         messages: options.messages,
         stream: false,
-        think: false,
+        // Qwen3 templates can emit untagged reasoning as content with think:false.
+        // Request the structured thinking channel and never forward that channel.
+        think: /(?:^|\/)qwen3(?::|$)/i.test(options.model),
         options: {
           temperature: options.temperature ?? 0.2,
           num_ctx: options.contextLength ?? 8192,
@@ -215,7 +218,9 @@ export class OllamaChatProvider implements ChatProvider {
       throw new OllamaUnavailableError(this.baseUrl, new Error(data.error));
     }
 
+    if (data.done_reason === 'length') throw new Error('Model output reached the token limit before completion. Request a shorter answer or increase the output limit.');
     const rawContent = data.message?.content ?? '';
+    if (!stripThinkingTags(rawContent)) throw new Error('Model returned no final answer. Increase the output token limit or use a non-thinking model.');
     return {
       content: stripThinkingTags(rawContent),
       model: data.model ?? options.model,
@@ -234,7 +239,9 @@ export class OllamaChatProvider implements ChatProvider {
         model: options.model,
         messages: options.messages,
         stream: true,
-        think: false,
+        // Qwen3 templates can emit untagged reasoning as content with think:false.
+        // Request the structured thinking channel and never forward that channel.
+        think: /(?:^|\/)qwen3(?::|$)/i.test(options.model),
         options: {
           temperature: options.temperature ?? 0.2,
           num_ctx: options.contextLength ?? 8192,
@@ -246,11 +253,10 @@ export class OllamaChatProvider implements ChatProvider {
     });
 
     await this.assertChatResponseOk(res, options.model);
-    if (!res.body) {
-      return;
-    }
+    if (!res.body) throw new Error('Model response has no stream body.');
 
     const filter = new StreamingThinkingFilter();
+    let hasAnswer = false;
 
     for await (const line of this.readNdjsonLines(res.body, options.signal)) {
       const chunk = JSON.parse(line) as OllamaChatChunk;
@@ -265,6 +271,7 @@ export class OllamaChatProvider implements ChatProvider {
       const visibleDelta = filter.push(rawDelta);
 
       if (visibleDelta.length > 0) {
+        hasAnswer = true;
         yield {
           token: visibleDelta,
           done: false
@@ -272,13 +279,16 @@ export class OllamaChatProvider implements ChatProvider {
       }
 
       if (chunk.done) {
+        if (chunk.done_reason === 'length') throw new Error('Model output reached the token limit before completion. Request a shorter answer or increase the output limit.');
         const tail = filter.flush();
         if (tail.length > 0) {
+          hasAnswer = true;
           yield {
             token: tail,
             done: false
           };
         }
+        if (!hasAnswer) throw new Error('Model returned no final answer. Increase the output token limit or use a non-thinking model.');
         yield {
           token: '',
           done: true,
@@ -288,6 +298,7 @@ export class OllamaChatProvider implements ChatProvider {
         return;
       }
     }
+    throw new Error('Model stream ended before completion.');
   }
 
   private async assertChatResponseOk(res: Response, model: string): Promise<void> {

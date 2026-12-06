@@ -4,14 +4,14 @@
 
 - **License:** MIT
 - **Ngôn ngữ hỗ trợ:** Tiếng Việt & Tiếng Anh
-- **Trạng thái hiện tại:** Hoàn thành Phase 1–4: Runtime/CLI, Knowledge Engine, Agent Intelligence, REST API và Web Playground. Phase 5 (Domain Packs, tài liệu phát hành, CI, benchmark) chưa triển khai.
+- **Trạng thái hiện tại:** Hoàn thành Phase 1–4: Runtime/CLI, Knowledge Engine, Agent Intelligence, REST API và Web Playground. Phase 5 đã có SDK/Domain Packs/docs và bản phát hành local; trạng thái nghiệm thu chi tiết xem RELEASE_CHECKLIST.md.
 
 ---
 
 ## Yêu cầu hệ thống
 
-- **Node.js:** `>= 20.0.0` (đã kiểm thử trên `v22.22.3`)
-- **pnpm:** `>= 10.0.0` (đã kiểm thử trên `11.5.1`)
+- **Node.js:** `>= 22.13.0` (đã kiểm thử trên `v22.22.3`)
+- **pnpm:** `11.5.1` (đã kiểm thử trên `11.5.1`)
 - **Ollama** *(khuyến nghị cho Standard Mode; không bắt buộc nếu dùng Lite Mode)*:
   - Tải tại: https://ollama.com/download
   - Khởi động dịch vụ: `ollama serve`
@@ -90,7 +90,7 @@ Snapshot chứa database (tài liệu đã trích xuất, chunks/vectors, cấu 
 - `POST /api/models/pull` yêu cầu `{ "model": "...", "confirmed": true }`, trả SSE `progress`, `done` hoặc `error`.
 - Indexing jobs trả 202; đọc tiến độ qua `/api/knowledge-bases/:id/jobs`. Settings/backup/restore và conversation rename/export/regenerate được mở rộng ngoài API cơ bản.
 - Lỗi JSON có dạng `{ "error": { "code": "...", "message": "..." } }`; tùy lỗi có thêm details/guidance.
-- Domain Pack list trả `supported: false`; import/export/delete trả **501** đến Phase 5. Trang About chưa có URL GitHub/donate chính thức, không tạo liên kết giả.
+- Domain Packs hỗ trợ import ZIP, export bản gốc, rebuild và uninstall qua API/CLI/Web. Trang About liên kết docs local; GitHub/funding chưa cấu hình theo lựa chọn của chủ dự án.
 
 Markdown được sanitize trước hiển thị, không tải ảnh từ nội dung model/tài liệu; code highlighting và citation preview hoạt động local. Runtime Inspector chỉ hiển thị sự kiện quan sát được, không private chain-of-thought.
 
@@ -215,4 +215,22 @@ Agent requests may pass `toolCalls: [{ name: 'search_knowledge', input: { query:
 
 `runtime.memory` provides scoped `window`, `rename`, `delete`, and `export` methods. Summaries are bounded extracts of the latest 100 messages. `runtime.regenerate(conversationId, agentId, signal)` preserves previous answers and appends a new answer without duplicating the question.
 
-Run `pnpm exec vitest run tests/eval/phase3.test.ts` to refresh `tests/eval/report.json`. The bilingual deterministic fixture measures integration behavior, not real model accuracy; RAM is peak RSS of the test process. Phase 4 REST API and Web UI are implemented; Phase 5 remains pending.
+Run `pnpm exec vitest run tests/eval/phase3.test.ts` to refresh `tests/eval/report.json`. The bilingual deterministic fixture measures integration behavior, not real model accuracy; RAM is peak RSS of the test process. Phase 4 REST API and Web UI are implemented; Phase 5 local release verification is recorded in RELEASE_CHECKLIST.md.
+
+
+## Phase 5 — Bản phát hành local
+
+Dùng Node >=22.13 và pnpm11.5.1. `pnpm release:pack` tạo 13 tarball trong release/, kiểm tra LICENSE/README/declarations và workspace dependencies. `pnpm release:smoke` cài tarballs vào consumer riêng và kiểm tra SDK/native SQLite/citation/declarations. Không publish npm hoặc cloud.
+
+```sh
+pnpm --filter @lka/examples sdk
+pnpm --filter @lka/examples tool
+pnpm --filter @lka/examples run pack
+pnpm lka pack create domain-packs/example example.zip
+pnpm lka pack validate example.zip
+pnpm lka pack import example.zip
+```
+
+Xem [hướng dẫn dữ liệu theo lĩnh vực](apps/docs/vi/data-guide.md), [SDK](apps/docs/sdk.md), [Domain Packs](apps/docs/domain-packs.md), [nghiệm thu](RELEASE_CHECKLIST.md). Docs production ở http://127.0.0.1:4317/docs/.
+
+CI matrix Windows/Linux/macOS với Node22/24 đã cấu hình. Chưa có repository/run remote; không coi kiểm thử Windows local là kết quả matrix. Mục tiêu RAM8/16GB chưa được chứng nhận từ host32GB.

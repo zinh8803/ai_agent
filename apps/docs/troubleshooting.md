@@ -27,3 +27,10 @@ Check LKA_SERVER_PORT and LKA_ALLOWED_ORIGINS, including scheme and port. Update
 ## Documentation unavailable
 
 Run `pnpm build` to build both web and docs. Production serves docs at `/docs/`; development documentation can run separately with `pnpm docs:dev`.
+
+## Answer replaced by source excerpts
+When Require Citations is enabled, the final answer must have valid citations tied to unchanged stored source text. Missing/invalid citations trigger explicitly labeled original excerpts instead of keeping an unsupported generated answer. If no valid sources remain, the runtime reports insufficient evidence. This does not prove every claim in a normally cited answer; inspect the sources.
+
+Streaming text is a draft until the final result. A truncated model stream or output-token exhaustion is an error, not a completed answer. The UI retains an interrupted draft only in the current view. CLI prints the final result again if validation changed the draft.
+
+Run `pnpm evaluate:accuracy` for a small repeatable local evaluation with qwen2.5:3b already installed. See benchmarks/accuracy-local.json for outcomes, fallback counts and limitations.

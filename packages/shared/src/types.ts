@@ -122,6 +122,7 @@ export interface RetrievalResult {
 }
 
 export interface Agent {
+  responseEffort?: import('./response-effort.js').ResponseEffort;
   id: string;
   name: string;
   description: string;
@@ -145,6 +146,7 @@ export interface Agent {
 }
 
 export interface CreateAgentInput {
+  responseEffort?: import('./response-effort.js').ResponseEffort;
   name: string;
   description?: string;
   avatar?: string | null;
@@ -165,6 +167,7 @@ export interface CreateAgentInput {
 }
 
 export interface UpdateAgentInput {
+  responseEffort?: import('./response-effort.js').ResponseEffort;
   name?: string;
   description?: string;
   avatar?: string | null;
@@ -263,6 +266,7 @@ export interface OllamaStatus {
 }
 
 export interface AskOptions {
+  responseEffort?: import('./response-effort.js').ResponseEffort;
   regenerate?: boolean;
   /** Explicit read-tool plan; Agent Mode only, at most five calls. */
   toolCalls?: Array<{ name: string; input: unknown }>;

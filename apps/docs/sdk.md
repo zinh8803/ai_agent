@@ -38,4 +38,4 @@ Register a typed tool using `runtime.tools.register({ name, description, inputSc
 
 Use `runtime.memory.window`, `.rename`, `.delete`, `.export`, and `runtime.regenerate(conversationId, agentId, signal)`. Regeneration retains previous answers and appends a new assistant version without duplicating the question.
 
-Run `pnpm --filter @lka/examples sdk`, `tool`, or `pack` for complete runnable examples. SDK/pack examples use disposable temp directories and clean up only their own data.
+Run `pnpm --filter @lka/examples sdk`, `run tool`, or `run pack` for complete runnable examples. SDK/pack examples use disposable temp directories and clean up only their own data.

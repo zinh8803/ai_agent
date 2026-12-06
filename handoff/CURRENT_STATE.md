@@ -1,62 +1,90 @@
 # CURRENT STATE — LocalKnowledge Agent
 
-- **Cập nhật:** 2026-12-04 — Phase 4 hoàn tất.
-- **Đã nghiệm thu:** Phase 1 Core MVP, Phase 2 Knowledge Engine, Phase 3 Agent Intelligence, Phase 4 REST API & Web Playground.
-- **Gate cuối:** `pnpm verify` PASS; 15 workspace projects build/typecheck, lint sạch, **17 suites / 61 tests pass**.
-- **Graphify:** 1,239 nodes / 2,790 edges / 57 communities, **0 import cycles**. Cập nhật AST offline; semantic labels tài liệu cũ chưa refresh bằng LLM.
-- **Đang thực hiện:** Phase 5 theo yêu cầu người dùng; Domain Pack + SDK trước, sau đó API/CLI, examples, docs, CI và benchmark. Bản phát hành local; người dùng xác nhận chưa có URL repository/tài trợ. Không publish cloud/npm.
+Cập nhật2026-12-06. Phase1–4 hoàn tất; Phase5 implementation và bản phát hành local đã kiểm chứng. User chọn local-only, không publish npm/cloud. Remote hiện là https://github.com/zinh8803/ai_agent.git; funding chưa cấu hình.
 
-## Phase 5 đang thực hiện
+## Đã kiểm chứng
+- pnpm verify: build/lint/typecheck PASS,27 suites/133 tests. Final docs link correction additionally passed docs build.
+- Domain Pack manifest/policy validation, ZIP bounds/path/symlink/executable/version checks; migration2 archive BLOB; SDK install/rollback/export/rebuild/uninstall; HTTP/CLI/UI integration.
+- Examples standalone SDK/custom tool/Domain Pack pass. Chạy example bằng `pnpm --filter @lka/examples run pack` (không bỏ run).
+-13 tarballs tại release/, manifest/checksums; isolated consumer smoke PASS native SQLite, SDK, citation và declarations.
+- VitePress docs local /docs/, hướng dẫn VI/data-guide và nguồn dữ liệu theo lĩnh vực. Production smoke health/web/docs/guide/packs/OpenAPI PASS.
+- Browser inspection docs home, Vietnamese data guide và Domain Pack empty/import controls. Lifecycle pack được test API/SDK; chưa claim exhaustive UI lifecycle.
+- Lite5/5 và real Standard Qwen3:4b+bge-m3 5/5 có expected port + verified citations. Median Lite4.20ms; Standard37819.35ms. Node peak RSS88.40/98.07MiB, không gồm Ollama/GPU. Host32GB; xem benchmarks/README.md và raw reports.
+- Graphify offline1625 nodes/3318 edges/111 communities, không có import cycles. Đã bỏ type-only cycle trong SDK bằng DomainPackHost contract. Không gọi LLM/cloud; semantic document labels có thể cũ.
+- CI sửa Node20 không tương thích pnpm11.5.1 (cầnNode>=22.13), matrix22/24; setupNode trước pnpm; run pack rõ ràng.
+- Preview session đã dừng; chỉ giữ dữ liệu QA riêng .phase5-preview. User data .lka-data không bị dùng cho benchmark.
 
-- Domain Packs + SDK/CLI/API/UI đã viết; 22 targeted tests pass, dependency build/examples typecheck pass. VitePress docs build pass.
-- Shared manifest/policies; domain parser yauzl với kích thước nén/giải nén/file/entries/ratio, symlink/path/type/version checks; storage migration 2 lưu archive; SDK import rollback và original export.
-- Examples và OSS docs/CI/package metadata đã tạo. Đang hoàn tất release pack inspection, full gate, browser QA và benchmark.
-- User chọn local release, chưa có URL. Đã cho phép tải bge-m3 và tải xong. Standard benchmark đang chạy (qwen3:4b + bge-m3); Lite report đã có. Host32GB nên không claim8/16GB certification.
+## Còn phụ thuộc môi trường ngoài
+- CI remote sáu tổ hợp OS/Node: remote đã có nhưng GitHub Actions API không xác thực trả404; gh CLI chưa cài, chưa đọc được run/log nên không thể chứng nhận pass.
+- Hardware8GB/16GB: chưa có đúng máy để chứng nhận. Không suy ra từ32GB.
+- Public release không được yêu cầu. @lka scope ownership chưa xác nhận.
 
-## Phase 4 đã có
+## Giới hạn giữ nguyên
+Core chỉ shared, SDK composition root; tools explicit plan không model-selected; DomainGuard lexical; Agent validation conservative direct extracts/numeric heuristic; memory bounded extractive. Không hứa loại bỏ hallucination. Backup SQLite không kèm file nguồn, cần copy toàn bộ dataDir khi đã dừng clients. Domain Pack export bản gốc, không gồm edits/history. Xem DECISIONS và RELEASE_CHECKLIST trước khi sửa.
 
-- `apps/server`: Hono API 8 nhóm, Zod, OpenAPI tại `/api/openapi.json`, error envelope; Host/Origin/CORS guards, body limit 50 MiB, filename guard, optional bearer auth. LAN binding yêu cầu token >=24 ký tự.
-- KB/document CRUD, upload 7 định dạng, document/chunk preview, scoped search, reindex/rebuild jobs; mọi document HTTP operation yêu cầu knowledgeBaseId.
-- Agent CRUD, ask/SSE, token/result/error events; disconnect hủy execution. Conversation rename/delete/export/regenerate, runs/steps/cancel.
-- Settings persistent, Ollama status/list/test/pull với xác nhận và SSE progress; database backup/download/local snapshot list/restore staging.
-- `apps/web`: React 19 + Vite 6 + Tailwind 4 + owned shadcn-style Button; Dashboard, Chat, Knowledge Base, Agent Builder, Runtime Inspector, Settings, About. VI/EN, Dark/Light, responsive mobile.
-- Chat Markdown sanitize/highlight được lazy load, chặn script/link javascript/ảnh ngoài; verified citation preview, stop/regenerate/copy/export/history. Đã sửa scroll effect cleanup gây trắng trang khi chat.
-- Agent mới nhận model/context defaults từ Settings; settings runtime/URL áp dụng sau restart. Regenerate có trạng thái busy và AbortController.
-- Server resolve dataDir từ repository root, không bị pnpm workspace đổi cwd sang apps/server. Nhận LKA_SERVER_HOST/PORT và alias LKA_HOST/PORT; env model defaults được ưu tiên thấp hơn persisted settings.
+Chạy `pnpm start` ở repo root để mở http://127.0.0.1:4317; docs /docs/. .env.example không tự nạp. Node>=22.13 +pnpm11.5.1 cho workflow.
 
-## Chạy và kiểm thử
+## Chat interruption fix
+- User summary run failed at120000ms; persisted conversation history remains intact. UI previously cleared streamed draft on any failure.
+- Preserve incomplete answer in current view with unverified/unsaved label; create conversation before streaming; detect EOF without result. No partial output written into model memory. Reload/navigation still discards incomplete local drafts as explicitly labeled.
+- Five regression tests cover timeout, EOF, Stop, network failure and successful result. pnpm verify PASS20suites/82tests. Refresh browser to load new web bundle.
+- Long summaries: Settings Timeout(ms) may be raised to300000 (max600000), save and restart runtime; max output tokens can be lowered for shorter answers. Existing user settings were not changed.
 
-```bash
-pnpm install
-pnpm build
-pnpm start
-```
+## Language configuration fix
+- Verified live KB and agent both language=vi. ContextBuilder previously omitted the response-language setting; now honors agent > KB > current-question auto. Policy/Lite headers follow resolved language.
+- Qwen3 local (Ollama0.40.19) emitted untagged English reasoning with think:false; provider requests structured thinking for exact qwen3 family and ignores thinking. No-answer token exhaustion now errors.
+-87 tests after language fix;89 tests after provider regression coverage, full verify passes. Temporary qwen3-lka:4b alias was ineffective and deleted; original models and user settings unchanged.
+- Backend restart required to load new provider/core; browser Ctrl+F5 for labels. Core/provider release tarballs have not been repacked for this post-release fix.
 
-Mở http://127.0.0.1:4317. Dev: `pnpm dev:server` và `pnpm dev:web` trong hai terminal; Vite tại 5173. `.env.example` chỉ là tài liệu, không tự nạp .env. Hướng dẫn biến môi trường/LAN/backup trong README.
+- Real-provider summary probe with1536 output tokens exhausted thinking budget without final answer; new explicit no-final-answer error verified. A short greeting with structured thinking did return Vietnamese. Full real-model summary success is NOT claimed. Consider a non-thinking model or larger output/time budget; no downloads/config mutations performed.
 
-- Browser QA: 7 màn hình, tạo KB → upload README.md (13 chunks) → tạo Lite agent → hỏi và tiếp tục chat → citation preview → runtime steps; VI/EN, Dark/Light, viewport 390px không overflow ngang.
-- API integration: full KB/upload/agent/ask/citation/delete lifecycle, SSE disconnect cancellation, Origin/Host/token/body limit/path traversal/isolation, settings, model consent/progress, reindex/jobs, backup + actual startup restore + before-restore copy.
-- Markdown SSR security test; các tests Phase 1–3 và evaluation vẫn pass.
-- Production smoke: chạy `apps/server/dist/main.js` với working directory apps/server, custom LKA_SERVER_PORT; health, frontend assets HTML, OpenAPI, system/info dataDir đều pass; process đã dừng.
-- Preview dùng riêng `.phase4-preview/` (được ignore); giữ dữ liệu QA để tham khảo. Không còn preview server của phiên này chạy.
+## Resolved long silent summary — Qwen2.5
+- User explicitly authorized downloading qwen2.5:3b and switching agent after a successful trial. Download completed; agent vinh now uses qwen2.5:3b. Only model field changed; KB/embedding/language/history/token limits remain intact.
+- Existing Qwen3 think:true can take minutes without visible output; increasing output/time budgets alone did not solve the user experience. Keep this limitation explicit.
+- Direct trial using actual KB chunks: Vietnamese summary, first token65.2s/total91.0s on initial load. Real HTTP stream after switch: Completed, first token18.482s/total21.497s,2 verified citations; saved conversation f24ab5d0-e99f-491b-90fb-361b369d7081. Not a claim of universal factual accuracy or full-document coverage.
+- Chat UI shows elapsed seconds and a no-answer-yet notice after30s, with Stop available. Full pnpm verify PASS21suites/89tests. Ctrl+F5 loads new web bundle; agent switch already persisted via live API.
 
-## Giới hạn đã công khai
+## Input understanding — 2026-12-06
+- Social handling recognizes common accentless/glued greetings and shorthand, distinct thanks/goodbye/acknowledgement responses; full questions with greeting prefixes still reach retrieval.
+- Shared QuestionInterpreterPort, domain implementation, SDK default wiring. Original question preserved in message/run; interpreted question recorded in analyze step, used for scoped retrieval and provided alongside original in answer context.
+- Known shorthand/phrase splitting works offline, including Lite. Suspected glued words/abbreviations in Standard/Agent may use one local model call bounded to15s/192tokens, malformed/timeout fallback, caller abort propagation, numeric/negation guards. No automatic model download.
+- Answer prompt uses source context for terminology and asks clarification for ambiguity. No universal typo correction or acronym accuracy claim; short unrecognized typos may not trigger interpretation, and model output can remain imperfect.
+- pnpm verify PASS23suites/113tests. Actual Qwen2.5 SDK with isolated sample KB: xinchao4ms, tks2ms, glued summary8.7s, CSDL13.6s with1 verified citation. Summary had no valid citation; do not claim all generated facts verified. User KB/history unchanged; QA files only .phase5-preview/input-understanding.
+- Restart server to load changes. Local release tarballs remain from earlier release.
 
-- Domain Pack GET trả supported=false/plannedPhase=5; import/export/delete trả 501 theo phạm vi Phase 4 của implementation plan.
-- About chưa có URL repo/donate/contributors chính thức; không tạo liên kết giả. Website docs/OSS metadata thuộc Phase 5.
-- Backup là snapshot SQLite, **không chứa storage file nguồn**. Muốn chuyển máy đầy đủ: dừng các process dùng DB và sao chép toàn bộ dataDir. Restore chọn snapshot local, áp dụng khi restart, giữ `backups/before-restore.sqlite`; không nhận SQLite upload tùy ý.
-- Browser QA dùng Lite Mode; không coi đây là benchmark chất lượng Qwen3 hay tài nguyên máy 8/16 GB. Automated model tests dùng provider mock.
+## Answer integrity upgrade — 2026-12-06
+- Citation verification checks current KB/content/document/page/heading, not only IDs; source text XML-escaped to prevent delimiter breakout.
+- Require Citations now prevents unsourced final generation when no evidence; missing/invalid generated citations fall back to labeled current-source excerpts. Streaming remains provisional and visibly labeled; CLI prints changed final answer. This checks provenance, not full semantic entailment.
+- Source preflight applies to citation-required flows. Numeric conflict detection fixed to preserve IP/decimal tokens and ignore standalone numeric fragments; semantic hybrid E2E and cancellation regression pass.
+- Provider rejects EOF without done and done_reason=length rather than storing incomplete output; thinking filter handles mixed case and unfinished blocks.
+- Full pnpm verify PASS24suites/121tests. pnpm evaluate:accuracy real qwen2.5:3b passed7/7 narrow fixture checks,2 extractive fallbacks; benchmarks/accuracy-local.json. Synthetic temporary KBs only, cleaned up; no user data/config changes.
+- Restart backend and refresh browser to use new code. Release tarballs not repacked; remote CI/hardware gates unchanged.
 
-## Những quyết định Phase 1–3 cần giữ
+## Critical refusal regression fixed — 2026-12-06
+- User live summary and author queries were blocked at evaluate/conflicting_evidence before model generation. Actual DOCX contains chapter/figure numbering and workflow step references that matched the numeric heuristic.
+- Standard now enforces source integrity without treating global numeric-conflict heuristics as a hard refusal. Agent Mode remains conservative. Numeric assertion heuristic restricted to declarative phrases; numbering regression fixtures added.
+- Full verify PASS24suites/122tests. Exact user summary on actual retrieved chunks in isolated in-memory runtime: Completed35.2s,3citations, insufficientEvidence=false.
+- Generic summary retrieval now includes KB name and objective/scope/results terms; answer prompt requests concise cited points instead of copying the table of contents.
+- Final live HTTP test with agent test, exact question “Tóm tắt những ý chính”: Completed37.629s, first token30.364s,5 Vietnamese points and2 source-verified citations, saved conversation309b31a2-a5cd-459a-b4bb-1e627fb5bf52. This confirms answering/persistence, not full semantic accuracy: one point still describes document structure from the table of contents.
+- Applied latest built server on4317: hidden node6988 from apps/server; same .lka-data. Logs .phase5-preview/server-current*.log. A historic persisted Generating run from16:08UTC remains stale; no recent request was interrupted. Full verify after final code changes PASS24suites/122tests.
 
-- Core chỉ phụ thuộc shared; SDK là composition root. SQLite WAL/FK, FTS5 và sqlite-vec/native fallback; vector model isolation, không trộn embedding khác model.
-- Lite Mode luôn keyword/offline; Standard/Agent dùng Ollama khi cần. Providers tắt/lọc Qwen3 think blocks, không lưu private CoT.
-- DomainGuard là lexical heuristic; greetings/clarification không gọi model, strict mode ưu tiên allowGeneralKnowledge.
-- Agent retrieval tối đa 3 attempts với offline query rewrite, dedup và cancellation; EvidenceValidator xác minh DB/citation/direct extracts và numeric conflict heuristic. Chưa chứng minh semantic entailment cho paraphrase/dịch. Agent output buffer đến khi validation pass, Standard vẫn streaming.
-- Tools: 5 read-only tools với schemas/permission/timeout, explicit tool plan tối đa 5; chưa có model tự chọn tool native function calling.
-- Memory: token-bounded window, extractive summary từ tối đa 100 messages gần đây, ownership, export/regenerate. Regenerate giữ phiên bản cũ và không lặp user question.
-- Evaluation VI/EN xác định trong tests/eval, không phải benchmark model thật.
+## Authorship/source parsing fix — 2026-12-06
+- Root cause: mixed-inline DOCX/HTML paragraphs lost plain role labels next to bold names. Fixed whole-block extraction and retained bare text around nested blocks; tests cover labels, formatting, offsets and script stripping. Authorship search adds role terms, preserves original question/KB scope. Prompt asks direct answers and distinguishes student/author from supervisor; no author names hardcoded, no model fine-tuning.
+- Backed up DB aaa02b0e-1891-4f5d-a735-f1f4e1c046c1 before reindex. Actual thesis reindex e82ffc7d completed, Ready95chunks (previous86). Original file unchanged; both cover labels restored.
+- Live API Qwen2.5 test: “ai làm luận văn này” correctly identifies NGÔ QUỐC VINH,27.875s; “ai hướng dẫn luận văn này” identifies ThS.Nguyễn Trường An,35.185s. Both1verifiedcitation; saved conversation242c6723-de82-46e9-aa59-4284623f5037; local evidence .phase5-preview/authorship-live.json.
+- Earlier second probe timed out across an approximately11-hour session gap; fresh two-question probe completed. Source verification still does not prove all model claims. Existing older imported DOCX/HTML elsewhere need reindex to repair extraction.
+- Final gate including nested-block text fix PASS24suites/126tests, build/lint/typecheck clean. Current server PID42536 on4317 uses latest build and same data directory.
 
-## Phase 5 chưa triển khai
+## Response effort and beginner configuration — 2026-12-06
+- Added persisted responseEffort low/medium/high/custom, migration3. Existing agents remain custom with original model/token values; new web agents default Standard+Low. Runtime presets: Low2chunks/4096context/512output, Medium5/8192/1024, High8/16384/2048. Applies to actual retrieval/provider context, caps source count, records budgets in generate steps. Not model-native reasoning effort; does not disable Qwen3 thinking or change model weights.
+- Agent configuration includes beginner guide, effort select, model dropdown from live Ollama status, refresh, download with explicit button/progress/Stop/error handling, and collapsible advanced limits. Settings chat/embedding fields also use model dropdowns; default-model vs existing-agent guidance included. Model downloads do not happen automatically. Browser-safe preset subpath avoids bundling shared Node helpers.
+- Full verify131/131 incl4runtime-budget tests and legacy DB migration/reopen test; final UI cleanup lint/web build passed. CUA reported local browser access unavailable, so no interactive browser QA claimed. Existing API tests cover confirmed model-pull SSE; no new model downloaded during this work.
+- Backed up DB71cff77b-9a5e-4957-938b-669a8240e1d1 before migration; current server PID35596 on4317, healthy. User agents test/vinh unchanged (custom). Temporary QA agent was created and deleted after real HTTP Low test: actual thesis author correct,16.429s,2sources/1citation,1853prompttokens/22outputtokens; .phase5-preview/low-effort-result.json. One sample, not a general speed guarantee.
+- To use: Ctrl+F5 → Trợ lý → Cấu hình → Low → Lưu trợ lý; select qwen2.5:3b already installed if desired. Medium for summaries. Older release tarballs not repacked.
+- Chat now includes Low/Medium/High selector directly beneath the input beside Send. Default inherits agent setting; selection affects the next send/regenerate only, not saved agent configuration. Switch agent resets selection; streaming locks it. Shared request schema/core/SDK/regenerate route support the override. Full verify131/131 passed with extended override/HTTP tests. Current server PID6660 on4317 has latest build; refresh browser. Interactive browser QA remains unavailable.
 
-Public SDK release surface; Domain Pack validation/import/export và example pack; VitePress docs/examples; CONTRIBUTING/SECURITY/CHANGELOG/FUNDING/CI matrix; benchmark thực tế và nghiệm thu MVP Section 29.
+## Page URLs and Vietnamese documentation — 2026-12-06
+- App derives initial screen from pathname, pushes browser history when navigating and listens to popstate. Routes: /, /chat, /knowledge, /agents, /runs, /settings, /about. Sidebar uses real anchors with modified-click support. Existing server SPA fallback serves direct links/reloads.
+- Docs now use VitePress root English and vi locales, separate nav/sidebar/footer labels and Vietnamese versions of all11 guide pages plus home. Fixed vi/quickstart relative links that escaped to English; app docs entry follows UI language. Added English data-guide counterpart to avoid missing locale page.
+- verify133/133 incl routing and locale/file/link regressions; docs build passes. Live HTTP: all7app routes and12Vietnamese docs pages return200, Vietnamese HTML lang and sidebar links confirmed. No interactive browser test claimed. Static files are already served by existing server6660; no restart or user-data changes needed.
+- User requested code review, commit and push. Pre-commit verify133/133 passed; generated graphify-out changes are intentionally left outside the commit. Local data, backups and tarballs excluded. Remote origin/main matched base ba9bca6 at review time; commit/push outcome is recorded in Git history.

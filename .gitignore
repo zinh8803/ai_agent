@@ -14,4 +14,8 @@ Thumbs.db
 
 apps/docs/.vitepress/cache/
 release/
+*.tgz
 .phase5-preview/
+
+.agents
+graphify-out

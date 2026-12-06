@@ -4,7 +4,7 @@ import { EvidenceValidator } from '@lka/validation';
 import path from 'node:path';
 import { CitationEngine } from '@lka/citations';
 import { AgentRuntime } from '@lka/core';
-import { DomainGuard } from '@lka/domain';
+import { DomainGuard, QuestionInterpreter } from '@lka/domain';
 import {
   BackgroundIndexingQueue,
   DocumentIngestionService,
@@ -28,6 +28,7 @@ import {
   type DomainGuardPort,
   type EvidenceValidatorPort,
   type QueryRewriterPort,
+  type QuestionInterpreterPort,
   type EmbeddingProvider,
   type IndexingJob,
   type KnowledgeBase,
@@ -62,6 +63,7 @@ export interface LocalKnowledgeRuntimeConfig {
   domainGuard?: DomainGuardPort;
   evidenceValidator?: EvidenceValidatorPort;
   queryRewriter?: QueryRewriterPort;
+  questionInterpreter?: QuestionInterpreterPort;
   /** Inject a custom EmbeddingProvider implementation */
   embeddingProvider?: EmbeddingProvider;
   /** Default embedding model name (default: bge-m3) */
@@ -169,6 +171,7 @@ export class LocalKnowledgeRuntime {
       evidenceValidator:
         config.evidenceValidator ?? new EvidenceValidator(this.repositories.chunks, citationEngine),
       queryRewriter: config.queryRewriter ?? new KeywordQueryRewriter(),
+      questionInterpreter: config.questionInterpreter ?? new QuestionInterpreter(this.chatProvider),
       chatProvider: this.chatProvider,
       logger,
       defaultMaxExecutionTimeMs: config.maxExecutionTimeMs,
@@ -343,10 +346,11 @@ export class LocalKnowledgeRuntime {
   public async regenerate(
     conversationId: string,
     agentId: string,
-    signal?: AbortSignal
+    signal?: AbortSignal,
+    responseEffort?: AskOptions['responseEffort']
   ): Promise<AskResult> {
     const question = this.memory.regenerationQuestion(conversationId, agentId);
-    return this.ask({ agentId, conversationId, question, signal, regenerate: true });
+    return this.ask({ agentId, conversationId, question, signal, responseEffort, regenerate: true });
   }
 
   public cancelRun(runId: string): boolean {

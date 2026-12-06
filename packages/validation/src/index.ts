@@ -47,9 +47,12 @@ export class EvidenceValidator implements EvidenceValidatorPort {
     // Detect direct numeric disagreements in identically worded assertions.
     const facts = new Map<string, string>();
     for (const { chunk } of chunks) {
-      for (const sentence of chunk.content.split(/[.!?\n]+/u)) {
+      for (const sentence of chunk.content.split(/(?<=[.!?])\s+|\n+/u)) {
         const value = normalize(sentence);
-        if (!/\d/u.test(value)) continue;
+        if (!/\d/u.test(value) || !/\p{L}/u.test(value)) continue;
+        // Numbered chapters, figures and workflow steps are not factual contradictions.
+        // Only compare explicit declarative numeric assertions; still a heuristic.
+        if (!/(?:\b(?:is|are|equals|has)\b|(?:^|\s)(?:là|bằng|có)(?:\s|$))/u.test(value)) continue;
         const key = value.replace(/\d+(?:[.,]\d+)?/gu, '#');
         const previous = facts.get(key);
         if (previous && previous !== value) issues.push('conflicting_evidence');

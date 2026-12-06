@@ -95,6 +95,7 @@ interface AgentRow {
   language: Agent['language'];
   temperature: number;
   context_length: number;
+  response_effort: Agent['responseEffort'];
   max_output_tokens: number;
   max_retrieval_attempts: number;
   strict_domain_mode: number;
@@ -171,6 +172,7 @@ function mapAgentRow(row: AgentRow): Agent {
     language: row.language,
     temperature: row.temperature,
     contextLength: row.context_length,
+    responseEffort: row.response_effort ?? 'custom',
     maxOutputTokens: row.max_output_tokens,
     maxRetrievalAttempts: row.max_retrieval_attempts,
     strictDomainMode: row.strict_domain_mode === 1,
@@ -537,8 +539,8 @@ class SqliteAgentRepository implements AgentRepository {
          (id, name, description, avatar, system_instructions, knowledge_base_id, model, mode, language,
           temperature, context_length, max_output_tokens, max_retrieval_attempts,
           strict_domain_mode, require_citations, allow_general_knowledge, enable_conversation_memory,
-          enabled_tools_json, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+          enabled_tools_json, created_at, updated_at, response_effort)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       )
       .run(
         id,
@@ -560,7 +562,8 @@ class SqliteAgentRepository implements AgentRepository {
         input.enableConversationMemory ? 1 : 0,
         JSON.stringify(input.enabledTools),
         now,
-        now
+        now,
+        input.responseEffort
       );
 
     return this.findById(id)!;
@@ -603,7 +606,7 @@ class SqliteAgentRepository implements AgentRepository {
              model = ?, mode = ?, language = ?, temperature = ?, context_length = ?,
              max_output_tokens = ?, max_retrieval_attempts = ?, strict_domain_mode = ?,
              require_citations = ?, allow_general_knowledge = ?, enable_conversation_memory = ?,
-             enabled_tools_json = ?, updated_at = ?
+             enabled_tools_json = ?, updated_at = ?, response_effort = ?
          WHERE id = ?`
       )
       .run(
@@ -625,6 +628,7 @@ class SqliteAgentRepository implements AgentRepository {
         (input.enableConversationMemory ?? current.enableConversationMemory) ? 1 : 0,
         JSON.stringify(input.enabledTools ?? current.enabledTools),
         now,
+        input.responseEffort ?? current.responseEffort ?? 'custom',
         id
       );
 

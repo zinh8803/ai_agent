@@ -83,3 +83,20 @@ it('detects numeric conflicts, deleted sources and invalid KBs', () => {
     }).supported
   ).toBe(false);
 });
+
+it('does not mistake IP addresses, decimals or standalone numbers for contradictory assertions', () => {
+  const repos = db.repositories;
+  const kb = repos.knowledgeBases.create({ name: 'Network' });
+  const content = 'Bind address is 127.0.0.1. Version is 2.5. Price is 1.25.\n120\n3\nChương 4.\nChương 5.\nHình 3‑1: Sơ đồ ý niệm 18\nHình 3‑2: Sơ đồ ý niệm 24\nQuay lại bước 1\nQuay lại bước 2\n4.1: Kiểm tra thông tin không hợp lệ\n3.1: Kiểm tra thông tin không hợp lệ';
+  const doc = repos.documents.create({ knowledgeBaseId: kb.id, name: 'network.txt', format: 'txt',
+    sizeBytes: 100, sha256: 'ip', storagePath: 'ip', language: 'en' });
+  const chunks = repos.documents.finalizeIngestion({ documentId: doc.id, extractedText: content, chunks: [
+    { chunkIndex: 0, content, heading: null, pageNumber: null, startOffset: 0, endOffset: content.length,
+      tokenCount: 25, embeddingModelVersion: null }
+  ] });
+  const result = new EvidenceValidator(repos.chunks, new CitationEngine(repos.chunks)).beforeGeneration({
+    knowledgeBaseId: kb.id, question: 'Bind address', chunks: chunks.map((chunk) => ({ chunk, documentName: doc.name, source: 'keyword', score: 1 }))
+  });
+  expect(result.sufficient).toBe(true);
+  expect(result.issues).toEqual([]);
+});

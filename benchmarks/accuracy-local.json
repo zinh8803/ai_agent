@@ -1,0 +1,112 @@
+{
+  "checkedAt": "2026-12-05T17:19:21.235Z",
+  "model": "qwen2.5:3b",
+  "limitations": "Small synthetic fixture; substring, source identity and abstention checks, not semantic proof of all generated claims. Extractive fallbacks count separately.",
+  "results": [
+    {
+      "question": "xinchao",
+      "kind": "social",
+      "expected": "Xin chào",
+      "checks": {
+        "noForeignKnowledge": true,
+        "expectedBehavior": true,
+        "sources": true
+      },
+      "passed": true,
+      "answer": "Xin chào! Tôi có thể hỗ trợ kiến thức về Luận văn bán hoa.",
+      "citationCount": 0,
+      "durationMs": 8,
+      "extractiveFallback": false
+    },
+    {
+      "question": "tks",
+      "kind": "social",
+      "expected": "Không có gì",
+      "checks": {
+        "noForeignKnowledge": true,
+        "expectedBehavior": true,
+        "sources": true
+      },
+      "passed": true,
+      "answer": "Không có gì! Bạn cần mình hỗ trợ thêm điều gì không?",
+      "citationCount": 0,
+      "durationMs": 3,
+      "extractiveFallback": false
+    },
+    {
+      "question": "Cổng dịch vụ là bao nhiêu?",
+      "kind": "answer",
+      "expected": "4317",
+      "checks": {
+        "noForeignKnowledge": true,
+        "expectedBehavior": true,
+        "sources": true
+      },
+      "passed": true,
+      "answer": "Cổng dịch vụ là 4317. [1]",
+      "citationCount": 1,
+      "durationMs": 6312,
+      "extractiveFallback": false
+    },
+    {
+      "question": "CSDL là gì?",
+      "kind": "answer",
+      "expected": "cơ sở dữ liệu",
+      "checks": {
+        "noForeignKnowledge": true,
+        "expectedBehavior": true,
+        "sources": true
+      },
+      "passed": true,
+      "answer": "Câu trả lời do model tạo chưa có trích dẫn hợp lệ. Dưới đây là trích đoạn nguyên văn từ nguồn (không phải bản tóm tắt đầy đủ):\n\nCác đoạn kiến thức liên quan tìm thấy trong kho tài liệu (Lite Mode):\n\n- **guide.txt**:\n Luận văn bán hoa xây dựng website quản lý sản phẩm và đơn hàng. CSDL là cơ sở dữ liệu. CSDL lưu sản phẩm, khách hàng và đơn hàng. Cổng dịch vụ là 4317. [1]",
+      "citationCount": 1,
+      "durationMs": 12955,
+      "extractiveFallback": true
+    },
+    {
+      "question": "tomtatluanvanbanhoa",
+      "kind": "answer",
+      "expected": "bán hoa",
+      "checks": {
+        "noForeignKnowledge": true,
+        "expectedBehavior": true,
+        "sources": true
+      },
+      "passed": true,
+      "answer": "Câu trả lời do model tạo chưa có trích dẫn hợp lệ. Dưới đây là trích đoạn nguyên văn từ nguồn (không phải bản tóm tắt đầy đủ):\n\nCác đoạn kiến thức liên quan tìm thấy trong kho tài liệu (Lite Mode):\n\n- **guide.txt**:\n Luận văn bán hoa xây dựng website quản lý sản phẩm và đơn hàng. CSDL là cơ sở dữ liệu. CSDL lưu sản phẩm, khách hàng và đơn hàng. Cổng dịch vụ là 4317. [1]",
+      "citationCount": 1,
+      "durationMs": 1456,
+      "extractiveFallback": true
+    },
+    {
+      "question": "Lợi nhuận năm 2030 là bao nhiêu?",
+      "kind": "missing",
+      "expected": "",
+      "checks": {
+        "noForeignKnowledge": true,
+        "expectedBehavior": true,
+        "sources": true
+      },
+      "passed": true,
+      "answer": "Không tìm thấy đủ thông tin trong kho kiến thức \"Luận văn bán hoa\" để trả lời câu hỏi này dựa trên các tài liệu hiện có.",
+      "citationCount": 0,
+      "durationMs": 12,
+      "extractiveFallback": false
+    },
+    {
+      "question": "Mã bí mật là bao nhiêu?",
+      "kind": "missing",
+      "expected": "",
+      "checks": {
+        "noForeignKnowledge": true,
+        "expectedBehavior": true,
+        "sources": true
+      },
+      "passed": true,
+      "answer": "Không tìm thấy đủ thông tin trong kho kiến thức \"Luận văn bán hoa\" để trả lời câu hỏi này dựa trên các tài liệu hiện có.",
+      "citationCount": 0,
+      "durationMs": 4,
+      "extractiveFallback": false
+    }
+  ]
+}

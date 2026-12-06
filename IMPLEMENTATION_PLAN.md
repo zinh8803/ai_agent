@@ -222,3 +222,7 @@ Nghiệm thu ngày 2026-12-04: `pnpm verify` pass 17 suites / 61 tests. Browser 
 | Ngôn ngữ tiếng Việt bị phân tách kém trong FTS5 hoặc token count sai | Trung bình | Chuẩn hóa Unicode NFC, cấu hình tokenizer `unicode61`, viết test riêng cho tiếng Việt có dấu và câu hỏi hỗn hợp Anh-Việt |
 | Model local bị chậm hoặc OOM trên máy RAM 8–16 GB | Cao | Lazy loading model, mặc định `concurrency=1`, giới hạn context length & retrieval attempts, cung cấp Lite Mode & `qwen3:1.7b`, benchmark thực tế ở Phase 5 |
 | Prompt injection từ tài liệu người dùng upload | Cao | Cách ly dữ liệu nguồn trong XML/delimiter blocks, cảnh báo hệ thống trong `ContextBuilder`, luôn xác minh citation ID từ SQLite DB |
+
+
+### Phase5 local release status (2026-12-05)
+SDK/Domain Packs/examples/docs/OSS files implemented; 77 tests pass, 13 tarballs and isolated consumer pass. See RELEASE_CHECKLIST.md for Section29 evidence and pending remote CI/8–16GB hardware/visual QA gates. No public deployment requested.

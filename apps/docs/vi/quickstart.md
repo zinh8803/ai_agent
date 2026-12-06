@@ -1,6 +1,6 @@
 # Khởi động nhanh
 
-Cài Node.js 20+ và pnpm 11.5.1. Từ thư mục repository, chạy:
+Cài Node.js >=22.13 và pnpm 11.5.1. Từ thư mục repository, chạy:
 
 ```sh
 pnpm install
@@ -28,4 +28,4 @@ Dữ liệu mặc định ở `.lka-data/`. File `.env.example` chỉ hướng d
 
 Đây là bản phát hành local; chưa publish npm/GitHub. Benchmark phải ghi rõ máy và model đo thực tế, chưa được coi mục tiêu RAM 8/16 GB là cấu hình tối thiểu đã chứng nhận.
 
-Xem [SDK](../sdk), [Domain Packs](../domain-packs) và [khắc phục lỗi](../troubleshooting).
+Xem [SDK](./sdk), [Gói chuyên ngành](./domain-packs) và [khắc phục lỗi](./troubleshooting).

@@ -1,3 +1,4 @@
+import { normalizeQuestion } from './question-interpreter.js';
 import type {
   DomainClassification,
   DomainGuardInput,
@@ -32,12 +33,11 @@ function terms(value: string): Set<string> {
  */
 export class DomainGuard implements DomainGuardPort {
   public evaluate(input: DomainGuardInput): DomainGuardResult {
-    const question = normalize(input.question);
+    const question = normalize(normalizeQuestion(input.question));
+    const social = question.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/gu, 'd').replace(/\s+/gu, ' ').trim();
     let classification: DomainClassification;
     if (
-      /^(hi|hello|hey|thanks|thank you|bye|good morning|xin chào|chào bạn|chào|cảm ơn|cảm ơn bạn|tạm biệt)$/u.test(
-        question
-      )
+      /^(?:(?:xin )?chao(?: ban| bot| em| anh)?|hi|hello|hey|good morning|cam on(?: ban| nhieu| rat nhieu)?|thanks(?: a lot)?|thank you(?: very much)?|tam biet|bye|ok|okay|oke)(?: (?:a|nhe|nha|nhe ban))?$/u.test(social)
     ) {
       classification = 'conversational';
     } else if (
@@ -80,13 +80,18 @@ export class DomainGuard implements DomainGuardPort {
   }
 
   private message(classification: DomainClassification, input: DomainGuardInput): string {
-    const scope = input.knowledgeBase.domain || input.knowledgeBase.name;
+    const scope = input.knowledgeBase.domain && input.knowledgeBase.domain !== 'general' ? input.knowledgeBase.domain : input.knowledgeBase.name;
     const en = input.language === 'en';
     switch (classification) {
-      case 'conversational':
+      case 'conversational': {
+        const social = normalizeQuestion(input.question).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+        if (/cam on|thank|tks|thx/u.test(social)) return en ? 'You’re welcome! What else would you like to know?' : 'Không có gì! Bạn cần mình hỗ trợ thêm điều gì không?';
+        if (/tam biet|bye/u.test(social)) return en ? 'Goodbye! See you next time.' : 'Tạm biệt bạn! Hẹn gặp lại.';
+        if (/^(ok|okay|oke)/u.test(social)) return en ? 'Got it. Let me know if you need more help.' : 'Được nhé. Bạn cần hỗ trợ thêm cứ nhắn mình.';
         return en
           ? `Hello! I can help with ${scope}.`
           : `Xin chào! Tôi có thể hỗ trợ kiến thức về ${scope}.`;
+      }
       case 'ambiguous':
         return en
           ? 'Please clarify your question and the topic you need help with.'
@@ -104,3 +109,5 @@ export class DomainGuard implements DomainGuardPort {
 }
 export * from './domain-pack.js';
 export * from './pack-directory.js';
+
+export * from './question-interpreter.js';

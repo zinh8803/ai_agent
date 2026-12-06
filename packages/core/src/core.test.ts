@@ -383,7 +383,7 @@ describe('@lka/core', () => {
 
     const mockProvider = new MockChatProvider([
       'Bạn dùng hàm `generatePasswordHash` ',
-      'để băm mật khẩu an toàn [1] [99].'
+      'để băm mật khẩu an toàn [1].'
     ]);
 
     const runtime = new AgentRuntime({

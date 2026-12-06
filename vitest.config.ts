@@ -7,6 +7,7 @@ const rootDir = path.dirname(fileURLToPath(import.meta.url));
 export default defineConfig({
   resolve: {
     alias: {
+      '@lka/shared/response-effort': path.resolve(rootDir, 'packages/shared/src/response-effort.ts'),
       '@lka/tools': path.resolve(rootDir, 'packages/tools/src/index.ts'),
       '@lka/memory': path.resolve(rootDir, 'packages/memory/src/index.ts'),
       '@lka/shared': path.resolve(rootDir, 'packages/shared/src/index.ts'),

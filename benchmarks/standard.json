@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "startedAt": "2026-12-03T18:39:06.799Z",
-  "completedAt": "2026-12-03T18:39:06.936Z",
+  "startedAt": "2026-12-05T07:07:21.066Z",
+  "completedAt": "2026-12-05T07:10:21.773Z",
   "mode": "standard",
-  "failure": "Standard benchmark requires the selected chat and embedding models installed in Ollama; no automatic downloads",
+  "failure": null,
   "hardware": {
     "platform": "win32",
     "arch": "x64",
@@ -47,17 +47,219 @@
     "errorMessage": null,
     "guidance": null
   },
-  "importMs": 0,
-  "medianMs": null,
-  "p95Ms": null,
-  "nodePeakRssBytes": 88596480,
-  "hostMinimumFreeMemoryBytes": 18897805312,
-  "ollamaResidencySamples": [],
+  "importMs": 13540.8508,
+  "medianMs": 37819.349200000004,
+  "p95Ms": 48215.450500000006,
+  "nodePeakRssBytes": 102834176,
+  "hostMinimumFreeMemoryBytes": 11125477376,
+  "ollamaResidencySamples": [
+    {
+      "models": [
+        {
+          "name": "qwen3:4b",
+          "model": "qwen3:4b",
+          "size": 3534917467,
+          "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen3",
+            "families": [
+              "qwen3"
+            ],
+            "parameter_size": "4.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-12-05T14:13:12.7419339+07:00",
+          "size_vram": 2344636907,
+          "context_length": 4096,
+          "runner": "llamacpp"
+        }
+      ]
+    },
+    {
+      "models": [
+        {
+          "name": "qwen3:4b",
+          "model": "qwen3:4b",
+          "size": 3534917467,
+          "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen3",
+            "families": [
+              "qwen3"
+            ],
+            "parameter_size": "4.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-12-05T14:13:54.5014448+07:00",
+          "size_vram": 2344636907,
+          "context_length": 4096,
+          "runner": "llamacpp"
+        }
+      ]
+    },
+    {
+      "models": [
+        {
+          "name": "qwen3:4b",
+          "model": "qwen3:4b",
+          "size": 3534917467,
+          "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen3",
+            "families": [
+              "qwen3"
+            ],
+            "parameter_size": "4.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-12-05T14:14:42.7236515+07:00",
+          "size_vram": 2344636907,
+          "context_length": 4096,
+          "runner": "llamacpp"
+        }
+      ]
+    },
+    {
+      "models": [
+        {
+          "name": "qwen3:4b",
+          "model": "qwen3:4b",
+          "size": 3534917467,
+          "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen3",
+            "families": [
+              "qwen3"
+            ],
+            "parameter_size": "4.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-12-05T14:15:01.767129+07:00",
+          "size_vram": 2344636907,
+          "context_length": 4096,
+          "runner": "llamacpp"
+        }
+      ]
+    },
+    {
+      "models": [
+        {
+          "name": "qwen3:4b",
+          "model": "qwen3:4b",
+          "size": 3534917467,
+          "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen3",
+            "families": [
+              "qwen3"
+            ],
+            "parameter_size": "4.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-12-05T14:15:21.7665515+07:00",
+          "size_vram": 2344636907,
+          "context_length": 4096,
+          "runner": "llamacpp"
+        }
+      ]
+    }
+  ],
   "caveats": [
     "First query may include model loading; later queries may benefit from caches.",
     "Node RSS excludes Ollama/GPU. Host memory includes other applications. Ollama residency is sampled, not peak process/GPU usage.",
     "Expected-port substring checks and citation counts are not comprehensive answer-quality evaluation.",
     "A run on this host does not certify 8 GB or 16 GB minimum hardware."
   ],
-  "samples": []
+  "samples": [
+    {
+      "index": 0,
+      "question": "What port does Service A0 listen on?",
+      "durationMs": 37819.349200000004,
+      "firstTokenMs": 18456.574099999998,
+      "answer": "Okay, let's see. The user is asking what port Service A0 listens on. I need to check the provided sources to find the answer.\n\nLooking at the sources, there are five sources with indices 1 to 5. Each source has a service with a heading like Service A0, A1, etc.\n\nStarting with source index 1: The document_name is service-0.md, heading \"Service A0\". The content says \"Service A0 listens on port 4300.\" So that's the answer. Port 4300.\n\nWait, the user is asking in English, but the sources have some Vietnamese translations. But the main info is in English. The first source clearly states Service A0 listens on port 4300. So the answer should be 4300.\n\nI need to check if there's any other source that might contradict this, but the other services (A1, A2, A3, A5) have their own ports, but the question is specifically about A0. So source index 1 is the correct one here.\n\nThe rule says to cite the source index. Since the first source has index \"1\", the citation should be [1].\n\nSo the answer is port",
+      "expectedPort": 4300,
+      "containsExpectedPort": true,
+      "verifiedCitations": 1,
+      "retrievedChunks": 5,
+      "insufficientEvidence": false,
+      "tokenUsage": {
+        "promptTokens": 1112,
+        "completionTokens": 256
+      }
+    },
+    {
+      "index": 1,
+      "question": "What port does Service A1 listen on?",
+      "durationMs": 41746.516800000005,
+      "firstTokenMs": 19405.080500000004,
+      "answer": "Okay, let's see. The user is asking what port Service A1 listens on. I need to check the provided sources to find the answer.\n\nFirst, I'll look through each source. The sources are labeled with indices 1 to 5. Each source has a heading like Service A1, Service A0, etc.\n\nStarting with source index 1: The heading is \"Service A1\". The content says \"Service A1 listens on port 4301.\" So that's the answer. The port is 4301.\n\nWait, but I should check the other sources to make sure there's no conflicting information. Let me check the others.\n\nSource index 2 is Service A0, which listens on port 4300. Not relevant here.\n\nSource index 3 is Service A5 on port 4305.\n\nSource index 4 is Service A3 on port 4303.\n\nSource index 5 is Service A11 on port 4311.\n\nSo only Service A1 is in source index 1, which clearly states port 4301. The answer should be 4301, cited as [1].\n\nThe user's question is in English, but the",
+      "expectedPort": 4301,
+      "containsExpectedPort": true,
+      "verifiedCitations": 1,
+      "retrievedChunks": 5,
+      "insufficientEvidence": false,
+      "tokenUsage": {
+        "promptTokens": 1119,
+        "completionTokens": 256
+      }
+    },
+    {
+      "index": 2,
+      "question": "What port does Service A2 listen on?",
+      "durationMs": 48215.450500000006,
+      "firstTokenMs": 21926.166800000006,
+      "answer": "Okay, let's tackle this question. The user is asking, \"What port does Service A2 listen on?\" \n\nFirst, I need to look through the provided sources to find information about Service A2. The sources are labeled with indices from 1 to 5, each corresponding to different services.\n\nStarting with source index 1: The document name is service-2.md, and the heading is Service A2. The content says \"Service A2 listens on port 4302.\" So that's the answer right there. \n\nWait, the other sources mention Service A0, A1, A5, A12, but the question is specifically about Service A2. So the answer should be port 4302 as per source [1].\n\nLet me double-check the other sources to make sure there's no conflicting information. Sources 2, 3, 4, and 5 talk about different services (A0, A1, A5, A12), so they don't affect the answer for Service A2. \n\nThe user's question is straightforward, and the answer is clearly stated in source [1]. So the port number is 4302, and the citation is [1].\n</think>\n\nService",
+      "expectedPort": 4302,
+      "containsExpectedPort": true,
+      "verifiedCitations": 1,
+      "retrievedChunks": 5,
+      "insufficientEvidence": false,
+      "tokenUsage": {
+        "promptTokens": 1125,
+        "completionTokens": 256
+      }
+    },
+    {
+      "index": 3,
+      "question": "What port does Service A0 listen on?",
+      "durationMs": 19037.639000000025,
+      "firstTokenMs": 6645.921400000021,
+      "answer": "Okay, let's see. The user is asking what port Service A0 listens on. I need to check the provided sources to find the answer.\n\nLooking at the sources, there's a source with index \"1\" which is service-0.md. The heading is \"Service A0\". The content says: \"Service A0 listens on port 4300.\" So that's the answer. The port is 4300.\n\nI should check if there are other sources that mention Service A0, but the other sources are for A1, A2, A3, A5. So only source [1] has Service A0. The answer is port 4300, cited as [1].\n</think>\n\nService A0 listens on port 4300 [1].",
+      "expectedPort": 4300,
+      "containsExpectedPort": true,
+      "verifiedCitations": 1,
+      "retrievedChunks": 5,
+      "insufficientEvidence": false,
+      "tokenUsage": {
+        "promptTokens": 1112,
+        "completionTokens": 166
+      }
+    },
+    {
+      "index": 4,
+      "question": "What port does Service A1 listen on?",
+      "durationMs": 19997.669999999984,
+      "firstTokenMs": 6762.610599999985,
+      "answer": "Okay, let's see. The user is asking what port Service A1 listens on. I need to check the provided sources to find the answer.\n\nLooking at the sources, there's a source with index \"1\" which is service-1.md. The heading is \"Service A1\". The content says: \"Service A1 listens on port 4301.\" So that's the answer. The port is 4301.\n\nI should check if there are other sources that mention Service A1, but the other sources are for A0, A3, A5, A11. So only source [1] has Service A1. The answer is port 4301, cited as [1].\n</think>\n\nService A1 listens on port 4301 [1].",
+      "expectedPort": 4301,
+      "containsExpectedPort": true,
+      "verifiedCitations": 1,
+      "retrievedChunks": 5,
+      "insufficientEvidence": false,
+      "tokenUsage": {
+        "promptTokens": 1119,
+        "completionTokens": 167
+      }
+    }
+  ]
 }

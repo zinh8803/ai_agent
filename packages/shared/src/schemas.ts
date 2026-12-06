@@ -51,6 +51,7 @@ export const CreateAgentSchema = z.object({
     ),
   knowledgeBaseId: z.string().trim().min(1, 'knowledgeBaseId is required'),
   model: z.string().trim().min(1).default('qwen3:4b'),
+  responseEffort: z.enum(['low', 'medium', 'high', 'custom']).default('custom'),
   mode: OperatingModeSchema.default('standard'),
   language: LanguageCodeSchema.default('auto'),
   temperature: z.number().min(0).max(2).default(0.2),
@@ -71,6 +72,7 @@ export const AskInputSchema = z.object({
   question: z.string().trim().min(1, 'Question must not be empty').max(8000),
   conversationId: z.string().trim().min(1).optional(),
   modeOverride: OperatingModeSchema.optional(),
+  responseEffort: z.enum(['low', 'medium', 'high', 'custom']).optional(),
   topK: z.number().int().min(1).max(20).optional(),
   maxExecutionTimeMs: z.number().int().min(1000).max(600000).optional()
 });

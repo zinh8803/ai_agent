@@ -1,3 +1,5 @@
+import type { AskResult } from '@lka/shared';
+
 export function headers(): HeadersInit {
   const token = sessionStorage.getItem('lka-token');
   return token ? { Authorization: `Bearer ${token}` } : {};
@@ -84,4 +86,35 @@ export async function download(url: string, filename: string, method = 'GET'): P
   link.download = filename;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+/** Retain received text on timeout, cancellation and truncated connections. */
+export class InterruptedAnswerError extends Error {
+  constructor(message: string, readonly partialAnswer: string) {
+    super(message);
+    this.name = 'InterruptedAnswerError';
+  }
+}
+export async function answerStream(
+  url: string,
+  body: unknown,
+  signal: AbortSignal,
+  onDraft: (draft: string) => void
+): Promise<AskResult> {
+  let draft = '';
+  let result: AskResult | undefined;
+  try {
+    await events(url, body, signal, (event, data) => {
+      if (event === 'token') {
+        draft += (data as { token: string }).token;
+        onDraft(draft);
+      }
+      if (event === 'error') throw new Error((data as { message: string }).message);
+      if (event === 'result') result = data as AskResult;
+    });
+    if (!result) throw new Error('Connection ended before the answer completed.');
+    return result;
+  } catch (error) {
+    throw new InterruptedAnswerError(error instanceof Error ? error.message : String(error), draft);
+  }
 }

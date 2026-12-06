@@ -203,14 +203,18 @@ describe('Phase 4 HTTP API', () => {
         )
       ).status
     ).toBe(200);
-    expect(
-      (
-        await app.request(
-          `/api/conversations/${answer.conversationId}/regenerate`,
-          json('POST', {})
-        )
-      ).status
-    ).toBe(200);
+    const regeneratedResponse = await app.request(
+      `/api/conversations/${answer.conversationId}/regenerate`,
+      json('POST', { responseEffort: 'high' })
+    );
+    expect(regeneratedResponse.status).toBe(200);
+    const regenerated = await regeneratedResponse.json();
+    const regeneratedSteps = await (await app.request(`/api/runs/${regenerated.runId}/steps`)).json();
+    expect(regeneratedSteps.find((step: { type: string }) => step.type === 'generate').payload.responseEffort).toBe('high');
+    expect(runtime.resolveAgent(agent.id).responseEffort).toBe('custom');
+    expect((await app.request(`/api/agents/${agent.id}/ask`, json('POST', {
+      question: 'port', responseEffort: 'invalid'
+    }))).status).toBe(400);
     const steps = await (await app.request(`/api/runs/${answer.runId}/steps`)).json();
     expect(steps.some((step: { type: string }) => step.type === 'retrieve')).toBe(true);
     expect(
@@ -367,7 +371,8 @@ describe('Phase 4 HTTP API', () => {
       name: 'Expert',
       knowledgeBaseId: kb.id,
       strictDomainMode: false,
-      allowGeneralKnowledge: true
+      allowGeneralKnowledge: true,
+      requireCitations: false
     });
     const response = await app.request(
       `/api/agents/${agent.id}/stream`,

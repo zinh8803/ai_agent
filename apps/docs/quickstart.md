@@ -1,6 +1,6 @@
 # Run locally
 
-Use Node.js 20+ and pnpm 11.5.1 (the tested package manager). Install Ollama only for generated answers or vector search. Hardware targets are not certified minimum requirements; see [Benchmarks](./benchmarks).
+Use Node.js >=22.13 and pnpm 11.5.1 (the tested package manager). Install Ollama only for generated answers or vector search. Hardware targets are not certified minimum requirements; see [Benchmarks](./benchmarks).
 
 From the repository root:
 

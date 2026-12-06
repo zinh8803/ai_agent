@@ -19,3 +19,13 @@ export interface ToolRegistryPort {
 export interface ConversationMemoryPort {
   window(conversationId: string, agentId: string, tokenBudget: number): Message[];
 }
+
+export interface QuestionInterpreterPort {
+  interpret(input: {
+    question: string;
+    model: string;
+    useModel: boolean;
+    knowledgeBase: { name: string; domain: string };
+    signal?: AbortSignal;
+  }): Promise<{ question: string; needsClarification: boolean }>;
+}

@@ -217,7 +217,7 @@ Kiểm tra thực tế trên môi trường phát triển hiện tại (Windows)
 | Validation & OpenAPI | `zod` + `zod-to-json-schema` | Zod 3 dùng chung; route helper sinh OpenAPI 3.0.3 từ cùng request schemas |
 | Backend HTTP | `hono` + `@hono/node-server` | Nhẹ, chuẩn Web Fetch API, hỗ trợ SSE (`hono/streaming`) và `AbortSignal` sạch sẽ |
 | Document Parsers | Native `fs` (TXT/MD/JSON), `unpdf` hoặc `pdfjs-dist` (PDF), `mammoth` (DOCX), `csv-parse` (CSV), `node-html-parser` (HTML) | Thuần JS/TS, tương thích ESM trên Node 22, không cần binary ngoài |
-| Archive (Domain Pack) | `jszip` hoặc `fflate` | Thuần JS/TS, dễ kiểm soát path traversal và giới hạn dung lượng giải nén |
+| Archive (Domain Pack) | `yauzl` + `yazl` | Thuần JS/TS, dễ kiểm soát path traversal và giới hạn dung lượng giải nén |
 | CLI | `commander` | Nhẹ, chuẩn mực, hỗ trợ subcommand rõ ràng |
 | Frontend | `react` 19 / 18 + `vite` + `tailwindcss` + `shadcn/ui` + `react-markdown` + `rehype-sanitize` + `shiki`/`rehype-highlight` | Đáp ứng đúng đặc tả, đảm bảo sanitize Markdown/HTML |
 | Testing | `vitest` | Nhanh, hỗ trợ TypeScript ESM nguyên bản cho Unit, Integration và E2E |
@@ -232,3 +232,7 @@ Kiểm tra thực tế trên môi trường phát triển hiện tại (Windows)
 - `apps/server/src/main.ts`: Node adapter, loopback mặc định, LAN token bắt buộc, static frontend từ apps/web/dist; CSP cho trang web, API không fallback thành HTML.
 - `apps/web`: React 19/Vite 6/Tailwind 4; owned shadcn-style Button dùng Radix Slot/CVA; UI gọi API thực, React.lazy tách Markdown/highlight. Không cloud hosting, telemetry hoặc ảnh remote trong câu trả lời.
 - API tài liệu bắt buộc knowledgeBaseId; model pull cần confirmed=true; Domain Pack mutations trả 501 đến Phase 5. About chỉ có thông tin và liên kết hiện có, chờ repo/docs/donate khi phát hành.
+
+
+## Phase5 implementation
+Domain schemas in shared; bounded ZIP parsing in domain; archive BLOB in storage migration2; install/rollback/export/rebuild/uninstall in SDK. HTTP, CLI and Web call the SDK. VitePress serves locally at /docs/. Export contains the original distribution, not personal edits/history.

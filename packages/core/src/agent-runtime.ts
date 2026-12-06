@@ -1,5 +1,6 @@
 import {
   AskInputSchema,
+  RESPONSE_EFFORT_PRESETS,
   type AskOptions,
   type AskResult,
   type ChatProvider,
@@ -10,6 +11,7 @@ import {
   type EventManagerPort,
   type EvidenceValidatorPort,
   type QueryRewriterPort,
+  type QuestionInterpreterPort,
   ExecutionCancelledError,
   ExecutionTimeoutError,
   type KnowledgeBase,
@@ -40,6 +42,7 @@ export interface AgentRuntimeDependencies {
   domainGuard?: DomainGuardPort;
   evidenceValidator?: EvidenceValidatorPort;
   queryRewriter?: QueryRewriterPort;
+  questionInterpreter?: QuestionInterpreterPort;
   toolRegistry?: ToolRegistryPort;
   memory?: ConversationMemoryPort;
   eventManager?: EventManagerPort;
@@ -106,6 +109,7 @@ export class AgentRuntime {
   private readonly domainGuard?: DomainGuardPort;
   private readonly evidenceValidator?: EvidenceValidatorPort;
   private readonly queryRewriter?: QueryRewriterPort;
+  private readonly questionInterpreter?: QuestionInterpreterPort;
   private readonly toolRegistry?: ToolRegistryPort;
   private readonly memory?: ConversationMemoryPort;
   private readonly events: EventManagerPort;
@@ -124,6 +128,7 @@ export class AgentRuntime {
     this.domainGuard = deps.domainGuard;
     this.evidenceValidator = deps.evidenceValidator;
     this.queryRewriter = deps.queryRewriter;
+    this.questionInterpreter = deps.questionInterpreter;
     this.toolRegistry = deps.toolRegistry;
     this.memory = deps.memory;
     this.events = deps.eventManager ?? new EventManager();
@@ -153,6 +158,7 @@ export class AgentRuntime {
       question: rawOptions.question,
       conversationId: rawOptions.conversationId,
       modeOverride: rawOptions.modeOverride,
+      responseEffort: rawOptions.responseEffort,
       topK: rawOptions.topK,
       maxExecutionTimeMs: rawOptions.maxExecutionTimeMs
     });
@@ -161,10 +167,15 @@ export class AgentRuntime {
     const startedAt = Date.now();
 
     try {
-      const agent = this.repos.agents.findById(parsedInput.agentId);
+      let agent = this.repos.agents.findById(parsedInput.agentId);
       if (!agent) {
         throw new NotFoundError('Agent', parsedInput.agentId);
       }
+      const effort = parsedInput.responseEffort ?? agent.responseEffort ?? 'custom';
+      agent = { ...agent, responseEffort: effort };
+      const budget = effort === 'custom' ? undefined : RESPONSE_EFFORT_PRESETS[effort];
+      if (budget) agent = { ...agent, contextLength: budget.contextLength, maxOutputTokens: budget.maxOutputTokens };
+      const retrievalTopK = budget ? Math.min(parsedInput.topK ?? budget.topK, budget.topK) : parsedInput.topK ?? 5;
 
       const kb = this.repos.knowledgeBases.findById(agent.knowledgeBaseId);
       if (!kb) {
@@ -246,12 +257,14 @@ export class AgentRuntime {
       }
       const executionSignal = AbortSignal.any(signals);
 
+      const responseLanguage = agent.language === 'auto' ? kb.language : agent.language;
+      let understoodQuestion = parsedInput.question;
       let stepIndex = 0;
 
       try {
         const respondToPolicy = (decision: DomainGuardResult, attempts: number): AskResult => {
           const answer =
-            decision.message ?? this.buildInsufficientEvidenceMessage(kb, agent.language);
+            decision.message ?? this.buildInsufficientEvidenceMessage(kb, responseLanguage);
           const insufficientEvidence = decision.classification === 'insufficient_knowledge';
           rawOptions.onToken?.(answer);
           const message = this.repos.conversations.addMessage({
@@ -294,11 +307,11 @@ export class AgentRuntime {
         };
         const evaluateDomain = (chunks?: RetrievedChunk[]): DomainGuardResult | undefined => {
           const decision = this.domainGuard?.evaluate({
-            question: parsedInput.question,
+            question: understoodQuestion,
             knowledgeBase: kb,
             strictDomainMode: agent.strictDomainMode,
             allowGeneralKnowledge: agent.allowGeneralKnowledge,
-            language: agent.language,
+            language: responseLanguage,
             retrievedChunks: chunks
           });
           if (decision)
@@ -320,11 +333,28 @@ export class AgentRuntime {
         const initialDecision = evaluateDomain();
         if (initialDecision?.action === 'respond') return respondToPolicy(initialDecision, 0);
 
+        if (this.questionInterpreter) {
+          const interpreted = await abortable(this.questionInterpreter.interpret({
+            question: understoodQuestion, model: agent.model, useModel: effectiveMode !== 'lite',
+            knowledgeBase: { name: kb.name, domain: kb.domain }, signal: executionSignal
+          }), executionSignal);
+          this.repos.runs.addStep({ runId: run.id, stepIndex: stepIndex++, type: 'analyze',
+            payload: { phase: 'interpret_question', original: parsedInput.question,
+              interpreted: interpreted.question, needsClarification: interpreted.needsClarification }, durationMs: 0 });
+          if (interpreted.needsClarification) return respondToPolicy({
+            classification: 'ambiguous', action: 'respond',
+            message: responseLanguage === 'en' ? 'Could you clarify the abbreviation or the phrase you meant?' : 'Bạn có thể viết rõ từ viết tắt hoặc cụm từ bạn muốn hỏi không? Mình chưa chắc ý bạn.'
+          }, 0);
+          understoodQuestion = interpreted.question;
+          const decision = evaluateDomain();
+          if (decision?.action === 'respond') return respondToPolicy(decision, 0);
+        }
+
         const toolEvidence: RetrievedChunk[] = [];
         const toolCalls =
           rawOptions.toolCalls ??
           (effectiveMode === 'agent' && agent.enabledTools.includes('search_knowledge')
-            ? [{ name: 'search_knowledge', input: { query: parsedInput.question } }]
+            ? [{ name: 'search_knowledge', input: { query: understoodQuestion } }]
             : []);
         if (toolCalls.length > 5 || (toolCalls.length > 0 && effectiveMode !== 'agent'))
           throw new ValidationError('Tool calls require Agent Mode and are limited to five');
@@ -386,7 +416,15 @@ export class AgentRuntime {
         let retrievalAttempts = 0;
         let retrievedChunks: RetrievedChunk[] = toolEvidence;
         let sufficient = false;
-        let query = parsedInput.question;
+        const overviewQuestion = understoodQuestion.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+        let query = /^(?:tom tat(?: nhung y chinh| y chinh| luan van nay)?|summari[sz]e(?: the main ideas)?)[.!?]*$/u.test(overviewQuestion)
+          ? `${kb.name} mục tiêu phạm vi kết quả kết luận`
+          : understoodQuestion;
+        // Authorship is expressed through role labels, not usually the wording “ai làm”.
+        // Keep the original question (including document names) in this scoped query.
+        if (/(?:\bai\s+(?:lam|viet|thuc hien|huong dan)|\btac gia\b|\bnguoi thuc hien\b|\bwho\s+(?:wrote|authored|supervised)|\bauthor\b)/u.test(overviewQuestion)) {
+          query = `${understoodQuestion} tác giả sinh viên thực hiện giảng viên hướng dẫn author supervisor`;
+        }
         const previousQueries: string[] = [];
         const limit =
           effectiveMode === 'agent' ? Math.min(3, Math.max(1, agent.maxRetrievalAttempts)) : 1;
@@ -404,7 +442,7 @@ export class AgentRuntime {
               knowledgeBaseId: kb.id,
               query,
               mode: effectiveMode === 'lite' ? 'keyword' : rawOptions.searchMode,
-              topK: parsedInput.topK ?? 5,
+              topK: retrievalTopK,
               signal: executionSignal
             }),
             executionSignal
@@ -439,15 +477,21 @@ export class AgentRuntime {
           });
           lifecycle.transitionTo('Evaluating');
           const assessment =
-            effectiveMode === 'agent'
+            (effectiveMode === 'agent' || agent.requireCitations)
               ? this.evidenceValidator?.beforeGeneration({
                   knowledgeBaseId: kb.id,
-                  question: parsedInput.question,
+                  question: understoodQuestion,
                   chunks: retrievedChunks
                 })
               : undefined;
           if (assessment) retrievedChunks = assessment.chunks;
-          sufficient = assessment?.sufficient ?? retrievedChunks.length > 0;
+          // Standard checks source integrity, not global numeric agreement between excerpts.
+          // Unrelated source statements can legitimately contain different numbers.
+          sufficient = assessment
+            ? effectiveMode === 'agent'
+              ? assessment.sufficient
+              : assessment.chunks.length > 0 && !assessment.issues.includes('invalid_source')
+            : retrievedChunks.length > 0;
           this.repos.runs.addStep({
             runId: run.id,
             stepIndex: stepIndex++,
@@ -458,7 +502,7 @@ export class AgentRuntime {
           if (sufficient || retrievalAttempts >= limit || !this.queryRewriter) break;
           const rewritten = await abortable(
             this.queryRewriter.rewrite({
-              question: parsedInput.question,
+              question: understoodQuestion,
               previousQueries,
               signal: executionSignal
             }),
@@ -468,6 +512,7 @@ export class AgentRuntime {
           if (!rewritten) break;
           query = rewritten;
         }
+        if (budget) retrievedChunks = retrievedChunks.slice(0, retrievalTopK);
         const domainDecision = evaluateDomain(retrievedChunks);
         if (domainDecision?.action === 'respond')
           return respondToPolicy(domainDecision, retrievalAttempts);
@@ -476,6 +521,7 @@ export class AgentRuntime {
           (effectiveMode === 'agent' ||
             effectiveMode === 'lite' ||
             agent.strictDomainMode ||
+            agent.requireCitations ||
             !agent.allowGeneralKnowledge)
         ) {
           return respondToPolicy(
@@ -493,7 +539,7 @@ export class AgentRuntime {
         let completionTokens: number | null = null;
 
         if (effectiveMode === 'lite') {
-          rawAnswer = this.buildLiteModeAnswer(retrievedChunks, kb.language);
+          rawAnswer = this.buildLiteModeAnswer(retrievedChunks, responseLanguage);
           rawOptions.onToken?.(rawAnswer);
         } else {
           if (!this.chatProvider) {
@@ -503,7 +549,7 @@ export class AgentRuntime {
           const promptMessages = this.contextBuilder.buildMessages({
             agent,
             knowledgeBase: kb,
-            question: parsedInput.question,
+            question: understoodQuestion === parsedInput.question ? parsedInput.question : `${parsedInput.question}\nCách hiểu để tìm kiếm (cần đối chiếu nguồn): ${understoodQuestion}`,
             retrievedChunks,
             historyMessages,
             onSourcesSelected: (chunks) => {
@@ -545,6 +591,10 @@ export class AgentRuntime {
           payload: {
             mode: effectiveMode,
             model: effectiveMode === 'lite' ? 'extractive-fts5' : agent.model,
+            responseEffort: effort,
+            contextLength: agent.contextLength,
+            maxOutputTokens: agent.maxOutputTokens,
+            sourceCount: generationChunks.length,
             promptTokens,
             completionTokens
           },
@@ -560,11 +610,33 @@ export class AgentRuntime {
           retrievedChunks: generationChunks
         });
 
+        // Required citations are a final-output contract, not merely a prompt suggestion.
+        if (effectiveMode !== 'agent' && agent.requireCitations &&
+          (!verification.citations.length || verification.invalidCitationNumbers.length > 0)) {
+          const currentSources = generationChunks.filter(({ chunk }) => {
+            const actual = this.repos.chunks.findByIds(kb.id, [chunk.id])[0];
+            return actual && actual.content === chunk.content && actual.documentId === chunk.documentId &&
+              actual.pageNumber === chunk.pageNumber && actual.heading === chunk.heading;
+          }).slice(0, 3);
+          if (!currentSources.length) return respondToPolicy(
+            { classification: 'insufficient_knowledge', action: 'respond', message: null }, retrievalAttempts
+          );
+          const notice = responseLanguage === 'en'
+            ? 'The generated answer lacked valid citations. Here are original source excerpts (not a complete summary):'
+            : 'Câu trả lời do model tạo chưa có trích dẫn hợp lệ. Dưới đây là trích đoạn nguyên văn từ nguồn (không phải bản tóm tắt đầy đủ):';
+          verification = this.citationEngine.verifyAndExtract({
+            answer: `${notice}\n\n${this.buildLiteModeAnswer(currentSources, responseLanguage)}`,
+            knowledgeBaseId: kb.id, retrievedChunks: currentSources
+          });
+          this.repos.runs.addStep({ runId: run.id, stepIndex: stepIndex++, type: 'validate',
+            payload: { fallback: 'source_excerpts', reason: 'required_citations_invalid_or_missing' }, durationMs: 0 });
+        }
+
         if (executionSignal.aborted) throw new ExecutionCancelledError();
         if (effectiveMode === 'agent') {
           const assessment = this.evidenceValidator?.afterGeneration({
             knowledgeBaseId: kb.id,
-            question: parsedInput.question,
+            question: understoodQuestion,
             chunks: generationChunks,
             answer: rawAnswer
           });

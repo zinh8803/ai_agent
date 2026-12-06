@@ -123,6 +123,20 @@ function createSampleDocxBuffer(heading: string, paragraph: string): Buffer {
   ]);
 }
 
+it('preserves role labels surrounding bold DOCX names and their source offsets', async () => {
+  const paragraph = 'Sinh viên thực hiện: </w:t></w:r><w:r><w:rPr><w:b/></w:rPr><w:t>Lê Minh</w:t></w:r><w:r><w:t xml:space="preserve">. Người hướng dẫn: </w:t></w:r><w:r><w:rPr><w:b/></w:rPr><w:t>Trần An';
+  const parsed = await new DocxDocumentLoader().parse(createSampleDocxBuffer('Trang bìa', paragraph), 'roles.docx');
+  expect(parsed.normalizedText).toContain('Sinh viên thực hiện: Lê Minh. Người hướng dẫn: Trần An');
+  for (const section of parsed.sections) {
+    expect(parsed.normalizedText.slice(section.startOffset, section.endOffset)).toBe(section.content);
+  }
+});
+
+it('preserves mixed inline HTML text without duplicating nested blocks or unsafe content', async () => {
+  const parsed = await new HtmlDocumentLoader().parse(Buffer.from('<div>Thông tin luận văn<p>Người thực hiện: <strong>Lê <em>Minh</em></strong> (2025).</p><table><tr><td><p>Người hướng dẫn: <b>Trần An</b>.</p></td></tr></table><script>BAD_SCRIPT</script>Hết thông tin</div>'));
+  expect(parsed.normalizedText).toBe('Thông tin luận văn\n\nNgười thực hiện: Lê Minh (2025).\n\nNgười hướng dẫn: Trần An.\n\nHết thông tin');
+});
+
 /** Builds a valid 2-page PDF 1.4 binary with exact xref byte offsets */
 function createTwoPagePdfBuffer(page1Text: string, page2Text: string): Buffer {
   const s1 = `BT /F1 12 Tf 72 720 Td (${page1Text}) Tj ET`;

@@ -59,7 +59,7 @@ export class CitationEngine implements CitationEnginePort {
         if (rc.chunk.pageNumber !== null) {
           attrs.push(`page="${rc.chunk.pageNumber}"`);
         }
-        return `<source ${attrs.join(' ')}>\n${rc.chunk.content}\n</source>`;
+        return `<source ${attrs.join(' ')}>\n${escapeXmlAttr(rc.chunk.content)}\n</source>`;
       })
       .join('\n\n');
   }
@@ -110,7 +110,10 @@ export class CitationEngine implements CitationEnginePort {
       }
 
       const dbChunk = verifiedDbChunkMap.get(retrieved.chunk.id);
-      if (!dbChunk || dbChunk.knowledgeBaseId !== params.knowledgeBaseId) {
+      if (!dbChunk || dbChunk.knowledgeBaseId !== params.knowledgeBaseId ||
+        retrieved.chunk.knowledgeBaseId !== params.knowledgeBaseId ||
+        dbChunk.content !== retrieved.chunk.content || dbChunk.documentId !== retrieved.chunk.documentId ||
+        dbChunk.pageNumber !== retrieved.chunk.pageNumber || dbChunk.heading !== retrieved.chunk.heading) {
         invalidCitationNumbers.push(citationNum);
         continue;
       }

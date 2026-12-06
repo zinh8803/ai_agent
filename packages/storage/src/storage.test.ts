@@ -19,6 +19,23 @@ describe('@lka/storage', () => {
     await fs.rm(tempDir, { recursive: true, force: true });
   });
 
+  it('migrates existing agents without changing model or token settings and persists effort on reopen', () => {
+    const dbPath = path.join(tempDir, 'legacy.sqlite');
+    let database = new SqliteDatabaseManager({ dbPath });
+    try {
+      const kb = database.repositories.knowledgeBases.create({ name: 'Legacy' });
+      const agent = database.repositories.agents.create({ name: 'Legacy', knowledgeBaseId: kb.id, model: 'local-model', maxOutputTokens: 777 });
+      database.db.exec('ALTER TABLE agents DROP COLUMN response_effort; DELETE FROM schema_migrations WHERE id = 3;');
+      database.close();
+      database = new SqliteDatabaseManager({ dbPath });
+      expect(database.repositories.agents.findById(agent.id)).toMatchObject({ responseEffort: 'custom', model: 'local-model', maxOutputTokens: 777 });
+      database.repositories.agents.update(agent.id, { responseEffort: 'low' });
+      database.close();
+      database = new SqliteDatabaseManager({ dbPath });
+      expect(database.repositories.agents.findById(agent.id)?.responseEffort).toBe('low');
+    } finally { database.close(); }
+  });
+
   it('enforces strict Knowledge Base isolation across FTS5 keyword search and chunk lookup', () => {
     const { knowledgeBases, documents, chunks } = dbManager.repositories;
 

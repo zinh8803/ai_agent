@@ -115,3 +115,14 @@ describe('DomainGuard', () => {
     ).toContain('outside my current knowledge scope');
   });
 });
+
+it.each(['xinchao', 'xin chao ban nhe', 'cám ơn bạn', 'camon', 'tks', 'thx', 'thanks a lot', 'tạm biệt nhé', 'ok'])('understands standalone social input: %s', (question) => {
+  expect(guard.evaluate({ ...base, question }).classification).toBe('conversational');
+});
+it('responds to thanks and goodbye appropriately instead of greeting again', () => {
+  expect(guard.evaluate({ ...base, question: 'tks' }).message).toContain('Không có gì');
+  expect(guard.evaluate({ ...base, question: 'bye' }).message).toContain('Tạm biệt');
+});
+it.each(['xinchao giải thích API', 'cảm ơn, nhưng tôi cần tìm routing'])('does not swallow a substantive question after social text: %s', (question) => {
+  expect(guard.evaluate({ ...base, question, retrievedChunks: undefined }).action).toBe('continue');
+});

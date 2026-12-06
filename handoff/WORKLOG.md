@@ -150,3 +150,82 @@ Mỗi lần hoàn thành một hạng mục, ghi nối tiếp vào cuối file n
 - SDK dependency build pass; examples TypeScript pass; 22 targeted tests pass (13 archive security + 2 SDK lifecycle/rollback + 7 API), docs VitePress1.6.4 build pass. Đang sửa lint scripts và chuẩn bị gate toàn workspace.
 - VitePress docs local, examples bilingual pack, OSS docs/CI matrix/package metadata đã tạo. Chưa chạy CI remote vì chưa có repository.
 - Người dùng cho phép tải bge-m3; download thành công. Lite benchmark đã chạy; Standard qwen3:4b+bge-m3 đang chạy trên host32GB, chưa được coi chứng nhận phần cứng8/16GB.
+
+### [2026-12-05] Kiểm thử và sửa CI
+- pnpm verify PASS: 19 suites /77 tests, lint/typecheck/build sạch.
+- Xác minh pnpm11.5.1 yêu cầu Node>=22.13; CI matrix Node20 sai. Chuyển22/24, setup Node trước pnpm rồi cấu hình cache. Chưa có GitHub run/log nên không claim remote CI pass.
+- Thêm apps/docs/vi/data-guide.md: sử dụng, nguồn Yii2/OpenStax/Data.gov và tài liệu nội bộ, chuẩn hóa dữ liệu, kiểm tra citation, đóng gói.
+
+### [2026-12-05] Chốt bản phát hành local Phase5
+-13tarballs inspected + isolated consumer smoke PASS; examples PASS; production HTTP smoke web/docs/VI guide/packs/OpenAPI PASS.
+- Browser inspected docs home/VI guide and Domain Pack import controls; preview stopped.
+- Real Standard benchmark completed5/5 with Qwen3:4b+bge-m3: median37819.35ms,p9548215.45ms,Node peak98.07MiB; all samples expected-port +verified citation. Lite median4.20ms. Host32GB, not8/16GB certification.
+- RELEASE_CHECKLIST20 criteria evidence, README, TASKS, architecture/decisions and CURRENT_STATE updated. CI remote/hardware-specific gates remain unchecked honestly.
+- graphify offline1609nodes/3290edges/111communities.
+
+### [2026-12-05] Final regression và remote CI audit
+- Loại type-only import cycle SDK bằng DomainPackHost contract; Graphify1625nodes/3318edges/111communities, không còn import cycles.
+- Final pnpm verify PASS build/lint/typecheck và19suites/77tests. Tarballs được đóng sau thay đổi; release/smoke-report.json passed=true, kiểm tra native SQLite/SDK/citations/declarations.
+- Remote hiện là https://github.com/zinh8803/ai_agent.git. gh chưa cài; GitHub Actions API không xác thực trả404. Sửa ghi chú trước đó về chưa có remote; chưa khẳng định nguyên nhân lỗi remote từ log không truy cập được.
+- Xác minh lại nguồn dữ liệu chính thức Yii2, OpenStax, Data.gov; hướng dẫn sử dụng/data-guide sẵn có.
+
+### [2026-12-05] Fix disappearing streamed summary
+- Read local run metadata: summary failed after120008ms with120000ms timeout. Existing persisted messages remain present; unfinished old output was never saved.
+- Keep partial stream in UI labeled incomplete/unverified/unsaved; establish conversation ID before generation and detect silent EOF. No runtime timeout change or user-data mutation.
+- Added five streaming regression tests (timeout, EOF, abort, network failure, success). pnpm verify PASS20suites/82tests, build/lint/typecheck clean. Browser interaction not exercised in this fix.
+
+### [2026-12-05] Response language and Qwen3 compatibility
+- Live KB/agent both vi; user instructions already request Vietnamese. Added explicit response-language prompt and consistent Agent/KB precedence, UI answer-language label.
+- Real model experiments found think:false leaking untagged English reasoning; no_think/prefill/template alias did not resolve. Temporary alias removed; original models unchanged. Structured think:true returned Vietnamese final greeting while reasoning stayed separate; provider now requests this for qwen3 tags and ignores thinking.
+- Empty final output now errors instead of empty completed answer. Full verify PASS21suites/89tests. No user records modified.
+
+- Real-provider summary probe with1536 output tokens exhausted thinking budget without final answer; new explicit no-final-answer error verified. A short greeting with structured thinking did return Vietnamese. Full real-model summary success is NOT claimed. Consider a non-thinking model or larger output/time budget; no downloads/config mutations performed.
+
+### [2026-12-05] Restore usable summaries with non-thinking local model
+- Latest user run cancelled after431653ms with Qwen3/output4096. Acknowledged think:true workaround caused long silent waits.
+- Explicit user approval: download qwen2.5:3b and switch vinh if tested successfully. Installed model, tested against5 real KB chunks, then PATCHed only agent.model.
+- HTTP streaming summary completed in21.497s, first token18.482s,2 citations, saved conversation f24ab5d0-e99f-491b-90fb-361b369d7081. Initial cold direct probe91s; performance depends on load/context.
+- Added elapsed waiting indicator and notice after30s. Full verify PASS89tests/21suites, build/lint/typecheck clean. No changes to user files, KB, embeddings or existing history.
+
+### [2026-12-06] Social responses and input understanding
+- Added scoped QuestionInterpreterPort/domain implementation/SDK wiring, short-input typo/abbreviation interpretation, deterministic phrase splitting and separate greeting/thanks/goodbye/OK responses. Original user text preserved, interpreted query audited.
+- Added24 regression tests covering social prefixes, malformed model JSON, numerical/negation changes, cancellation/deadline, Lite no-model behavior, scoped retrieval and ambiguous clarification. Full verify PASS23suites/113tests.
+- Real Qwen2.5 probes showed imperfect spacing/expansion; tightened prompt and bounded known-phrase splitting. Final isolated SDK smoke: xinchao/tks immediate, tomtatluanvanbanhoa returns Vietnamese summary8.7s (no valid citation), CSDL question13.6s with1citation. No claim of universal normalization/grounding.
+
+### [2026-12-06] Accuracy and answer-integrity audit
+- Fixed uncited final answers despite requireCitations, stale/forged source acceptance, source delimiter breakout, truncated-stream success and incomplete thinking filtering. Added source-excerpt fallback and provisional-output labels; CLI now emits changed final text.
+- Extended pre-generation source checks exposed an IP/decimal false conflict in existing validator; fixed sentence splitting and numeric-only fragments. Updated SSE cancellation fixture to explicitly allow citation-free generation.
+- Full verify PASS24suites/121tests; tests include source-content/metadata tampering, citation fallback/no-evidence, truncated output, thinking case/truncation and IP regression.
+- New reproducible pnpm evaluate:accuracy run on real Qwen2.5:7/7 fixture conditions,2source-excerpt fallbacks. It tests substring/provenance/abstention/isolation, not universal semantic correctness. Report benchmarks/accuracy-local.json. No user DB/config mutations.
+
+### [2026-12-06] Fix overblocking actual thesis questions
+- Inspected live run5d446b80: retrieval5chunks, evaluate conflicting_evidence, model never invoked. Reproduced false positives Chương4/5, Hình3-1/3-2, quay lại bước1/2, numbered validation steps.
+- Removed heuristic-conflict hard refusal for Standard while retaining source-integrity validation; narrowed declarative numeric comparison and added actual document-pattern regression fixtures. verify122/122pass.
+- Replayed exact summary against real source chunks with model in isolated in-memory runtime:35.2s,3citations, successful Vietnamese answer. Restarted only verified project server when no recent active request; user data/config unchanged.
+- Improved generic-summary retrieval with KB name/objectives/scope/results and explicit concise citation-format reminder. Repeated full verify:122/122 pass. Final real HTTP stream on rebuilt server6988 completed37.629s, first token30.364s,5 Vietnamese points,2 verified citations; conversation309b31a2-a5cd-459a-b4bb-1e627fb5bf52 persisted successfully. One point still uses document structure from TOC; provenance validation does not guarantee semantic accuracy.
+
+### [2026-12-06] Authorship confusion and lost DOCX role labels
+- User reported advisor and student incorrectly grouped as authors. Inspected run597601ad and original DOCX XML: labels “Người hướng dẫn”/“Sinh viên thực hiện” exist, but HTML tree walker dropped plain text adjacent to bold names.
+- Preserve mixed-inline blocks in DOCX/HTML; regression covers labels, nested formatting, offsets, nested blocks and script removal. Enrich scoped authorship retrieval with role terms; prompt requires direct answers, distinguishes roles and treats past assistant answers as non-evidence. No hardcoded author names in runtime and no model weight changes.
+- Full pnpm verify PASS24suites/126tests. Original file parses with both role/name pairs restored. Before reindex, created SQLite backup aaa02b0e-1891-4f5d-a735-f1f4e1c046c1 and .phase5-preview/before-docx-label-fix.sqlite. Restarted idle server31764, queued reindex e82ffc7d-f957-402c-a6c9-14b390491092. Await final live model checks before claiming semantic fix.
+- Reindex completed Ready95chunks. Fresh two-question HTTP test passed: student NGÔ QUỐC VINH27.875s, supervisor ThS.Nguyễn Trường An35.185s; each cites restored cover. Conversation242c6723-de82-46e9-aa59-4284623f5037; .phase5-preview/authorship-live.json. Original first second-question probe timed out across a long session gap; fresh replay successful. Also preserve bare text around nested HTML blocks; final full gate running.
+- Final full gate passed126/126 with nested-block regression; restarted idle server as PID42536 to load final parser. No model training or personal-name hardcoding. Real answer grammar still slightly repetitive (“là Sinh viên thực hiện”), but tested roles are correct and cited.
+
+### [2026-12-06] Effort controls, local model selection and beginner guide
+- Added agent responseEffort schema/types/storage/migration3/domain-pack policy and runtime budgets with observability. New web agents Standard+Low; existing agents preserved as custom. Added four real-provider-request budget tests and legacy migration/reopen regression; pnpm verify131/131 pass.
+- Added beginner configuration guide, Low/Medium/High explanations and advanced settings disclosure, local model selects in Agent Builder and Settings, model refresh/download/progress/abort/error handling. Download SSE requires completion, otherwise surfaces interruption. Removed duplicate old download form. Browser-safe shared preset export removed Node builtin bundling warnings; final cleanup lint/web build/typecheck pass.
+- CUA local browser unavailable; no interactive UI test claimed. API/model list confirmed qwen2.5:3b,bge-m3:latest,qwen3:4b. No new models downloaded. Backup71cff77b before migration, restarted idle server35596.
+- Temporary QA agent Low tested on real thesis via HTTP: correct author,16.429s,2selectedsources,1verifiedcitation,1853prompttokens/22generatedtokens. Saved .phase5-preview/low-effort-result.json, deleted only newly created QA agent. Original user agents/config preserved.
+
+### [2026-12-06] Effort selector directly in chat
+- Added compact Low/Medium/High/agent-default select beneath chat input beside Send, with responsive toolbar. Choice applies to send and regeneration without updating saved agent settings; locked while streaming, resets on agent switch.
+- AskInput/AskOptions/Core and SDK/regenerate HTTP accept validated per-request responseEffort. Regression covers overriding all budgets without mutation and HTTP regeneration override/invalid value rejection. Full verify PASS25suites/131tests. Browser interaction remains unverified because local browser access unavailable.
+
+### [2026-12-06] Screen URLs and Vietnamese docs navigation
+- Replaced page-only state navigation with pathname initialization, pushState/popstate and real sidebar links for all7screens. App links to docs locale matching UI.
+- Found only2Vietnamese docs pages sharing English sidebar. Added all missing Vietnamese pages/home, English data-guide counterpart, locale-specific menus/footer and fixed cross-language quickstart links.
+- Full verify PASS27suites/133tests; final docs build pass. Live HTTP7app routes and12vi docs pages returned200 with correct Vietnamese lang/sidebar. Existing server6660 serves new static build; no restart/data changes. Browser interaction not exercised.
+
+### [2026-12-06] Pre-commit review
+- Reviewed accumulated runtime/provider/source parsing/citation, effort configuration, API and navigation changes. No new blocking defect found in reviewed paths. Moved preset import into the main import group; ignore generated tarballs. Secret-pattern scan found no matching credentials in source/docs/scripts/benchmarks.
+- Repeated pnpm verify: build/lint/typecheck and133tests PASS. git diff --check clean. Remote main matched local base ba9bca6 before commit. Commit scope excludes generated graphify-out changes, local databases/backups/preview files and tarballs. Interactive browser QA and remote CI remain unverified.
