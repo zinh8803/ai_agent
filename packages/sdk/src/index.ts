@@ -88,9 +88,9 @@ export interface LocalKnowledgeRuntimeConfig {
 
 export class LocalKnowledgeRuntime {
   public getDocumentSource(knowledgeBaseId: string, documentId: string, chunkId: string) {
-    const document = this.repositories.documents.listByKnowledgeBase(knowledgeBaseId).find(item => item.id === documentId);
+    const document = this.repositories.documents.findById(documentId);
     const chunk = this.repositories.chunks.findByIds(knowledgeBaseId, [chunkId]).find(item => item.documentId === documentId);
-    if (!document || !chunk) throw new NotFoundError('Document source', chunkId);
+    if (!document || document.knowledgeBaseId !== knowledgeBaseId || !chunk) throw new NotFoundError('Document source', chunkId);
     return buildSourceContext(document, chunk);
   }
 

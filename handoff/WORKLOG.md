@@ -257,3 +257,9 @@ Mỗi lần hoàn thành một hạng mục, ghi nối tiếp vào cuối file n
 - Topic-focused search for explicit example requests avoids generic example-format words; original question preserved for generation. English/Vietnamese docs updated.
 - Full verify152/152 across32suites, build/lint/typecheck/docs pass. HTTP ask/regenerate/history, invalid style, no-source, Lite rejection, prose citation stripping/code-array preservation and query focus tested. Real isolated4docs/825chunks Qwen2.5 Medium:21.294s,2sourcecitations, C# example plus explanation. Example quality remains fallible (public-setter explanation inconsistency observed); not certified correct code.
 - Server refreshed safely PID13856 on4317; health pass. User files/history/config untouched by isolated QA. Commit/push requested; excluded pre-existing staged graphify-out deletions and generated eval report.
+
+## 2026-12-07 — Six Copilot review findings fixed
+- PR1 review at4e299be: discussions4817894394/4410/4421/4440/4452/4466 addressed. Source bracket references now remain literal, all fitted generation sources are displayed/verified, stale sources block expanded output, and unfenced array/call indexing survives prose-citation cleanup.
+- Accentless navigation queries retain matching reference pages. Source endpoint/SDK fetch by document ID and validate KB without enumerating the KB. Migration4 adds global history ordering index.
+- Regression coverage: Standard/Agent expanded references[99], third source, source deletion during generation, unfenced values[1]/matrix[0][2]/getItems()[3], accentless navigation, no whole-KB list call, legacy migration/reopen/retained runs/EXPLAIN no temp sort. Full verify159/159 (33suites), build/lint/typecheck/docs pass.
+- Backup857f6d07-a23d-4dad-bd70-bffb51f6115b, safe restart PID28756 on4317; health/history smoke pass. No model config changes. No GitHub review comments posted or threads auto-resolved; fixes pushed via requested commit.

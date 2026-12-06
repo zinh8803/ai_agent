@@ -63,7 +63,8 @@ export class TermCoverageReranker implements Reranker {
 
       const plain = contentLower.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd');
       const navigational = /(?:^|\n)\s*(?:muc luc|noi dung chinh|tai lieu tham khao|table of contents|references)\s*(?:\n|$)/u.test(plain);
-      const asksNavigation = /mục lục|tài liệu tham khảo|table of contents|references/u.test(normQuery);
+      const plainQuery = normQuery.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd');
+      const asksNavigation = /muc luc|noi dung chinh|tai lieu tham khao|table of contents|references/u.test(plainQuery);
       const explanatory = /\b(?:la|gom|bao gom|dac diem|dinh nghia|co nghia|is|means|consists)\b/u.test(plain);
       // Demote navigation-only pages; retain them when explicitly requested.
       const rerankedScore = 0.05 * item.score / maxScore + termCoverage * 0.35 + headingBoost * 0.2 + exactPhraseBoost

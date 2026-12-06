@@ -36,6 +36,26 @@ describe('@lka/storage', () => {
     } finally { database.close(); }
   });
 
+  it('upgrades history ordering index without losing runs and avoids a temporary sort', () => {
+    const dbPath = path.join(tempDir, 'history.sqlite');
+    let database = new SqliteDatabaseManager({ dbPath });
+    try {
+      const kb = database.repositories.knowledgeBases.create({ name: 'History' });
+      const agent = database.repositories.agents.create({ name: 'History', knowledgeBaseId: kb.id });
+      const run = database.repositories.runs.create({ agentId: agent.id, conversationId: null, question: 'existing', mode: 'lite' });
+      database.db.exec('DROP INDEX idx_agent_runs_created_id; DELETE FROM schema_migrations WHERE id = 4;');
+      database.close();
+      database = new SqliteDatabaseManager({ dbPath });
+      expect(database.repositories.runs.findById(run.id)?.question).toBe('existing');
+      const plan = database.db.prepare('EXPLAIN QUERY PLAN SELECT id FROM agent_runs ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?').all(10, 20) as Array<{ detail: string }>;
+      expect(plan.some(row => row.detail.includes('idx_agent_runs_created_id'))).toBe(true);
+      expect(plan.some(row => row.detail.includes('TEMP B-TREE'))).toBe(false);
+      database.close();
+      database = new SqliteDatabaseManager({ dbPath });
+      expect(database.repositories.runs.listPage(1, 10).total).toBe(1);
+    } finally { database.close(); }
+  });
+
   it('enforces strict Knowledge Base isolation across FTS5 keyword search and chunk lookup', () => {
     const { knowledgeBases, documents, chunks } = dbManager.repositories;
 

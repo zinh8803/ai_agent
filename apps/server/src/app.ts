@@ -179,8 +179,8 @@ export function createApp(runtime: LocalKnowledgeRuntime, options: ServerOptions
   const kb = (c: Context) => runtime.resolveKnowledgeBase(id(c));
   const document = (c: Context) => {
     const kbId = idSchema.parse(c.req.query('knowledgeBaseId'));
-    const doc = repos.documents.listByKnowledgeBase(kbId).find((item) => item.id === id(c));
-    if (!doc) throw new NotFoundError('Document', id(c));
+    const doc = repos.documents.findById(id(c));
+    if (!doc || doc.knowledgeBaseId !== kbId) throw new NotFoundError('Document', id(c));
     return doc;
   };
   const conversation = (c: Context) => {

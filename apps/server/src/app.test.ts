@@ -107,7 +107,10 @@ describe('Phase 4 HTTP API', () => {
     const chunk = runtime.repositories.chunks.listByDocument(kb.id, imported.document.id)[0]!;
     const base = `/api/documents/${imported.document.id}`;
     const sourceUrl = `${base}/source?knowledgeBaseId=${kb.id}&chunkId=${chunk.id}`;
+    const listSpy = vi.spyOn(runtime.repositories.documents, 'listByKnowledgeBase');
     const source = await (await app.request(sourceUrl)).json();
+    expect(listSpy).not.toHaveBeenCalled();
+    listSpy.mockRestore();
     expect(source.content).toBe(content);
     expect(source.startOffset).toBe(0);
     expect(source).not.toHaveProperty('storagePath');

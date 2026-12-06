@@ -243,4 +243,8 @@ export const ALL_MIGRATIONS: readonly Migration[] = [MIGRATION_0001_INITIAL, {
   id: 3,
   name: 'agent_response_effort',
   sql: "ALTER TABLE agents ADD COLUMN response_effort TEXT NOT NULL DEFAULT 'custom';"
+}, {
+  id: 4,
+  name: 'global_run_history_order',
+  sql: 'CREATE INDEX IF NOT EXISTS idx_agent_runs_created_id ON agent_runs(created_at DESC, id DESC);'
 }];

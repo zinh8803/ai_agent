@@ -616,13 +616,21 @@ export class AgentRuntime {
         // The app owns the boundary: generated explanations never become documentary citations.
         let illustration = expanded ? rawAnswer.trim() : '';
         if (expanded) {
-          rawAnswer = this.buildLiteModeAnswer(generationChunks.slice(0, 2), responseLanguage, true);
+          rawAnswer = this.buildLiteModeAnswer(generationChunks, responseLanguage, true);
         }
         let verification = this.citationEngine.verifyAndExtract({
-          answer: rawAnswer,
+          // Only app-owned markers identify citations; literal references in excerpts are data.
+          answer: expanded ? generationChunks.map((_, index) => `[${index + 1}]`).join(' ') : rawAnswer,
           knowledgeBaseId: kb.id,
           retrievedChunks: generationChunks
         });
+
+        if (expanded) {
+          if (!generationChunks.length || verification.citations.length !== generationChunks.length || verification.invalidCitationNumbers.length) {
+            return respondToPolicy({ classification: 'insufficient_knowledge', action: 'respond', message: null }, retrievalAttempts);
+          }
+          verification.cleanedAnswer = rawAnswer;
+        }
 
         // Required citations are a final-output contract, not merely a prompt suggestion.
         if (effectiveMode !== 'agent' && agent.requireCitations &&
@@ -648,7 +656,7 @@ export class AgentRuntime {
         }
 
         if (executionSignal.aborted) throw new ExecutionCancelledError();
-        if (effectiveMode === 'agent') {
+        if (effectiveMode === 'agent' && !expanded) {
           const assessment = this.evidenceValidator?.afterGeneration({
             knowledgeBaseId: kb.id,
             question: understoodQuestion,
@@ -704,7 +712,7 @@ export class AgentRuntime {
         if (expanded && illustration && verification.citations.length) {
           // Citation-looking markers in prose are not evidence for invented examples; preserve code arrays.
           illustration = illustration.split(/(```[\s\S]*?```|`[^`\n]*`)/gu).map((part, index) =>
-            index % 2 ? part : part.replace(/\[\d+(?:\s*,\s*\d+)*\]/gu, '')).join('');
+            index % 2 ? part : part.replace(/(?<![\p{L}\p{N}_$\])])\[\d+(?:\s*,\s*\d+)*\](?!\s*(?:=|\[))/gu, '')).join('');
           const heading = responseLanguage === 'en'
             ? 'AI-generated illustration — not quoted from the documents; code has not been executed or tested.'
             : 'Ví dụ do AI tạo — không trích từ tài liệu; code chưa được chạy hoặc kiểm thử.';
