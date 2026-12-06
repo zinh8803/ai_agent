@@ -1,7 +1,7 @@
 import { type Document, type DocumentChunk, type DocumentQualityReport, nowIso } from '@lka/shared';
 
 /** Deterministic extraction checks, not a factual or completeness score. */
-export function inspectDocumentQuality(document: Document, chunks: DocumentChunk[], peers: Document[]): DocumentQualityReport {
+export function inspectDocumentQuality(document: Document, chunks: DocumentChunk[], peers: Document[], knownDuplicates?: DocumentQualityReport['duplicates']): DocumentQualityReport {
   const text = document.extractedText;
   const issues: DocumentQualityReport['issues'] = [];
   const normalized = (value: string) => value.normalize('NFC').replace(/\s+/gu, ' ').trim();
@@ -24,8 +24,8 @@ export function inspectDocumentQuality(document: Document, chunks: DocumentChunk
   }
   const repeated = [...passages.values()].filter(count => count >= 3).reduce((sum, count) => sum + count - 1, 0);
   if (repeated) issues.push({ code: 'repeated_passages', count: repeated });
-  const duplicates = content ? peers.filter(peer => peer.knowledgeBaseId === document.knowledgeBaseId && peer.id !== document.id && peer.status === 'Ready' && normalized(peer.extractedText) === content)
-    .map(peer => ({ documentId: peer.id, name: peer.name })) : [];
+  const duplicates = knownDuplicates ?? (content ? peers.filter(peer => peer.knowledgeBaseId === document.knowledgeBaseId && peer.id !== document.id && peer.status === 'Ready' && normalized(peer.extractedText) === content)
+    .map(peer => ({ documentId: peer.id, name: peer.name })) : []);
   if (duplicates.length) issues.push({ code: 'duplicate_document', count: duplicates.length });
   const scopedChunks = chunks.filter(chunk => chunk.knowledgeBaseId === document.knowledgeBaseId && chunk.documentId === document.id);
   const invalid = scopedChunks.filter(chunk => chunk.startOffset < 0 || chunk.endOffset > text.length || chunk.endOffset <= chunk.startOffset || text.slice(chunk.startOffset, chunk.endOffset).trim() !== chunk.content).length;

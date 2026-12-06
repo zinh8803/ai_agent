@@ -121,3 +121,10 @@ Chạy `pnpm start` ở repo root để mở http://127.0.0.1:4317; docs /docs/.
 - Accentless navigation request exception fixed. HTTP/SDK citation source reads only one document by ID and checks KB. Migration4 adds idx_agent_runs_created_id; legacy DB migration/reopen and EXPLAIN QUERY PLAN tests confirm no temp sort and retained runs.
 - Targeted29tests pass; final verify in progress. Pending backup/restart and requested Git push. No user data/config mutation during tests.
 - Final verify PASS33suites/159tests, build/lint/typecheck/docs clean. Backed up SQLite857f6d07-a23d-4dad-bd70-bffb51f6115b before migration4. Safe restart PID13856 →28756, same .lka-data/4317; live health/history pagination pass. Requested commit/push includes only review fixes and handoff; generated eval report excluded.
+
+## PR review follow-up — 2026-12-07
+- Fixed Copilot discussion4817951702: document quality no longer loads/normalizes every peer body per request. Migration5 stores SHA-256 over NFC + collapsed whitespace, indexed by KB/hash/status; SDK reads one target and duplicate metadata only.
+- Legacy backfill runs row-by-row once on migration; ingestion/reindex updates fingerprints atomically. Empty text excluded; Ready peers only; KB isolation preserved.
+- pnpm verify PASS: build/lint/typecheck and33suites/160tests. Regressions cover legacy migration/reopen, Unicode/whitespace, empty text, cross-KB, failed/deleted/reindexed peers, index query plan and no corpus list on quality route.
+- History-index review4817894466 was already fixed in49f9ce9; live EXPLAIN confirms idx_agent_runs_created_id covering index, no temporary sort.
+- Backup c29d4a62-81b6-41b2-bc1f-860b2cc0a7dc before migration5. Server restarted safely PID13316, same .lka-data; all4documents fingerprinted and actual thesis quality HTTP returns ok/95chunks. User model settings unchanged. Generated tests/eval/report.json excluded from commit.

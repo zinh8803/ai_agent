@@ -56,6 +56,48 @@ describe('@lka/storage', () => {
     } finally { database.close(); }
   });
 
+  it('backfills normalized fingerprints and keeps duplicate checks indexed, scoped and current', () => {
+    const dbPath = path.join(tempDir, 'fingerprints.sqlite');
+    let database = new SqliteDatabaseManager({ dbPath });
+    try {
+      const repos = database.repositories;
+      const kb = repos.knowledgeBases.create({ name: 'Files' });
+      const other = repos.knowledgeBases.create({ name: 'Other' });
+      const add = (scope: string, name: string, text: string) => {
+        const doc = repos.documents.create({ knowledgeBaseId: scope, name, format: 'txt', sizeBytes: text.length, sha256: name, storagePath: name, language: 'vi' });
+        repos.documents.finalizeIngestion({ documentId: doc.id, extractedText: text, chunks: [] });
+        return doc.id;
+      };
+      const first = add(kb.id, 'first', 'Tài liệu đóng gói');
+      const duplicate = add(kb.id, 'duplicate', '  Tài   liệu đóng gói \n'.normalize('NFD'));
+      add(other.id, 'foreign', 'Tài liệu đóng gói');
+      const empty = add(kb.id, 'empty', '   ');
+      add(kb.id, 'empty2', '');
+      database.db.exec('DROP INDEX idx_documents_kb_fingerprint; ALTER TABLE documents DROP COLUMN normalized_text_hash; DELETE FROM schema_migrations WHERE id = 5;');
+      database.close();
+      database = new SqliteDatabaseManager({ dbPath });
+      const docs = database.repositories.documents;
+      expect(docs.findNormalizedDuplicates(kb.id, first)).toEqual([{ documentId: duplicate, name: 'duplicate' }]);
+      expect(docs.findNormalizedDuplicates(other.id, first)).toEqual([]);
+      expect(docs.findNormalizedDuplicates(kb.id, empty)).toEqual([]);
+      const plan = database.db.prepare(`EXPLAIN QUERY PLAN SELECT peer.id FROM documents target JOIN documents peer
+        ON peer.knowledge_base_id = target.knowledge_base_id AND peer.normalized_text_hash = target.normalized_text_hash AND peer.status = 'Ready'
+        WHERE target.id = ? AND target.knowledge_base_id = ? AND peer.id <> target.id`).all(first, kb.id) as Array<{detail: string}>;
+      expect(plan.some(row => row.detail.includes('idx_documents_kb_fingerprint'))).toBe(true);
+      docs.updateStatus(duplicate, 'Failed');
+      expect(docs.findNormalizedDuplicates(kb.id, first)).toEqual([]);
+      docs.finalizeIngestion({ documentId: duplicate, extractedText: 'Changed text', chunks: [] });
+      expect(docs.findNormalizedDuplicates(kb.id, first)).toEqual([]);
+      docs.finalizeIngestion({ documentId: duplicate, extractedText: 'Tài liệu đóng gói', chunks: [] });
+      expect(docs.findNormalizedDuplicates(kb.id, first)).toHaveLength(1);
+      database.close();
+      database = new SqliteDatabaseManager({ dbPath });
+      expect(database.repositories.documents.findNormalizedDuplicates(kb.id, first)).toHaveLength(1);
+      database.repositories.documents.delete(duplicate);
+      expect(database.repositories.documents.findNormalizedDuplicates(kb.id, first)).toEqual([]);
+    } finally { database.close(); }
+  });
+
   it('enforces strict Knowledge Base isolation across FTS5 keyword search and chunk lookup', () => {
     const { knowledgeBases, documents, chunks } = dbManager.repositories;
 

@@ -114,7 +114,10 @@ describe('Phase 4 HTTP API', () => {
     expect(source.content).toBe(content);
     expect(source.startOffset).toBe(0);
     expect(source).not.toHaveProperty('storagePath');
+    const qualityListSpy = vi.spyOn(runtime.repositories.documents, 'listByKnowledgeBase');
     const report = await (await app.request(`${base}/quality?knowledgeBaseId=${kb.id}`)).json();
+    expect(qualityListSpy).not.toHaveBeenCalled();
+    qualityListSpy.mockRestore();
     expect(report.duplicates).toEqual([{ documentId: duplicate.document.id, name: 'copy.txt' }]);
     expect((await app.request(`${base}/quality?knowledgeBaseId=${other.id}`)).status).toBe(404);
     expect((await app.request(`${base}/source?knowledgeBaseId=${other.id}&chunkId=${chunk.id}`)).status).toBe(404);

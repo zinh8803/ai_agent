@@ -1,4 +1,5 @@
 import type Database from 'better-sqlite3';
+import { documentFingerprint } from './document-fingerprint.js';
 import {
   type Agent,
   type AgentRepository,
@@ -322,6 +323,14 @@ class SqliteDocumentRepository implements DocumentRepository {
     return row ? mapDocumentRow(row) : null;
   }
 
+  public findNormalizedDuplicates(knowledgeBaseId: string, documentId: string): Array<{ documentId: string; name: string }> {
+    return this.db.prepare(`SELECT peer.id AS documentId, peer.name FROM documents target
+      JOIN documents peer ON peer.knowledge_base_id = target.knowledge_base_id
+        AND peer.normalized_text_hash = target.normalized_text_hash AND peer.status = 'Ready'
+      WHERE target.id = ? AND target.knowledge_base_id = ? AND peer.id <> target.id
+      ORDER BY peer.created_at DESC, peer.id DESC`).all(documentId, knowledgeBaseId) as Array<{ documentId: string; name: string }>;
+  }
+
   public findByChecksum(knowledgeBaseId: string, sha256: string): Document | null {
     const row = this.db
       .prepare('SELECT * FROM documents WHERE knowledge_base_id = ? AND sha256 = ?')
@@ -408,10 +417,10 @@ class SqliteDocumentRepository implements DocumentRepository {
       this.db
         .prepare(
           `UPDATE documents
-           SET extracted_text = ?, chunk_count = ?, status = 'Ready', error_message = NULL, updated_at = ?
+           SET extracted_text = ?, normalized_text_hash = ?, chunk_count = ?, status = 'Ready', error_message = NULL, updated_at = ?
            WHERE id = ?`
         )
-        .run(params.extractedText, createdChunks.length, now, doc.id);
+        .run(params.extractedText, documentFingerprint(params.extractedText), createdChunks.length, now, doc.id);
 
       this.db
         .prepare('UPDATE knowledge_bases SET index_version = index_version + 1, updated_at = ? WHERE id = ?')

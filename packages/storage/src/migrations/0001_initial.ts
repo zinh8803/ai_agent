@@ -247,4 +247,10 @@ export const ALL_MIGRATIONS: readonly Migration[] = [MIGRATION_0001_INITIAL, {
   id: 4,
   name: 'global_run_history_order',
   sql: 'CREATE INDEX IF NOT EXISTS idx_agent_runs_created_id ON agent_runs(created_at DESC, id DESC);'
+}, {
+  id: 5,
+  name: 'document_normalized_fingerprint',
+  sql: `ALTER TABLE documents ADD COLUMN normalized_text_hash TEXT;
+    UPDATE documents SET normalized_text_hash = lka_document_fingerprint(extracted_text);
+    CREATE INDEX idx_documents_kb_fingerprint ON documents(knowledge_base_id, normalized_text_hash, status);`
 }];

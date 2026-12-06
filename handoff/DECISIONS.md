@@ -109,3 +109,7 @@ Các quyết định kỹ thuật đã chốt để giữ tính nhất quán xuy
 ## PR1 Copilot follow-up — 2026-12-07
 - Addressed all six review findings at head4e299be: verify only app-added source markers for expanded mode; show every prompt-selected source and reject stale evidence; retain unfenced identifier/call/chained numeric indexing; normalize accentless navigation queries; fetch cited document by ID with explicit KB validation in both HTTP and SDK; migration4 adds global created_at DESC,id DESC history index.
 - Expanded documentary excerpts bypass generated-claim semantic checks after all source identities/content/location metadata are verified; original source references are literal data, not assistant citations. Generated examples remain explicitly unverified. Grounded Agent validation unchanged.
+
+## 2026-12-07 — Persist normalized document fingerprints
+- Duplicate quality checks query indexed metadata rather than load all peer bodies. Fingerprint is SHA-256(NFC(text), whitespace collapsed and trimmed), case sensitive; empty text maps to NULL. Match Ready peers in the target KB, excluding self.
+- Migration5 backfills legacy rows using a deterministic SQLite function, processing one body at a time; this is one-time work proportional to corpus size. finalizeIngestion updates text/hash atomically, including reindex. Pure quality helper keeps its existing peer-based API for standalone callers; SDK supplies indexed duplicate metadata.

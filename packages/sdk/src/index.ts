@@ -95,10 +95,10 @@ export class LocalKnowledgeRuntime {
   }
 
   public inspectDocument(knowledgeBaseId: string, documentId: string) {
-    const peers = this.repositories.documents.listByKnowledgeBase(knowledgeBaseId);
-    const document = peers.find(item => item.id === documentId);
-    if (!document) throw new NotFoundError('Document', documentId);
-    return inspectDocumentQuality(document, this.repositories.chunks.listByDocument(knowledgeBaseId, documentId), peers);
+    const document = this.repositories.documents.findById(documentId);
+    if (!document || document.knowledgeBaseId !== knowledgeBaseId) throw new NotFoundError('Document', documentId);
+    const duplicates = this.repositories.documents.findNormalizedDuplicates(knowledgeBaseId, documentId);
+    return inspectDocumentQuality(document, this.repositories.chunks.listByDocument(knowledgeBaseId, documentId), [], duplicates);
   }
   public readonly dataDir: string;
   public readonly repositories: StorageRepositories;

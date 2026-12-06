@@ -132,6 +132,7 @@ export interface DocumentRepository {
   create(input: CreateDocumentRecordInput): Document;
   findById(id: string): Document | null;
   findByChecksum(knowledgeBaseId: string, sha256: string): Document | null;
+  findNormalizedDuplicates(knowledgeBaseId: string, documentId: string): Array<{ documentId: string; name: string }>;
   listByKnowledgeBase(knowledgeBaseId: string): Document[];
   updateStatus(id: string, status: DocumentStatus, errorMessage?: string | null): void;
   finalizeIngestion(params: {

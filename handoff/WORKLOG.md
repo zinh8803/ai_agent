@@ -263,3 +263,9 @@ Mỗi lần hoàn thành một hạng mục, ghi nối tiếp vào cuối file n
 - Accentless navigation queries retain matching reference pages. Source endpoint/SDK fetch by document ID and validate KB without enumerating the KB. Migration4 adds global history ordering index.
 - Regression coverage: Standard/Agent expanded references[99], third source, source deletion during generation, unfenced values[1]/matrix[0][2]/getItems()[3], accentless navigation, no whole-KB list call, legacy migration/reopen/retained runs/EXPLAIN no temp sort. Full verify159/159 (33suites), build/lint/typecheck/docs pass.
 - Backup857f6d07-a23d-4dad-bd70-bffb51f6115b, safe restart PID28756 on4317; health/history smoke pass. No model config changes. No GitHub review comments posted or threads auto-resolved; fixes pushed via requested commit.
+
+## 2026-12-07 — New Copilot review fixed
+- Addressed4817951702 with normalized document fingerprints and scoped indexed duplicate lookup; removed full-corpus body read from SDK quality checks.
+- Added migration/reopen, Unicode, whitespace, empty, scope, status, reindex/delete and query-plan regressions; HTTP quality test rejects a corpus listing. pnpm verify passed33suites/160tests plus build/lint/typecheck.
+- Rechecked4817894466: history index already present from49f9ce9; live query plan uses covering index without temporary sort.
+- Backup c29d4a62-81b6-41b2-bc1f-860b2cc0a7dc; restarted verified server as PID13316 after checking no recent active runs. Migration5 backfilled4/4local docs; real thesis quality endpoint ok/95chunks. No model or document-content changes; no GitHub review messages posted.
