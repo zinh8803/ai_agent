@@ -71,7 +71,7 @@ export interface LocalKnowledgeRuntimeConfig {
   defaultEmbeddingModel?: string;
   /** Default retrieval search mode (default: hybrid) */
   defaultSearchMode?: SearchMode;
-  /** Enable local reranking on retrieved candidates (default: false) */
+  /** Enable local reranking on retrieved candidates (default: true) */
   enableReranking?: boolean;
   /** Inject a custom Reranker */
   reranker?: Reranker;
@@ -167,7 +167,7 @@ export class LocalKnowledgeRuntime {
       defaultEmbeddingModel: config.defaultEmbeddingModel,
       defaultMode: config.defaultSearchMode ?? 'hybrid',
       reranker: config.reranker ?? new TermCoverageReranker(),
-      enableReranking: config.enableReranking ?? false
+      enableReranking: config.enableReranking ?? true
     });
 
     this.tools = new ToolRegistry();

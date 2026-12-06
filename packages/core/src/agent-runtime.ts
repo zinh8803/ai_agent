@@ -443,6 +443,7 @@ export class AgentRuntime {
               query,
               mode: effectiveMode === 'lite' ? 'keyword' : rawOptions.searchMode,
               topK: retrievalTopK,
+              preferKeyword: effort === 'low',
               signal: executionSignal
             }),
             executionSignal

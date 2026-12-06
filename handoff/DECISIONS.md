@@ -95,3 +95,8 @@ Các quyết định kỹ thuật đã chốt để giữ tính nhất quán xuy
 
 ## Run history pagination — 2026-12-06
 - Added bounded SQL pagination through RunRepository.listPage and GET /api/runs/page; legacy GET /api/runs retains its array contract. Order by created_at DESC,id DESC for deterministic ties, clamp out-of-range pages. The web requests only its selected page,10/20/50 rows, with previous/next, total and3s polling. Live inserts can shift offset-based pages on refresh.
+
+## PR1 review, import progress and mixed-document retrieval — 2026-12-06
+- Read all PR1 inline/review comments at bee8606: Copilot explicitly could not review due quota; the actionable P2 was from chatgpt-codex-connector (discussion_r4815755428). Fixed historical citation scope by including KB in newly generated citations and recovering legacy citation scope from its document, independent of current agent KB. Deleted sources still fail; scope filtering retained.
+- Added multipart SSE import progress with stage-based estimated percentage,16-chunk embedding batches and durable completion, plus per-file batch UI/error continuation. Upload phase is indeterminate, not a fabricated percentage. No completed result means interruption. Failed imports never report success; post-commit notification loss cannot mark durable data failed.
+- Enabled bounded local reranking by default: whole-token coverage, normalized base score, explanations boost, contents/reference demotion unless requested, exact-text dedup. Low hybrid may bypass query embedding only on a strong3+-term phrase; otherwise retains semantic fallback. Source limits and isolation unchanged. Explicit source-number markers and answer format improve small-model citation adherence; missing citations still use honest extractive fallback.

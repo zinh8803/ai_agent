@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { EmbeddingOptions, EmbeddingProvider, EmbeddingResult } from '@lka/shared';
 import { SqliteDatabaseManager } from '@lka/storage';
 import {
@@ -48,6 +48,35 @@ describe('@lka/retrieval', () => {
 
   afterEach(() => {
     dbManager.close();
+  });
+
+  it('prefers explanations over navigation across files and avoids embedding only for strong phrases', async () => {
+    const repos = dbManager.repositories;
+    const kb = repos.knowledgeBases.create({ name: 'Mixed files', embeddingModel: 'bge-m3' });
+    const texts = [
+      'NỘI DUNG CHÍNH\nLập trình hướng đối tượng\nLớp và đối tượng\nTính kế thừa',
+      'Lập trình hướng đối tượng có đặc điểm: đóng gói, kế thừa, đa hình.',
+      'Lập trình hướng đối tượng có đặc điểm: đóng gói, kế thừa, đa hình.',
+      'TÀI LIỆU THAM KHẢO\nLập trình hướng đối tượng, tác giả A, 2020.',
+      'Quản lý bán hoa và quy trình giao hàng.'
+    ];
+    const provider = new MockEmbeddingProvider();
+    for (const [index, text] of texts.entries()) {
+      const doc = repos.documents.create({ knowledgeBaseId: kb.id, name: `file${index}.txt`, format: 'txt', sizeBytes: text.length, sha256: `fixture${index}`, storagePath: `fixture${index}`, language: 'vi' });
+      const chunks = repos.documents.finalizeIngestion({ documentId: doc.id, extractedText: text, chunks: [{ chunkIndex: 0, content: text, heading: null, pageNumber: null, startOffset: 0, endOffset: text.length, tokenCount: 30, embeddingModelVersion: 'bge-m3' }] });
+      repos.vectors.upsertEmbeddings({ knowledgeBaseId: kb.id, modelName: 'bge-m3', dimensions: 3, items: [{ chunkId: chunks[0]!.id, embedding: [0.1, 0.1, 0.95] }] });
+    }
+    const embed = vi.spyOn(provider, 'embed');
+    const retriever = new HybridRetriever({ repositories: repos, embeddingProvider: provider, reranker: new TermCoverageReranker(), enableReranking: true });
+    const result = await retriever.retrieve({ knowledgeBaseId: kb.id, query: 'bạn biết gì về lập trình hướng đối tượng', preferKeyword: true, topK: 2 });
+    expect(result.mode).toBe('keyword');
+    expect(result.chunks[0]!.chunk.content).toContain('đóng gói');
+    expect(new Set(result.chunks.map(item => item.chunk.content)).size).toBe(result.chunks.length);
+    expect(embed).not.toHaveBeenCalled();
+    await retriever.retrieve({ knowledgeBaseId: kb.id, query: 'encapsulation principles', preferKeyword: true });
+    expect(embed).toHaveBeenCalledTimes(1);
+    await retriever.retrieve({ knowledgeBaseId: kb.id, query: 'bạn biết gì về lập trình hướng đối tượng', preferKeyword: false });
+    expect(embed).toHaveBeenCalledTimes(2);
   });
 
   it('sanitizes special characters and builds safe FTS5 queries for Vietnamese and English', () => {

@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {
   type ChunkingConfig,
+  type ImportProgress,
   type Document,
   type DocumentChunk,
   DuplicateDocumentError,
@@ -41,6 +42,7 @@ export interface DocumentIngestionServiceOptions {
 }
 
 export interface IngestBufferInput {
+  onProgress?: (progress: ImportProgress) => void | Promise<void>;
   knowledgeBaseId: string;
   filename: string;
   content: Buffer;
@@ -190,7 +192,7 @@ export class DocumentIngestionService {
       language: input.language ?? kb.language
     });
 
-    return this.processStoredDocument(docRecord.id, input.content, input.signal);
+    return this.processStoredDocument(docRecord.id, input.content, input.signal, input.onProgress);
   }
 
   public async reindexDocument(documentId: string, signal?: AbortSignal): Promise<IngestResult> {
@@ -301,7 +303,8 @@ export class DocumentIngestionService {
   private async processStoredDocument(
     documentId: string,
     rawContent: Buffer,
-    signal?: AbortSignal
+    signal?: AbortSignal,
+    onProgress?: IngestBufferInput['onProgress']
   ): Promise<IngestResult> {
     const doc = this.repos.documents.findById(documentId);
     if (!doc) {
@@ -314,6 +317,7 @@ export class DocumentIngestionService {
     }
 
     try {
+      await onProgress?.({ stage: 'parsing', percent: 5 });
       this.repos.documents.updateStatus(doc.id, 'Parsing');
       const loader = this.loaders.find((l) => l.supports(doc.format));
       if (!loader) {
@@ -328,6 +332,8 @@ export class DocumentIngestionService {
       const detectedLang =
         doc.language === 'auto' ? detectTextLanguage(parsed.normalizedText) : doc.language;
 
+      if (signal?.aborted) throw new ExecutionCancelledError();
+      await onProgress?.({ stage: 'chunking', percent: 20 });
       this.repos.documents.updateStatus(doc.id, 'Chunking');
       const generatedChunks = this.chunker.chunkDocument(parsed);
       if (generatedChunks.length === 0) {
@@ -344,17 +350,21 @@ export class DocumentIngestionService {
 
       if (shouldEmbed && this.embeddingProvider && targetModel) {
         this.repos.documents.updateStatus(doc.id, 'Embedding');
-        const embedRes = await this.embeddingProvider.embed({
-          model: targetModel,
-          texts: generatedChunks.map((c) => c.content),
-          signal
-        });
-        computedEmbeddings = {
-          dimensions: embedRes.dimensions,
-          vectors: embedRes.embeddings
-        };
+        computedEmbeddings = { dimensions: 0, vectors: [] };
+        await onProgress?.({ stage: 'embedding', percent: 25, completedChunks: 0, totalChunks: generatedChunks.length });
+        for (let offset = 0; offset < generatedChunks.length; offset += 16) {
+          if (signal?.aborted) throw new ExecutionCancelledError();
+          const batch = generatedChunks.slice(offset, offset + 16);
+          const embedRes = await this.embeddingProvider.embed({ model: targetModel, texts: batch.map(chunk => chunk.content), signal });
+          if (embedRes.embeddings.length !== batch.length || (computedEmbeddings.dimensions && computedEmbeddings.dimensions !== embedRes.dimensions)) throw new ValidationError('Invalid embedding batch');
+          computedEmbeddings.dimensions = embedRes.dimensions;
+          computedEmbeddings.vectors.push(...embedRes.embeddings);
+          await onProgress?.({ stage: 'embedding', percent: 25 + Math.floor(65 * computedEmbeddings.vectors.length / generatedChunks.length), completedChunks: computedEmbeddings.vectors.length, totalChunks: generatedChunks.length });
+        }
       }
 
+      if (signal?.aborted) throw new ExecutionCancelledError();
+      await onProgress?.({ stage: 'indexing', percent: 95 });
       this.repos.documents.updateStatus(doc.id, 'Indexing');
       const savedChunks = this.repos.documents.finalizeIngestion({
         documentId: doc.id,
@@ -383,6 +393,8 @@ export class DocumentIngestionService {
         });
       }
 
+      // Indexes are durable now; a disconnected progress listener cannot undo success.
+      try { await onProgress?.({ stage: 'complete', percent: 100 }); } catch { /* notification only */ }
       this.logger.info('Document ingested successfully', {
         documentId: doc.id,
         knowledgeBaseId: doc.knowledgeBaseId,

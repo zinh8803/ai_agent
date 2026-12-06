@@ -346,6 +346,27 @@ export function createApp(runtime: LocalKnowledgeRuntime, options: ServerOptions
   route('GET', '/api/knowledge-bases/:id/jobs', empty, (c) =>
     c.json(runtime.listIndexingJobs(kb(c).id))
   );
+  route('POST', '/api/knowledge-bases/:id/documents/import-stream', empty, async (c) => {
+    const knowledgeBaseId = kb(c).id;
+    const form = await c.req.formData();
+    const file = form.get('file');
+    if (!(file instanceof File) || !file.size || /[\\/]|\.\./u.test(file.name))
+      return fail(c, 'INVALID_FILE', 'Select a supported file with a safe filename', 400);
+    const content = Buffer.from(await file.arrayBuffer());
+    return streamSSE(c, async stream => {
+      const controller = new AbortController();
+      stream.onAbort(() => controller.abort());
+      try {
+        const result = await runtime.importDocumentBuffer({ knowledgeBaseId, filename: file.name, content,
+          signal: controller.signal,
+          onProgress: async progress => { await stream.writeSSE({ event: 'progress', data: JSON.stringify(progress) }); }
+        });
+        await stream.writeSSE({ event: 'result', data: JSON.stringify({ documentId: result.document.id }) });
+      } catch (error) {
+        if (!controller.signal.aborted) await stream.writeSSE({ event: 'error', data: JSON.stringify({ message: error instanceof Error ? error.message : 'Import failed' }) });
+      }
+    });
+  }, true);
   route('GET', '/api/knowledge-bases/:id/documents', empty, (c) =>
     c.json(runtime.listDocuments(kb(c).id).map(({ storagePath: _path, ...doc }) => doc))
   );

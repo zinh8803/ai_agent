@@ -27,6 +27,7 @@ import type {
   Agent,
   AgentRun,
   AgentRunStep,
+  ImportProgress,
   AskResult,
   Citation,
   Conversation,
@@ -40,7 +41,7 @@ import type {
   RetrievalResult,
   ResponseEffort
 } from '@lka/shared';
-import { api, download, answerStream, InterruptedAnswerError } from './api';
+import { api, download, answerStream, InterruptedAnswerError, importDocument } from './api';
 import { Button } from './button';
 import { AiSetupGuide, EffortSelect, ModelSelect } from './ai-config';
 import './style.css';
@@ -534,6 +535,8 @@ function Knowledge({
   const [mode, setMode] = useState('keyword');
   const [result, setResult] = useState<RetrievalResult | null>(null);
   const [uploading, setUploading] = useState(false);
+  const uploadLock = useRef(false);
+  const [importState, setImportState] = useState<{ filename: string; index: number; total: number; progress: ImportProgress | null; successes: number; errors: string[] } | null>(null);
   const docs = useData<KnowledgeDocument[]>(
     kbId ? `/knowledge-bases/${kbId}/documents` : '',
     version,
@@ -550,19 +553,31 @@ function Knowledge({
   );
   const current = kbs.find((kb) => kb.id === kbId);
   const upload = (files: FileList | null) => {
-    if (!files || !kbId) return;
+    if (!files?.length || !kbId || uploadLock.current) return;
     const list = Array.from(files);
+    uploadLock.current = true;
+    setUploading(true);
     act(async () => {
-      setUploading(true);
+      let successes = 0;
+      const errors: string[] = [];
       try {
-        for (const file of list) {
-          const data = new FormData();
-          data.set('file', file);
-          await api(`/knowledge-bases/${kbId}/documents`, 'POST', data);
+        for (const [index, file] of list.entries()) {
+          setImportState({ filename: file.name, index, total: list.length, progress: null, successes, errors: [...errors] });
+          try {
+            await importDocument(`/knowledge-bases/${kbId}/documents/import-stream`, file, progress => {
+              setImportState({ filename: file.name, index, total: list.length, progress, successes, errors: [...errors] });
+            });
+            successes++;
+          } catch (error) {
+            errors.push(`${file.name}: ${error instanceof Error ? error.message : String(error)}`);
+          }
+          setImportState({ filename: file.name, index: index + 1, total: list.length, progress: null, successes, errors: [...errors] });
+          refresh();
         }
-        refresh();
       } finally {
+        uploadLock.current = false;
         setUploading(false);
+        refresh();
       }
     });
   };
@@ -658,6 +673,17 @@ function Knowledge({
                 }}
               />
             </label>
+            {importState && <section className="notice" aria-live="polite">
+              <strong>{uploading ? `${importState.filename} · ${Math.min(importState.index + 1, importState.total)}/${importState.total}` : t('Import finished', 'Đã xử lý xong lượt nhập')}</strong>
+              <p>{uploading ? (importState.progress ? t(
+                `Processing: ${importState.progress.stage} — ${importState.progress.percent}%`,
+                `${({ parsing: 'Đọc văn bản', chunking: 'Chia đoạn', embedding: 'Tạo vector', indexing: 'Lưu chỉ mục', complete: 'Hoàn tất' })[importState.progress.stage]} — ${importState.progress.percent}%`
+              ) : t('Uploading file…', 'Đang gửi file…')) : `${importState.successes}/${importState.total} ${t('files imported successfully', 'file nhập thành công')}`}</p>
+              <progress max={100} value={Math.floor((importState.index + (importState.progress?.percent ?? 0) / 100) / importState.total * 100)} aria-label={t('Batch progress', 'Tiến độ lượt nhập')} />
+              <small>{t('Estimated by processing stages; 100% per file only after indexing finishes.', 'Phần trăm ước tính theo công đoạn; mỗi file chỉ đạt 100% khi lưu chỉ mục xong.')}</small>
+              {importState.progress?.totalChunks !== undefined && <p>{importState.progress.completedChunks}/{importState.progress.totalChunks} {t('passages embedded', 'đoạn đã tạo vector')}</p>}
+              {importState.errors.length > 0 && <ul role="alert">{importState.errors.map((error, index) => <li key={index}>{error}</li>)}</ul>}
+            </section>}
             <div className="table-wrap">
               <table>
                 <thead>
@@ -1701,7 +1727,7 @@ function Chat({
           title={`[${citation.citationIndex}] ${citation.documentName}`}
           close={() => setCitation(null)}
         >
-          <SourceViewer key={citation.chunkId} citation={citation} knowledgeBaseId={agents.find(agent => agent.id === agentId)?.knowledgeBaseId ?? ''} t={t} />
+          <SourceViewer key={citation.chunkId} citation={citation} knowledgeBaseId={citation.knowledgeBaseId ?? ''} t={t} />
         </Modal>
       )}
     </>

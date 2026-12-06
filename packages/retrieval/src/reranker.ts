@@ -4,6 +4,7 @@ import {
   type RetrievedChunk,
   normalizeTextNfc
 } from '@lka/shared';
+import { buildFts5Query } from './keyword-retriever.js';
 
 /**
  * Lightweight, deterministic local reranker that refines candidate ordering
@@ -28,26 +29,29 @@ export class TermCoverageReranker implements Reranker {
 
     const normQuery = normalizeTextNfc(params.query).toLowerCase().trim();
     const queryTerms = Array.from(
-      new Set((normQuery.match(/[\p{L}\p{N}_]+/gu) ?? []).filter((t) => t.length > 1))
+      new Set(buildFts5Query(normQuery).terms)
     );
 
     if (queryTerms.length === 0) {
       return params.chunks.slice(0, params.topK);
     }
 
+    const maxScore = Math.max(...params.chunks.map(item => Math.abs(item.score)), 0.000001);
     const rescored = params.chunks.map((item) => {
       const contentLower = normalizeTextNfc(item.chunk.content).toLowerCase();
       const headingLower = item.chunk.heading
         ? normalizeTextNfc(item.chunk.heading).toLowerCase()
         : '';
 
+      const contentTerms = new Set(contentLower.match(/[\p{L}\p{N}_]+/gu) ?? []);
+      const headingTerms = new Set(headingLower.match(/[\p{L}\p{N}_]+/gu) ?? []);
       let matchedTerms = 0;
       let headingMatches = 0;
       for (const term of queryTerms) {
-        if (contentLower.includes(term)) {
+        if (contentTerms.has(term)) {
           matchedTerms++;
         }
-        if (headingLower && headingLower.includes(term)) {
+        if (headingLower && headingTerms.has(term)) {
           headingMatches++;
         }
       }
@@ -57,9 +61,13 @@ export class TermCoverageReranker implements Reranker {
       const exactPhraseBoost =
         normQuery.length >= 4 && contentLower.includes(normQuery) ? 0.25 : 0;
 
-      // Combine base retrieval score with bounded lexical/heading boosts
-      const rerankedScore =
-        item.score + termCoverage * 0.35 + headingBoost * 0.2 + exactPhraseBoost;
+      const plain = contentLower.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd');
+      const navigational = /(?:^|\n)\s*(?:muc luc|noi dung chinh|tai lieu tham khao|table of contents|references)\s*(?:\n|$)/u.test(plain);
+      const asksNavigation = /mục lục|tài liệu tham khảo|table of contents|references/u.test(normQuery);
+      const explanatory = /\b(?:la|gom|bao gom|dac diem|dinh nghia|co nghia|is|means|consists)\b/u.test(plain);
+      // Demote navigation-only pages; retain them when explicitly requested.
+      const rerankedScore = 0.05 * item.score / maxScore + termCoverage * 0.35 + headingBoost * 0.2 + exactPhraseBoost
+        + (explanatory && termCoverage >= 0.5 ? 0.08 : 0) - (navigational && !asksNavigation ? 0.4 : 0);
 
       return {
         ...item,
@@ -68,6 +76,12 @@ export class TermCoverageReranker implements Reranker {
     });
 
     rescored.sort((a, b) => b.score - a.score);
-    return rescored.slice(0, params.topK);
+    const seen = new Set<string>();
+    return rescored.filter(item => {
+      const key = item.chunk.content.normalize('NFC').replace(/\s+/gu, ' ').trim();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    }).slice(0, params.topK);
   }
 }

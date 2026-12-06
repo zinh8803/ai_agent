@@ -143,3 +143,6 @@ Bảng theo dõi tiến độ thực thi dự án theo [IMPLEMENTATION_PLAN.md](
 - [x] Mở citation đúng đoạn, tô sáng và ngữ cảnh; báo nguồn cũ không còn khớp, cô lập KB; kiểm thử offset Unicode và HTTP sau reindex.
 - [x] Kiểm tra chất lượng văn bản local và trùng tài liệu cùng KB, hướng dẫn song ngữ; full verify140/140 pass.
 - [x] Phân trang lịch sử chạy từ SQLite,10/20/50 dòng, Trước/Sau và tổng lượt; giữ chi tiết/hủy/làm mới, verify141/141 và live HTTP hai trang khác nhau.
+- [x] Sửa P2 review PR1: citation cũ vẫn mở đúng kho sau khi đổi kho của trợ lý; xác minh Copilot chưa review do hết quota.
+- [x] Import nhiều file có tiến độ theo công đoạn/số đoạn vector, xử lý lỗi từng file và ngắt kết nối; không báo thành công giả.
+- [x] Cải thiện tìm nguồn nhiều tài liệu: giảm mục lục/tham khảo, loại đoạn trùng, Low dùng từ khóa khi khớp rõ;146tests pass và Qwen2.5 real4docs/825chunks sample7.492s/2citations.

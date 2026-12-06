@@ -13,3 +13,9 @@ In chat, click an answer citation to see the highlighted source passage, surroun
 Open **Knowledge → choose a knowledge base → Preview & check** on a document. The report shows character and passage counts and warns about empty/short text, replacement/control characters, repeated passages, matching documents within the same knowledge base and invalid passage positions. Use **Check again** to refresh. OCR scanned files externally or export encoding-damaged files again before importing and reindexing.
 
 These checks run locally without a model or API fees. Warnings need human review; they never edit/delete files and cannot guarantee detection of every missing page or factual error.
+
+## Multiple-file import progress
+
+Each file reports estimated stage progress: parsing, chunking, embedding and indexing, plus completed/total passages during embedding. This is not a time-remaining percentage. Uploading is shown separately before server processing. Failed files are listed individually while remaining files continue; success requires the server completion result.
+
+For mixed-topic collections, name the intended document or topic and inspect citations. Low can skip query embedding for a strong phrase match, retaining semantic fallback otherwise. Local reranking demotes contents/reference pages and duplicate passages. Medium is useful for broader summaries. Model loading and generation still affect latency; the entire collection is not sent to the model.

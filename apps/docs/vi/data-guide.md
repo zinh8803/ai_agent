@@ -62,3 +62,9 @@ Trong chat, bấm citation của câu trả lời để mở đoạn nguồn đ�
 Vào **Kho kiến thức → chọn kho → Xem & kiểm tra** ở tài liệu. Báo cáo hiển thị số ký tự, số đoạn đã lập chỉ mục và cảnh báo văn bản rỗng/quá ngắn, ký tự lỗi, đoạn lặp, tài liệu trùng trong cùng kho hoặc vị trí đoạn không khớp. Bấm **Kiểm tra lại** để cập nhật. File scan cần OCR bằng công cụ riêng trước khi nhập; file lỗi mã hóa nên xuất lại rồi lập lại chỉ mục.
 
 Các kiểm tra chạy local, không gọi model và không mất phí API. Cảnh báo là dấu hiệu cần xem lại, không tự sửa/xóa file và không bảo đảm phát hiện mọi trang bị thiếu hay nội dung sai.
+
+## Tiến độ nhập nhiều file
+
+Khi chọn nhiều file, mỗi file có phần trăm theo công đoạn: đọc văn bản, chia đoạn, tạo vector và lưu chỉ mục. Đây là ước tính công việc, không phải phần trăm thời gian còn lại; lúc gửi file lên server sẽ hiện “Đang gửi file”. Khi tạo vector, giao diện hiện số đoạn đã xử lý. File lỗi được liệt kê riêng; các file còn lại tiếp tục. Chỉ tính nhập thành công khi server xác nhận hoàn tất.
+
+Với kho nhiều chủ đề, ghi rõ tên tài liệu/chủ đề trong câu hỏi và kiểm tra nguồn trích dẫn. Low ưu tiên đường tìm từ khóa khi cụm từ khớp rõ, vẫn dùng tìm kiếm ngữ nghĩa khi chưa khớp; hệ thống xếp hạng lại để giảm ưu tiên mục lục và tài liệu tham khảo. Chọn Medium khi cần tổng hợp nhiều ý. Tốc độ còn phụ thuộc thời gian model nạp và sinh đáp án; thêm tài liệu không đồng nghĩa đưa toàn bộ kho vào model.

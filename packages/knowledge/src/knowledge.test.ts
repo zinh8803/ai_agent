@@ -386,4 +386,31 @@ describe('@lka/knowledge', () => {
       })
     ).rejects.toThrow(ValidationError);
   });
+
+  it('reports bounded embedding batch progress and never completes a failed import', async () => {
+    const kb = dbManager.repositories.knowledgeBases.create({ name: 'Progress', embeddingModel: 'bge-m3' });
+    const batchSizes: number[] = [];
+    const service = new DocumentIngestionService({ repositories: dbManager.repositories, fileStorage,
+      embeddingProvider: { name: 'test', async embed(options) {
+        batchSizes.push(options.texts.length);
+        return { model: options.model, dimensions: 2, embeddings: options.texts.map(() => [1, 0]) };
+      } }
+    });
+    const progress: import('@lka/shared').ImportProgress[] = [];
+    const result = await service.ingestBuffer({ knowledgeBaseId: kb.id, filename: 'many.md', content: Buffer.from(Array.from({ length: 40 }, (_, index) => `# Section ${index}\n\nDistinct text for section ${index}.`).join('\n\n')),
+      onProgress: value => { progress.push(value); }
+    });
+    expect(batchSizes.length).toBeGreaterThan(1);
+    expect(Math.max(...batchSizes)).toBeLessThanOrEqual(16);
+    expect(progress.map(value => value.percent)).toEqual(progress.map(value => value.percent).sort((a, b) => a - b));
+    expect(progress.at(-1)).toEqual({ stage: 'complete', percent: 100 });
+    expect(result.document.status).toBe('Ready');
+    expect(result.embeddedChunksCount).toBe(result.chunks.length);
+    const controller = new AbortController();
+    const failed: number[] = [];
+    await expect(service.ingestBuffer({ knowledgeBaseId: kb.id, filename: 'cancel.txt', content: Buffer.from('Cancelled document'), signal: controller.signal,
+      onProgress: value => { failed.push(value.percent); controller.abort(); }
+    })).rejects.toThrow();
+    expect(failed).not.toContain(100);
+  });
 });

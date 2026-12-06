@@ -59,7 +59,8 @@ export class CitationEngine implements CitationEnginePort {
         if (rc.chunk.pageNumber !== null) {
           attrs.push(`page="${rc.chunk.pageNumber}"`);
         }
-        return `<source ${attrs.join(' ')}>\n${escapeXmlAttr(rc.chunk.content)}\n</source>`;
+        return `[${sourceNum}]
+<source ${attrs.join(' ')}>\n${escapeXmlAttr(rc.chunk.content)}\n</source>`;
       })
       .join('\n\n');
   }
@@ -120,6 +121,7 @@ export class CitationEngine implements CitationEnginePort {
 
       validIndexSet.add(citationNum);
       validCitations.push({
+        knowledgeBaseId: dbChunk.knowledgeBaseId,
         citationIndex: citationNum,
         documentId: dbChunk.documentId,
         documentName: retrieved.documentName,

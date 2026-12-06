@@ -11,7 +11,7 @@ import {
   type StorageRepositories,
   normalizeTextNfc
 } from '@lka/shared';
-import { Fts5KeywordRetriever } from './keyword-retriever.js';
+import { Fts5KeywordRetriever, buildFts5Query } from './keyword-retriever.js';
 import { SemanticRetriever } from './semantic-retriever.js';
 
 export interface HybridRetrieverOptions {
@@ -182,7 +182,7 @@ export class HybridRetriever implements Retriever {
     const effectiveMode: SearchMode =
       requestedMode === 'hybrid' && !hasVectors ? 'keyword' : requestedMode;
 
-    const cacheKey = `${kb.id}:v${kb.indexVersion}:${effectiveMode}:${normalizedQuery}:${candidateCount}:${topK}:${threshold ?? 'none'}:${this.enableReranking}`;
+    const cacheKey = `${kb.id}:v${kb.indexVersion}:${effectiveMode}:${normalizedQuery}:${candidateCount}:${topK}:${threshold ?? 'none'}:${this.enableReranking}:${Boolean(options.preferKeyword)}`;
     const cached = this.cache.get(cacheKey);
     if (cached) {
       return {
@@ -193,8 +193,20 @@ export class HybridRetriever implements Retriever {
     }
 
     let candidates: RetrievedChunk[] = [];
+    let lexical: RetrievalResult | undefined;
+    let usedLexicalFastPath = false;
+    if (effectiveMode === 'hybrid' && options.preferKeyword) {
+      lexical = await this.keywordRetriever.retrieve({ ...options, query: normalizedQuery, topK: candidateCount, candidateCount });
+      const terms = buildFts5Query(normalizedQuery).terms;
+      const phrase = terms.join(' ');
+      const strong = terms.length >= 3 && lexical.chunks.some(item =>
+        item.chunk.content.toLowerCase().replace(/\s+/gu, ' ').includes(phrase));
+      if (strong) { candidates = lexical.chunks; usedLexicalFastPath = true; }
+    }
 
-    if (effectiveMode === 'keyword') {
+    if (candidates.length) {
+      // Strong lexical evidence avoids loading an embedding model in Low mode.
+    } else if (effectiveMode === 'keyword') {
       const kwRes = await this.keywordRetriever.retrieve({
         knowledgeBaseId: kb.id,
         query: normalizedQuery,
@@ -219,7 +231,7 @@ export class HybridRetriever implements Retriever {
     } else {
       // Hybrid Search: run Keyword + Semantic in parallel, then fuse via RRF
       const [kwRes, semRes] = await Promise.all([
-        this.keywordRetriever.retrieve({
+        lexical ? Promise.resolve(lexical) : this.keywordRetriever.retrieve({
           knowledgeBaseId: kb.id,
           query: normalizedQuery,
           candidateCount,
@@ -263,7 +275,7 @@ export class HybridRetriever implements Retriever {
     const result: RetrievalResult = {
       query: options.query,
       normalizedQuery,
-      mode: effectiveMode,
+      mode: usedLexicalFastPath ? 'keyword' : effectiveMode,
       chunks: finalChunks,
       durationMs: Date.now() - startedAt
     };

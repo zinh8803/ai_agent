@@ -833,8 +833,9 @@ class SqliteConversationRepository implements ConversationRepository {
 
   public listCitationsByMessage(messageId: string): Citation[] {
     const rows = this.db
-      .prepare('SELECT * FROM citations WHERE message_id = ? ORDER BY citation_index ASC')
+      .prepare('SELECT c.*, d.knowledge_base_id FROM citations c LEFT JOIN documents d ON d.id = c.document_id WHERE c.message_id = ? ORDER BY c.citation_index ASC')
       .all(messageId) as Array<{
+      knowledge_base_id: string | null;
       id: string;
       message_id: string;
       citation_index: number;
@@ -848,6 +849,7 @@ class SqliteConversationRepository implements ConversationRepository {
     }>;
 
     return rows.map((row) => ({
+      knowledgeBaseId: row.knowledge_base_id ?? undefined,
       id: row.id,
       messageId: row.message_id,
       citationIndex: row.citation_index,

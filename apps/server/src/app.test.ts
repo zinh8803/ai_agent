@@ -30,6 +30,36 @@ function json(method: string, body: unknown): RequestInit {
 }
 
 describe('Phase 4 HTTP API', () => {
+  it('streams import stages and keeps historical citation scope after an agent changes KB', async () => {
+    const { app, runtime } = await setup();
+    const kb = runtime.createKnowledgeBase({ name: 'Original' });
+    const other = runtime.createKnowledgeBase({ name: 'New' });
+    const form = new FormData();
+    form.set('file', new File(['A complete source passage for citation testing.'], 'source.txt'));
+    const response = await app.request(`/api/knowledge-bases/${kb.id}/documents/import-stream`, { method: 'POST', body: form });
+    const body = await response.text();
+    expect(body).toContain('event: progress');
+    expect(body).toContain('"percent":100');
+    expect(body.indexOf('"stage":"complete"')).toBeLessThan(body.indexOf('event: result'));
+    const doc = runtime.listDocuments(kb.id)[0]!;
+    expect(doc.status).toBe('Ready');
+    const chunk = runtime.repositories.chunks.listByDocument(kb.id, doc.id)[0]!;
+    const agent = runtime.createAgent({ name: 'Moving agent', knowledgeBaseId: kb.id });
+    const conversation = runtime.repositories.conversations.create(agent.id);
+    const message = runtime.repositories.conversations.addMessage({ conversationId: conversation.id, role: 'assistant', content: 'Source [1]', tokenCount: 3 });
+    // A legacy citation has no persisted KB field; recover it from its document.
+    runtime.repositories.conversations.saveCitations(message.id, [{ citationIndex: 1, documentId: doc.id, documentName: doc.name, chunkId: chunk.id, heading: null, pageNumber: null, excerpt: chunk.content, verified: true }]);
+    runtime.repositories.agents.update(agent.id, { knowledgeBaseId: other.id });
+    const citation = runtime.repositories.conversations.listCitationsByMessage(message.id)[0]!;
+    expect(citation.knowledgeBaseId).toBe(kb.id);
+    expect((await app.request(`/api/documents/${doc.id}/source?knowledgeBaseId=${citation.knowledgeBaseId}&chunkId=${chunk.id}`)).status).toBe(200);
+    expect((await app.request(`/api/documents/${doc.id}/source?knowledgeBaseId=${other.id}&chunkId=${chunk.id}`)).status).toBe(404);
+    const duplicate = await app.request(`/api/knowledge-bases/${kb.id}/documents/import-stream`, { method: 'POST', body: form });
+    const failed = await duplicate.text();
+    expect(failed).toContain('event: error');
+    expect(failed).not.toContain('event: result');
+    expect(failed).not.toContain('"percent":100');
+  });
   it('paginates all runs with stable ordering, bounds and backward compatibility', async () => {
     const { app, runtime } = await setup();
     expect(await (await app.request('/api/runs/page')).json()).toMatchObject({ items: [], total: 0, page: 1 });

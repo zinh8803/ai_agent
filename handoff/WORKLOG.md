@@ -243,3 +243,10 @@ Mỗi lần hoàn thành một hạng mục, ghi nối tiếp vào cuối file n
 
 ## Git delivery — 2026-12-06
 - User requested commit/push of source inspection, document quality and run-history pagination to codex/development. Latest gate141/141 plus live HTTP smoke passed; commit excludes unrelated graphify-out artifacts and generated tests/eval/report.json. Commit/push result is recorded in Git history.
+
+## 2026-12-06 — PR1 review, import progress and multi-file answers
+- Reviewed PR1 via authenticated GitHub API: Copilot quota prevented review; actual actionable Codex P2 fixed with original citation KB recovery (legacy included). No review comment posted or thread auto-resolved.
+- Implemented SSE stage percentages,16-chunk embedding batches, per-file errors and continued batch import; EOF/error never becomes successful completion. Added bilingual usage docs.
+- Diagnosed actual OOP question: retrieval202ms vs generation80.235s; title/contents occupied Low's2sources. Local reranking now prioritizes explanation, deduplicates exact passages; Low strong-phrase fast path skips unnecessary embedding while preserving semantic fallback. Explicit source markers improved citation compliance.
+- Final pnpm verify PASS30suites/146tests: build/lint/typecheck/tests. Isolated real4docs/825chunks Qwen2.5 Low:7.492s,2verifiedcitations, no extractive fallback. One warm-model sample, not a general latency/accuracy claim; no user history/config/document changes.
+- Safe server restart after scope/active-request checks: PID17292 →36560,4317, same .lka-data. Live health/search smoke passed. Browser interactive QA not performed. Existing staged graphify-out deletions belong to other work and must remain outside this commit.
