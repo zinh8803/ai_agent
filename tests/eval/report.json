@@ -7,8 +7,8 @@
   "outOfDomainRejection": 1,
   "insufficientEvidenceHandling": 1,
   "latencyMs": [
-    29,
-    9
+    20,
+    7
   ],
-  "processPeakRssKiB": 75232
+  "processPeakRssKiB": 75492
 }
