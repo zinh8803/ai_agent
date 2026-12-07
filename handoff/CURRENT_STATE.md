@@ -150,3 +150,12 @@ Chạy `pnpm start` ở repo root để mở http://127.0.0.1:4317; docs /docs/.
 - pnpm verify PASS: build/lint/typecheck and33suites/160tests. Regressions cover legacy migration/reopen, Unicode/whitespace, empty text, cross-KB, failed/deleted/reindexed peers, index query plan and no corpus list on quality route.
 - History-index review4817894466 was already fixed in49f9ce9; live EXPLAIN confirms idx_agent_runs_created_id covering index, no temporary sort.
 - Backup c29d4a62-81b6-41b2-bc1f-860b2cc0a7dc before migration5. Server restarted safely PID13316, same .lka-data; all4documents fingerprinted and actual thesis quality HTTP returns ok/95chunks. User model settings unchanged. Generated tests/eval/report.json excluded from commit.
+
+## Restore image studio in local web — 2026-12-07
+- User reported missing Create images. HEAD870dc9b includes merged PR3 image feature, but dist was still the pre-feature00:44 build; running server PID26924 served old artifacts.
+- Rebuilt current checkout; pnpm verify PASS build/lint/typecheck and38suites/184tests. Safely restarted server PID13420 with same .lka-data, no recent active chat; no code/settings/document changes.
+- Live /images200, served JS references image-studio and /images, gallery API200. ComfyUI unavailable at127.0.0.1:8188; no actual image generation claimed. User should refresh browser; engine must be started separately. Generated eval report remains uncommitted.
+
+## Docs extensionless route fix — 2026-12-07
+- Image studio links /docs/vi/image-generation and /docs/image-generation lacked .html; generated files existed but server returned404. Added extensionless HTML fallback after ordinary static docs serving; directory/assets/explicit HTML preserved, missing pages still404.
+- Server build (TypeScript) and lint pass. Live HTTP6routes pass including exact reported URL, explicit HTML, VI/EN roots and data guide; missing route404 confirmed. Safely restarted PID9444, same data/settings, no active chat/image job. No browser interaction test claimed.

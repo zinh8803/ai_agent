@@ -152,3 +152,5 @@ Bảng theo dõi tiến độ thực thi dự án theo [IMPLEMENTATION_PLAN.md](
 - [x] Thêm Giải thích mở rộng trong chat: ví dụ AI tự tạo có nhãn, nguồn tài liệu tách riêng, gửi/tạo lại/lưu hội thoại;152tests pass và thử model local thực tế. Code minh họa chưa được chạy/kiểm thử.
 - [x] Sửa6review Copilot PR1: source references, đủ nguồn mở rộng, bảo toàn chỉ số code, truy vấn không dấu, đọc1document và index lịch sử;159tests pass, backup trước migration4.
 - [x] Sửa review mới về kiểm tra tài liệu trùng: fingerprint chuẩn hóa có index theo KB, migration5/reindex đồng bộ, không đọc toàn bộ kho mỗi lần; verify160/160 và HTTP dữ liệu thật pass.
+- [x] Khôi phục mục Tạo ảnh trên web local sau merge PR3 bằng build/restart; verify184/184, HTTP trang/bundle/API pass; ComfyUI chưa chạy.
+- [x] Sửa URL docs không có đuôi .html (hướng dẫn tạo ảnh VI/EN); build/lint và7kiểm tra HTTP pass.

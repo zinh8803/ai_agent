@@ -30,6 +30,14 @@ app.use(
   '/docs/*',
   serveStatic({ root: docsRoot, rewriteRequestPath: (url) => url.replace(/^\/docs/u, '') })
 );
+// VitePress emits .html files, while links can omit the extension.
+app.use('/docs/*', async (c, next) => {
+  if (!/\/[^/.]+$/u.test(c.req.path)) return next();
+  return serveStatic({
+    root: docsRoot,
+    rewriteRequestPath: (url) => `${url.replace(/^\/docs/u, '')}.html`
+  })(c, next);
+});
 app.get('/docs/*', (c) =>
   c.text('Documentation page not found. Run pnpm build to build local docs.', 404)
 );
