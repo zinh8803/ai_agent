@@ -67,3 +67,26 @@ it.each(['cancel', 'timeout', 'error'])(
     expect(await service.list()).toEqual([]);
   }
 );
+
+it('can reopen metadata for every accepted prompt, including JSON-escaped characters', async () => {
+  const { service, dir, provider } = await setup(async () => new Uint8Array([1]));
+  const job = service.start({
+    ...input,
+    prompt: '\u0001'.repeat(4000),
+    negativePrompt: '\u0002'.repeat(2000)
+  });
+  expect((await finish(service, job.id)).status).toBe('completed');
+  const reopened = new ImageGenerationService(dir, provider);
+  expect(await reopened.list()).toHaveLength(1);
+  expect((await reopened.get(job.id)).settings.prompt).toHaveLength(4000);
+});
+
+it('returns not found when a persisted PNG is missing instead of exposing a filesystem error', async () => {
+  const { service, dir } = await setup(async () => new Uint8Array([1]));
+  const job = service.start(input);
+  await finish(service, job.id);
+  await rm(path.join(dir, 'generated-images', `${job.id}.png`));
+  await expect(service.read(job.id)).rejects.toMatchObject({ code: 'NOT_FOUND', statusCode: 404 });
+  await service.delete(job.id);
+  expect(await service.list()).toEqual([]);
+});

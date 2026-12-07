@@ -1,5 +1,8 @@
 # WORKLOG — Nhật ký thực thi chi tiết
 
+## 2026-12-07 — Image feature review fixes
+- Local review of664899a found completed-image metadata unreadable with maximum JSON-escaped prompts and missing PNG returning ENOENT/HTTP500. Two regression tests failed before fixes. Increased bounded metadata limit to64KiB and return404 for missing PNG; other I/O failures remain errors. Final pnpm verify PASS: build/lint/typecheck,38suites/184tests on Node22. No real engine test or user-data changes.
+
 ## 2026-12-07 — Local image generation implementation
 - Branch codex/local-image-generation from fetched main9b01e1c. User confirmed local AI images from text, no installed engine. GPU query Intel UHD620; no model download or installation.
 - Implemented fixed ComfyUI checkpoint workflow + shared input/port contracts, bounded local PNG requests, SDK job/gallery service, protected HTTP API and /images page with setup and output controls. EN/VI setup/privacy/API guides included.

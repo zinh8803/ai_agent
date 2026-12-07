@@ -1,5 +1,9 @@
 # CURRENT STATE — LocalKnowledge Agent
 
+## Image feature review — 2026-12-07
+- Reviewed local image feature at664899a. Reproduced two SDK bugs with failing regressions: valid JSON-escaped prompts exceeded the32KiB metadata read limit, hiding completed images; missing PNG files surfaced raw ENOENT to SDK callers / HTTP500 instead of404.
+- Raised bounded metadata read to64KiB (covers maximum accepted escaped input); normalize missing PNG to NotFoundError while preserving other I/O errors. Final pnpm verify PASS: build/lint/typecheck,38suites/184tests on Node22. No live ComfyUI inference, user-server restart, commit or push.
+
 ## Local image generation — 2026-12-07 (implemented locally)
 - User requested a new branch from main and local text-to-image generation. Created codex/local-image-generation from origin/main9b01e1c (PR1 merged, includes privacy hardening). User has no image engine; hardware query found Intel UHD Graphics620. No engine/model download authorized or performed.
 - Shared schema/provider port, fixed ComfyUI SD1.x/SDXL workflow, loopback-only/redirect-blocked requests, bounded PNG retrieval; SDK one active job/30min deadline, disk gallery capped200, scoped cancellation attempt (never global interrupt); protected HTTP status/jobs/files/delete routes.

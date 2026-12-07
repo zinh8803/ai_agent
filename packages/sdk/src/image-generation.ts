@@ -125,7 +125,9 @@ export class ImageGenerationService {
   async get(id: string): Promise<GeneratedImage> {
     try {
       const filename = this.file(id, 'json');
-      if ((await stat(filename)).size > 32768) throw new Error('Oversized metadata');
+      // JSON escaping can use six bytes per accepted UTF-16 code unit.
+      // Keep a bounded read while allowing the full prompt/negative-prompt limits.
+      if ((await stat(filename)).size > 64 * 1024) throw new Error('Oversized metadata');
       const value = GeneratedImageSchema.parse(JSON.parse(await readFile(filename, 'utf8')));
       if (value.id !== id) throw new Error('Mismatched metadata');
       return value;
@@ -150,9 +152,15 @@ export class ImageGenerationService {
   async read(id: string): Promise<Uint8Array> {
     const image = await this.get(id);
     const filename = this.file(id, 'png');
-    if ((await stat(filename)).size !== image.sizeBytes)
-      throw new NotFoundError('Generated image', id);
-    return new Uint8Array(await readFile(filename));
+    try {
+      if ((await stat(filename)).size !== image.sizeBytes)
+        throw new NotFoundError('Generated image', id);
+      return new Uint8Array(await readFile(filename));
+    } catch (error) {
+      if (error instanceof Error && 'code' in error && error.code === 'ENOENT')
+        throw new NotFoundError('Generated image', id);
+      throw error;
+    }
   }
   async delete(id: string): Promise<void> {
     await this.get(id);
