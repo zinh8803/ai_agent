@@ -1,5 +1,11 @@
 # WORKLOG — Nhật ký thực thi chi tiết
 
+## 2026-12-07 — Local image generation implementation
+- Branch codex/local-image-generation from fetched main9b01e1c. User confirmed local AI images from text, no installed engine. GPU query Intel UHD620; no model download or installation.
+- Implemented fixed ComfyUI checkpoint workflow + shared input/port contracts, bounded local PNG requests, SDK job/gallery service, protected HTTP API and /images page with setup and output controls. EN/VI setup/privacy/API guides included.
+-15 targeted tests pass: node/input limits, remote endpoint rejection, job-scoped output/path checks, cancellation without global interrupt, error/oversize rejection, persistence/delete/timeout, HTTP auth/origin, initial UI state. Final pnpm verify PASS on Node22.22.3:38 suites/182 tests plus build/lint/typecheck/docs.
+- Browser QA: offline/setup/form states at1440x1000 dark and390x844 light; no horizontal overflow. Finish review found stale polling error after recovery, fixed with separate polling error state; documenter confirmed incumbent UI conventions. Reviews inspected source; live engine generation is not certified. No engine/model installation, user-server restart, commit or push.
+
 ## 2026-12-07 — Client import/question privacy review
 - Local MR diff e624d46..7a81369 reviewed for data flows. Fixed new import SSE raw exception disclosure; hardened existing provider endpoint/redirect boundary, browser API redirects, originless cross-site requests and upload metadata.
 - SECURITY.md and EN/VI docs distinguish local storage/provider processing from true tenant authorization; record persisted history/backups, lack of application encryption and trusted local service/custom-provider limits.
