@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { answerStream, InterruptedAnswerError } from './api';
+import { api, events, download, answerStream, InterruptedAnswerError } from './api';
 
 const encode = (event: string, data: unknown) =>
   new TextEncoder().encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
@@ -14,6 +14,20 @@ function mockStream(tail: (controller: ReadableStreamDefaultController<Uint8Arra
   }))));
 }
 afterEach(() => vi.unstubAllGlobals());
+it('refuses redirects for JSON, uploads, streams and authenticated downloads', async () => {
+  vi.stubGlobal('sessionStorage', { getItem: () => 'private-token' });
+  const fetchMock = vi.fn<typeof fetch>(async () => { throw new TypeError('redirect blocked'); });
+  vi.stubGlobal('fetch', fetchMock);
+  await expect(api('/agents/test/ask', 'POST', { question: 'private question' })).rejects.toThrow();
+  const form = new FormData(); form.set('file', new Blob(['private document']), 'private.txt');
+  await expect(events('/upload', form, new AbortController().signal, () => {})).rejects.toThrow();
+  await expect(download('/system/backup', 'backup.sqlite', 'POST')).rejects.toThrow();
+  for (const call of fetchMock.mock.calls) {
+    expect(call[0]).toMatch(/^\/api\//);
+    expect(call[1]?.redirect).toBe('error');
+  }
+  expect(fetchMock).toHaveBeenCalledTimes(3);
+});
 it('keeps received summary text when the server times out', async () => {
   mockStream((controller) => {
     controller.enqueue(encode('error', { message: 'Execution exceeded timeout limit of 120000ms.' }));

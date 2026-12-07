@@ -14,7 +14,7 @@ Tài liệu mô tả kiến trúc kỹ thuật của **LocalKnowledge Agent** �
 3. **Không dùng orchestration framework bên thứ ba:**
    - Tự xây dựng toàn bộ Core Runtime, Agent Loop, Domain Guard, Evidence Validator, Citation Engine và Tool Registry bằng TypeScript strict mode (không dùng LangChain, LangGraph hay CrewAI).
 4. **Local-first & Privacy-by-default:**
-   - API bind `127.0.0.1` mặc định, không telemetry, không gọi Internet ngoài `OLLAMA_BASE_URL` do người dùng cấu hình, không tự động tải model lớn khi chưa xác nhận.
+   - API bind `127.0.0.1` mặc định, không telemetry. Provider Ollama tích hợp chỉ chấp nhận URL loopback và chặn redirect; không tự động tải model lớn khi chưa xác nhận. Provider tùy chỉnh/dịch vụ Ollama là thành phần tin cậy; xem SECURITY.md về giới hạn phân quyền và dữ liệu lưu trên đĩa.
 5. **Cô lập dữ liệu tuyệt đối theo Knowledge Base:**
    - Mọi truy vấn FTS5, vector search, đọc chunk và tool call đều bắt buộc lọc theo `knowledge_base_id`.
 

@@ -30,6 +30,69 @@ function json(method: string, body: unknown): RequestInit {
 }
 
 describe('Phase 4 HTTP API', () => {
+  it('requires the configured token before import, question and private-history access', async () => {
+    const { runtime } = await setup();
+    const app = createApp(runtime, { token: 'test-only-token-with-24-characters' });
+    const kb = runtime.createKnowledgeBase({ name: 'Private KB marker' });
+    const agent = runtime.createAgent({ name: 'Private', knowledgeBaseId: kb.id, mode: 'lite' });
+    const askSpy = vi.spyOn(runtime, 'ask');
+    const importSpy = vi.spyOn(runtime, 'importDocumentBuffer');
+    for (const authorization of ['', 'Bearer wrong-token']) {
+      const headers = { Authorization: authorization };
+      for (const url of ['/api/knowledge-bases', '/api/conversations', '/api/runs/page']) {
+        const response = await app.request(url, { headers });
+        expect(response.status).toBe(401);
+        expect(await response.text()).not.toContain('Private KB marker');
+      }
+      const request = json('POST', { question: 'private question' });
+      expect((await app.request(`/api/agents/${agent.id}/stream`, { ...request, headers: { ...request.headers, ...headers } })).status).toBe(401);
+      const form = new FormData(); form.set('file', new File(['secret'], 'private.txt'));
+      expect((await app.request(`/api/knowledge-bases/${kb.id}/documents/import-stream`, { method: 'POST', headers, body: form })).status).toBe(401);
+    }
+    expect(askSpy).not.toHaveBeenCalled();
+    expect(importSpy).not.toHaveBeenCalled();
+    expect((await app.request('/api/knowledge-bases', { headers: { Authorization: 'Bearer test-only-token-with-24-characters' } })).status).toBe(200);
+  });
+  it('does not expose unexpected parser or filesystem errors in import SSE', async () => {
+    const { app, runtime } = await setup();
+    const kb = runtime.createKnowledgeBase({ name: 'Private' });
+    vi.spyOn(runtime, 'importDocumentBuffer').mockRejectedValueOnce(new Error('C:/private/customer.txt SECRET_CONTENT'));
+    const form = new FormData(); form.set('file', new File(['test'], 'source.txt'));
+    const response = await app.request(`/api/knowledge-bases/${kb.id}/documents/import-stream`, { method: 'POST', body: form });
+    const body = await response.text();
+    expect(body).toContain('event: error');
+    expect(body).not.toContain('PRIVATE');
+    expect(body).not.toContain('SECRET_CONTENT');
+    expect(body).not.toContain('customer.txt');
+    expect(body).not.toContain('event: result');
+  });
+  it('rejects remote model endpoints without changing persisted settings', async () => {
+    const { app, runtime } = await setup();
+    for (const ollamaBaseUrl of ['https://example.com', 'http://192.168.1.20:11434', 'http://localhost/proxy']) {
+      expect((await app.request('/api/system/settings', json('PATCH', { ollamaBaseUrl }))).status).toBe(400);
+    }
+    expect(runtime.repositories.settings.get('server')).toBeNull();
+    expect((await app.request('/api/system/settings', json('PATCH', { ollamaBaseUrl: 'http://localhost:11434' }))).status).toBe(200);
+  });
+  it('blocks originless cross-site reads and uploads before accessing private data', async () => {
+    const { app, runtime } = await setup();
+    const kb = runtime.createKnowledgeBase({ name: 'Private' });
+    for (const site of ['cross-site', 'same-site']) {
+      const response = await app.request('/api/conversations', { headers: { 'Sec-Fetch-Site': site } });
+      expect(response.status).toBe(403);
+      expect(response.headers.get('Cache-Control')).toBe('no-store');
+      const form = new FormData(); form.set('file', new File(['private text'], 'private.txt'));
+      expect((await app.request(`/api/knowledge-bases/${kb.id}/documents/import-stream`, {
+        method: 'POST', headers: { 'Sec-Fetch-Site': site }, body: form
+      })).status).toBe(403);
+    }
+    expect(runtime.listDocuments(kb.id)).toHaveLength(0);
+    expect((await app.request('/api/health', { headers: { Origin: 'http://localhost:5173', 'Sec-Fetch-Site': 'same-site' } })).status).toBe(200);
+    const allowed = await app.request('/api/health', { headers: { 'Sec-Fetch-Site': 'same-origin' } });
+    expect(allowed.status).toBe(200);
+    expect(allowed.headers.get('Referrer-Policy')).toBe('no-referrer');
+    expect(allowed.headers.get('Cross-Origin-Resource-Policy')).toBe('same-origin');
+  });
   it('preserves expanded style through ask, regenerate and saved conversation', async () => {
     const { app, runtime } = await setup({ name: 'example-provider', async checkStatus() { throw new Error('unused'); }, async listModels() { return []; }, async hasModel() { return true; }, async pullModel() {}, async generate() { throw new Error('unused'); }, async *stream() { yield { token: 'Example: a private field and a public method.', done: true }; } });
     const kb = runtime.createKnowledgeBase({ name: 'OOP', language: 'en' });
@@ -242,6 +305,7 @@ describe('Phase 4 HTTP API', () => {
     });
     expect(uploaded.status).toBe(201);
     const imported = await uploaded.json();
+    expect(imported.document).not.toHaveProperty('storagePath');
     expect(
       (await app.request(`/api/documents/${imported.document.id}?knowledgeBaseId=${other.id}`))
         .status

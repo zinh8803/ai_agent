@@ -1,5 +1,11 @@
 # TECHNICAL DECISIONS (ADR Summary)
 
+## 2026-12-07 — Client data network boundary
+- Built-in Ollama chat/embedding providers now enforce loopback-only URLs for SDK, CLI and server settings, normalize localhost to a literal IP, reject credentials/path/query/fragment, and refuse redirects. Previously configured remote endpoints fail closed; custom providers remain a trusted extension point.
+- Browser API requests also refuse redirects. API rejects originless cross-site/same-site Fetch Metadata requests while keeping explicit allowed development origins and non-browser clients. This is browser defense, not identity/authentication.
+- Single runtime/token remains single-owner, not multi-tenant: all KB/history/backup data are accessible to an authenticated runtime client. Disk data is not application-encrypted; historical excerpts/backups outlive source deletion. Local model service/proxy egress is outside these provider checks.
+- Import SSE hides unexpected errors; JSON upload omits storagePath. See SECURITY.md for reviewed MR snapshot, data flows and residual risks.
+
 Các quyết định kỹ thuật đã chốt để giữ tính nhất quán xuyên suốt giữa các phiên làm việc và các AI Agent khác nhau.
 
 ## ADR-001: Package Namespace & Module Format

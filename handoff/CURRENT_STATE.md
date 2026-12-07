@@ -1,5 +1,15 @@
 # CURRENT STATE — LocalKnowledge Agent
 
+## Client privacy hardening — 2026-12-07 (completed locally)
+- Reviewed local MR snapshot e624d46..7a81369, especially import SSE, source/quality reads and chat. SECURITY.md records findings/data flows; no evidence of a past breach is claimed. Remote review comments were not fetched this turn.
+- Added loopback-only validation to built-in chat/embedding and server settings; normalize localhost to literal IP; block redirects in providers and web API. Provider construction now precedes database open to fail safely on invalid URLs.
+- Added originless cross-site/same-site Fetch Metadata rejection, privacy headers/CSP defense, upload storagePath omission, unexpected import SSE error redaction. Existing KB isolation/Origin/Host/token checks retained.
+- Single-owner runtime remains: shared token grants all KB/history/backup access. No tenant accounts or application-level encryption; local Ollama/custom SDK providers remain trusted. Remote Ollama configurations now fail closed.
+- Final pnpm verify PASS: build/lint/typecheck/docs,34suites/167tests on Node22.22.3. Includes real loopback redirects (zero requests reach target), blocked remote settings/providers, token gates before import/chat, originless cross-site requests, upload metadata and SSE error redaction; existing KB/XSS tests pass.
+- Bundled Node24 initially failed DB tests because SQLite was compiled for Node22. Official Node22.22.3 downloaded into ignored .privacy-qa and SHA256 checked; prepend its node-v22.22.3-win-x64 directory to PATH when verifying with the current installed native dependency. Log .privacy-verify.log is ignored.
+- No user data/config changes, server restart or release repack. Restart backend and refresh browser to apply runtime protections; older tarballs remain unchanged. No interactive browser/packet-capture or remote CI claim. Generated eval report restored to original after tests.
+- User requested Git push after verification. Delivery targets origin/codex/development; commit/push outcome is recorded in Git history. QA runtime/logs and generated eval report are excluded.
+
 Cập nhật2026-12-06. Phase1–4 hoàn tất; Phase5 implementation và bản phát hành local đã kiểm chứng. User chọn local-only, không publish npm/cloud. Remote hiện là https://github.com/zinh8803/ai_agent.git; funding chưa cấu hình.
 
 ## Đã kiểm chứng

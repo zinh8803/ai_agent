@@ -1,8 +1,10 @@
 # Security model
 
-Local-first means runtime data stays on the configured machine by default. Model downloads explicitly contact Ollama's registry after consent. A custom provider or nonlocal Ollama URL changes that trust boundary.
+Built-in chat and embedding providers accept loopback Ollama URLs only (127.0.0.1, localhost or [::1]); remote URLs and redirects are rejected. Import may send document text to local embedding, while questions, selected excerpts and bounded history go to local chat. Model downloads contact the registry after consent. Custom SDK providers and the local Ollama service remain trusted: use local models, not a cloud-backed model/proxy, for offline privacy.
 
-The server binds loopback, validates Host/Origin, limits uploads and optionally requires a bearer token. For LAN use, configure exact origins, use a strong token, and protect transport on untrusted networks. Browser tokens live in sessionStorage. Do not treat this as a multi-tenant service.
+The server binds loopback, validates Host/Origin and browser Fetch Metadata, limits uploads and optionally requires a bearer token. For LAN use, configure exact origins, use a strong token, and protect transport on untrusted networks. Browser tokens live in sessionStorage. One token grants access to all KBs, conversations and backups. Independent customers need separate runtimes/data directories and access controls; this is not a multi-tenant service.
+
+Data is stored without application-level encryption. Source deletion does not erase excerpts already saved in conversations or backups. Protect disk/backup access. External links are not loaded automatically, but clicking a link can send information present in its URL.
 
 Retrieval is scoped by Knowledge Base. Source content is untrusted data in prompts; citations are checked against retrieved/database chunks. Markdown is sanitized, external images are suppressed, and model thinking blocks are filtered. These measures reduce risk; they do not guarantee that generated prose is true.
 

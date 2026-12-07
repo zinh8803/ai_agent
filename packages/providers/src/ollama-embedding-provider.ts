@@ -8,6 +8,7 @@ import {
   OllamaUnavailableError,
   ValidationError,
   normalizeTextNfc,
+  normalizeLocalOllamaUrl,
   sha256Hex
 } from '@lka/shared';
 
@@ -37,7 +38,7 @@ export class OllamaEmbeddingProvider implements EmbeddingProvider {
 
   constructor(config: OllamaEmbeddingProviderConfig = {}) {
     const rawUrl = config.baseUrl ?? process.env.LKA_OLLAMA_BASE_URL ?? 'http://127.0.0.1:11434';
-    this.baseUrl = rawUrl.replace(/\/+$/, '');
+    this.baseUrl = normalizeLocalOllamaUrl(rawUrl);
     this.defaultTimeoutMs = config.defaultTimeoutMs ?? 120_000;
     this.batchSize = Math.max(1, config.batchSize ?? 32);
     this.maxCacheEntries = Math.max(0, config.maxCacheEntries ?? 2048);
@@ -161,6 +162,7 @@ export class OllamaEmbeddingProvider implements EmbeddingProvider {
 
     try {
       const res = await this.fetchFn(`${this.baseUrl}/api/embed`, {
+        redirect: 'error',
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

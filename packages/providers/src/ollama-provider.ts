@@ -4,6 +4,7 @@ import {
   type ChatProvider,
   type ChatStreamDelta,
   ConsentRequiredError,
+  normalizeLocalOllamaUrl,
   ExecutionCancelledError,
   ExecutionTimeoutError,
   ModelNotFoundError,
@@ -60,7 +61,7 @@ export class OllamaChatProvider implements ChatProvider {
 
   constructor(config: OllamaProviderConfig = {}) {
     const rawUrl = config.baseUrl ?? process.env.LKA_OLLAMA_BASE_URL ?? 'http://127.0.0.1:11434';
-    this.baseUrl = rawUrl.replace(/\/+$/, '');
+    this.baseUrl = normalizeLocalOllamaUrl(rawUrl);
     this.defaultTimeoutMs = config.defaultTimeoutMs ?? 120_000;
     this.fetchFn = config.fetchFn ?? globalThis.fetch;
   }
@@ -342,6 +343,7 @@ export class OllamaChatProvider implements ChatProvider {
 
     try {
       return await this.fetchFn(`${this.baseUrl}${endpoint}`, {
+        redirect: 'error',
         method: params.method,
         headers: params.body ? { 'Content-Type': 'application/json' } : undefined,
         body: params.body,

@@ -56,7 +56,7 @@ export interface LocalKnowledgeRuntimeConfig {
   dataDir?: string;
   /** Override SQLite path (e.g. ':memory:' for ephemeral/testing instances) */
   dbPath?: string;
-  /** Ollama HTTP endpoint. Defaults to LKA_OLLAMA_BASE_URL or http://127.0.0.1:11434 */
+  /** Loopback-only Ollama endpoint. Defaults to LKA_OLLAMA_BASE_URL or http://127.0.0.1:11434. */
   ollamaBaseUrl?: string;
   /** Inject a custom ChatProvider implementation */
   chatProvider?: ChatProvider;
@@ -126,12 +126,7 @@ export class LocalKnowledgeRuntime {
         ? new ConsoleLogger(config.logLevel)
         : new NoopLogger());
 
-    const dbPath = config.dbPath ?? path.join(this.dataDir, 'lka.db');
-    this.dbManager = new SqliteDatabaseManager({ dbPath, logger });
-    this.repositories = this.dbManager.repositories;
-    this.fileStorage = new LocalFileStorage(path.join(this.dataDir, 'storage'));
-    this.domainPacks = new DomainPackService(this);
-
+    // Validate built-in network endpoints before opening any database resources.
     const ollamaUrl = config.ollamaBaseUrl ?? process.env.LKA_OLLAMA_BASE_URL;
     this.chatProvider =
       config.chatProvider ??
@@ -145,6 +140,12 @@ export class LocalKnowledgeRuntime {
         baseUrl: ollamaUrl,
         defaultModel: config.defaultEmbeddingModel
       });
+
+    const dbPath = config.dbPath ?? path.join(this.dataDir, 'lka.db');
+    this.dbManager = new SqliteDatabaseManager({ dbPath, logger });
+    this.repositories = this.dbManager.repositories;
+    this.fileStorage = new LocalFileStorage(path.join(this.dataDir, 'storage'));
+    this.domainPacks = new DomainPackService(this);
 
     this.ingestion = new DocumentIngestionService({
       repositories: this.repositories,

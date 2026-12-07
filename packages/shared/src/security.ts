@@ -2,6 +2,20 @@ import crypto from 'node:crypto';
 import path from 'node:path';
 import { SecurityError } from './errors.js';
 
+/** Built-in providers must never send documents or questions to a remote endpoint. */
+export function normalizeLocalOllamaUrl(value: string): string {
+  let url: URL;
+  try { url = new URL(value); } catch { throw new SecurityError('Invalid local Ollama URL.'); }
+  if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password ||
+      url.search || url.hash || url.pathname !== '/' ||
+      !['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)) {
+    throw new SecurityError('Ollama must use a loopback URL (127.0.0.1, localhost or [::1]) without credentials, path, query or fragment.');
+  }
+  // Avoid DNS/hosts-file resolution of localhost.
+  if (url.hostname === 'localhost') url.hostname = '127.0.0.1';
+  return url.origin;
+}
+
 export function normalizeTextNfc(input: string): string {
   return input.normalize('NFC');
 }

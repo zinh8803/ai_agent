@@ -15,6 +15,7 @@ import {
   UpdateKnowledgeBaseSchema,
   SearchModeSchema,
   LkaError,
+  normalizeLocalOllamaUrl,
   NotFoundError
 } from '@lka/shared';
 
@@ -24,9 +25,8 @@ export const SettingsSchema = z
       .string()
       .url()
       .refine((value) => {
-        const url = new URL(value);
-        return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password;
-      })
+        try { normalizeLocalOllamaUrl(value); return true; } catch { return false; }
+      }, 'Ollama URL must be a loopback address without credentials, path, query or fragment')
       .default('http://127.0.0.1:11434'),
     chatModel: z.string().trim().min(1).max(120).default('qwen3:4b'),
     embeddingModel: z.string().trim().min(1).max(120).default('bge-m3'),
@@ -71,17 +71,24 @@ export function createApp(runtime: LocalKnowledgeRuntime, options: ServerOptions
     status: 400 | 401 | 403 | 404 | 413 | 500 | 501
   ) => c.json({ error: { code, message } }, status);
   app.use('/api/*', async (c, next) => {
+    c.header('X-Content-Type-Options', 'nosniff');
+    c.header('Cache-Control', 'no-store');
+    c.header('Referrer-Policy', 'no-referrer');
+    c.header('Cross-Origin-Resource-Policy', 'same-origin');
     if (!hosts.includes(new URL(c.req.url).hostname))
       return fail(c, 'INVALID_HOST', 'Host is not allowed', 403);
     const origin = c.req.header('Origin');
     if (origin && !origins.includes(origin))
       return fail(c, 'INVALID_ORIGIN', 'Origin is not allowed', 403);
+    // Cross-site navigations and subresources can omit Origin entirely.
+    // Explicit allowed origins retain the separate-port development workflow.
+    const site = c.req.header('Sec-Fetch-Site');
+    if (!origin && (site === 'cross-site' || site === 'same-site'))
+      return fail(c, 'INVALID_ORIGIN', 'Cross-origin browser request is not allowed', 403);
     if (origin) {
       c.header('Access-Control-Allow-Origin', origin);
       c.header('Vary', 'Origin');
     }
-    c.header('X-Content-Type-Options', 'nosniff');
-    c.header('Cache-Control', 'no-store');
     if (c.req.method === 'OPTIONS') {
       c.header('Access-Control-Allow-Methods', 'GET,POST,PATCH,DELETE,OPTIONS');
       c.header('Access-Control-Allow-Headers', 'Content-Type,Authorization');
@@ -363,7 +370,7 @@ export function createApp(runtime: LocalKnowledgeRuntime, options: ServerOptions
         });
         await stream.writeSSE({ event: 'result', data: JSON.stringify({ documentId: result.document.id }) });
       } catch (error) {
-        if (!controller.signal.aborted) await stream.writeSSE({ event: 'error', data: JSON.stringify({ message: error instanceof Error ? error.message : 'Import failed' }) });
+        if (!controller.signal.aborted) await stream.writeSSE({ event: 'error', data: JSON.stringify({ message: error instanceof LkaError ? error.message : 'Import failed. Check the file format and local server.' }) });
       }
     });
   }, true);
@@ -386,7 +393,8 @@ export function createApp(runtime: LocalKnowledgeRuntime, options: ServerOptions
         content: Buffer.from(await file.arrayBuffer()),
         signal: c.req.raw.signal
       });
-      return c.json(result, 201);
+      const { storagePath: _path, ...publicDocument } = result.document;
+      return c.json({ ...result, document: publicDocument }, 201);
     },
     true
   );

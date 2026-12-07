@@ -11,6 +11,7 @@ export async function api<T>(
   signal?: AbortSignal
 ): Promise<T> {
   const response = await fetch(`/api${url}`, {
+    redirect: 'error',
     method,
     headers: {
       ...headers(),
@@ -34,6 +35,7 @@ export async function events(
   receive: (event: string, data: unknown) => void
 ): Promise<void> {
   const response = await fetch(`/api${url}`, {
+    redirect: 'error',
     method: 'POST',
     headers: { ...headers(), ...(body instanceof FormData ? {} : { 'Content-Type': 'application/json' }) },
     body: body instanceof FormData ? body : JSON.stringify(body),
@@ -76,6 +78,7 @@ export async function events(
 }
 export async function download(url: string, filename: string, method = 'GET'): Promise<void> {
   const response = await fetch(`/api${url}`, {
+    redirect: 'error',
     method,
     headers: { ...headers(), 'Content-Type': 'application/json' },
     body: method === 'POST' ? '{}' : undefined

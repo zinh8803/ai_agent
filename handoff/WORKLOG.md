@@ -1,5 +1,12 @@
 # WORKLOG — Nhật ký thực thi chi tiết
 
+## 2026-12-07 — Client import/question privacy review
+- Local MR diff e624d46..7a81369 reviewed for data flows. Fixed new import SSE raw exception disclosure; hardened existing provider endpoint/redirect boundary, browser API redirects, originless cross-site requests and upload metadata.
+- SECURITY.md and EN/VI docs distinguish local storage/provider processing from true tenant authorization; record persisted history/backups, lack of application encryption and trusted local service/custom-provider limits.
+- Added real loopback redirect, endpoint validation, API token/origin and error-redaction regressions. Full gate initially hit Node24 vs SQLite Node22 ABI mismatch; official checksum-verified Node22 downloaded only under ignored QA directory for rerun.
+- Final pnpm verify PASS34suites/167tests, build/lint/typecheck/docs clean. Real redirect target received zero requests for chat, stream and embedding. No user documents sent externally, no data/config mutation or server restart. Generated eval report restored. No browser UI/packet-capture or remote CI certification.
+- User subsequently requested commit/push to codex/development. Delivery includes reviewed security changes/tests/docs/handoff; ignored QA binaries/logs and generated evaluation report excluded. Git history records delivery outcome.
+
 Mỗi lần hoàn thành một hạng mục, ghi nối tiếp vào cuối file này để các Agent sau nắm rõ lịch sử thay đổi.
 
 ---

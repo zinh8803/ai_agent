@@ -17,6 +17,12 @@ const origins = (
 ).split(',');
 const hosts = [...new Set(origins.map((origin) => new URL(origin).hostname))];
 const app = createApp(runtime, { token, origins, hosts });
+app.use('/*', async (c, next) => {
+  c.header('Referrer-Policy', 'no-referrer');
+  c.header('X-Content-Type-Options', 'nosniff');
+  c.header('X-Frame-Options', 'DENY');
+  await next();
+});
 const webRoot = fileURLToPath(new URL('../../web/dist/', import.meta.url));
 const docsRoot = fileURLToPath(new URL('../../docs/.vitepress/dist/', import.meta.url));
 app.get('/docs', (c) => c.redirect('/docs/'));
@@ -32,7 +38,7 @@ app.use('/*', async (c, next) => {
     return c.json({ error: { code: 'NOT_FOUND', message: 'Route not found' } }, 404);
   c.header(
     'Content-Security-Policy',
-    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'"
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'"
   );
   await next();
 });

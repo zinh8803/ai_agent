@@ -16,5 +16,7 @@ apps/docs/.vitepress/cache/
 release/
 *.tgz
 .phase5-preview/
+.privacy-qa/
+.privacy-verify.log
 
 graphify-out
