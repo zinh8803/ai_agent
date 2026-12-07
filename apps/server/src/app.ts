@@ -9,6 +9,7 @@ import path from 'node:path';
 import { type LocalKnowledgeRuntime } from '@lka/sdk';
 import {
   AskInputSchema,
+  ImageGenerationSchema,
   CreateAgentSchema,
   UpdateAgentSchema,
   CreateKnowledgeBaseSchema,
@@ -202,6 +203,19 @@ export function createApp(runtime: LocalKnowledgeRuntime, options: ServerOptions
   };
   const settings = () => readServerSettings(runtime);
   route('GET', '/api/health', empty, (c) => c.json({ status: 'ok' }));
+  route('GET', '/api/images/status', empty, async (c) => c.json(await runtime.images.checkStatus(c.req.raw.signal)));
+  route('GET', '/api/images', empty, async (c) => c.json(await runtime.images.list()));
+  route('POST', '/api/images/jobs', ImageGenerationSchema, (c, body) => c.json(runtime.images.start(body), 202));
+  route('GET', '/api/images/jobs/:id', empty, (c) => c.json(runtime.images.getJob(id(c))));
+  route('POST', '/api/images/jobs/:id/cancel', empty, (c) => c.json(runtime.images.cancel(id(c))));
+  route('GET', '/api/images/:id/file', empty, async (c) => {
+    const imageId = z.string().uuid().parse(id(c));
+    c.header('Content-Disposition', `inline; filename="image-${imageId}.png"`);
+    return c.body(new Uint8Array(await runtime.images.read(imageId)), 200, { 'Content-Type': 'image/png' });
+  });
+  route('DELETE', '/api/images/:id', empty, async (c) => {
+    await runtime.images.delete(z.string().uuid().parse(id(c))); return c.json({ deleted: true });
+  });
   route('GET', '/api/system/info', empty, (c) =>
     c.json({
       version: '0.1.0',

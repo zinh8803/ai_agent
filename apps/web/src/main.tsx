@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState, lazy, Suspense } from 
 import { createRoot } from 'react-dom/client';
 import {
   BookOpen,
+  ImagePlus,
   Bot,
   MessageSquare,
   Activity,
@@ -50,6 +51,7 @@ import { PAGE_PATHS, pageFromPath, type Page } from './navigation';
 import { QualityReport, SourceViewer } from './document-inspection';
 
 const MarkdownContent = lazy(() => import('./markdown'));
+const ImageStudio = lazy(() => import('./image-studio'));
 type Lang = 'vi' | 'en';
 type Translate = (en: string, vi: string) => string;
 type Action = (work: () => Promise<void>) => void;
@@ -141,6 +143,7 @@ function Badge({ children }: { children: React.ReactNode }) {
 const nav = [
   ['dashboard', 'Overview', 'Tổng quan', LayoutDashboard],
   ['chat', 'Chat', 'Trò chuyện', MessageSquare],
+  ['images', 'Create images', 'Tạo ảnh', ImagePlus],
   ['knowledge', 'Knowledge bases', 'Kho kiến thức', BookOpen],
   ['agents', 'Agents', 'Trợ lý', Bot],
   ['runs', 'Runtime', 'Lịch sử chạy', Activity],
@@ -286,6 +289,7 @@ function App() {
           {page === 'knowledge' && <Knowledge {...{ t, version, onError, kbs, act, refresh }} />}
           {page === 'agents' && <Agents {...{ t, agents, kbs, act, refresh }} />}
           {page === 'chat' && <Chat {...{ t, agents, version, onError, act, refresh }} />}
+          {page === 'images' && <Suspense fallback={<p role="status">{t('Loading image studio…', 'Đang mở công cụ tạo ảnh…')}</p>}><ImageStudio t={t} /></Suspense>}
           {page === 'runs' && <Runs {...{ t, version, onError, act, refresh }} />}
           {page === 'settings' && <Preferences {...{ t, version, onError, act, refresh }} />}
           {page === 'about' && (

@@ -1,5 +1,12 @@
 # LocalKnowledge Agent
 
+## Tạo ảnh AI local
+
+Mở mục **Tạo ảnh** tại `/images` để nhập mô tả, chọn checkpoint local, xem và tải PNG.
+Chức năng cần **ComfyUI chạy riêng** ở `127.0.0.1:8188` cùng checkpoint SD1.x/SDXL `.safetensors` tương thích;
+ứng dụng không tự cài engine hoặc tải model. Máy không có GPU phù hợp có thể dùng CPU nhưng chậm, chưa có benchmark tốc độ.
+Xem [hướng dẫn tiếng Việt](apps/docs/vi/image-generation.md) về cài đặt, giới hạn, lưu trữ và bảo mật.
+
 **Open Source Local Knowledge AI Agent Runtime** — chạy hoàn toàn cục bộ trên máy tính cá nhân (Windows, Linux, macOS), sử dụng **SQLite FTS5** và **Ollama** mà không yêu cầu API Key, Docker hay dịch vụ đám mây.
 
 - **License:** MIT
