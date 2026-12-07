@@ -9,6 +9,11 @@ import {
 } from '@lka/shared';
 
 const STOP_WORDS = new Set([
+  'biết',
+  'know',
+  'tell',
+  'about',
+  'me',
   'là',
   'của',
   'và',

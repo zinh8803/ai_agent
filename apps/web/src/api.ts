@@ -11,6 +11,7 @@ export async function api<T>(
   signal?: AbortSignal
 ): Promise<T> {
   const response = await fetch(`/api${url}`, {
+    redirect: 'error',
     method,
     headers: {
       ...headers(),
@@ -34,9 +35,10 @@ export async function events(
   receive: (event: string, data: unknown) => void
 ): Promise<void> {
   const response = await fetch(`/api${url}`, {
+    redirect: 'error',
     method: 'POST',
-    headers: { ...headers(), 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
+    headers: { ...headers(), ...(body instanceof FormData ? {} : { 'Content-Type': 'application/json' }) },
+    body: body instanceof FormData ? body : JSON.stringify(body),
     signal
   });
   if (!response.ok) {
@@ -76,6 +78,7 @@ export async function events(
 }
 export async function download(url: string, filename: string, method = 'GET'): Promise<void> {
   const response = await fetch(`/api${url}`, {
+    redirect: 'error',
     method,
     headers: { ...headers(), 'Content-Type': 'application/json' },
     body: method === 'POST' ? '{}' : undefined
@@ -117,4 +120,15 @@ export async function answerStream(
   } catch (error) {
     throw new InterruptedAnswerError(error instanceof Error ? error.message : String(error), draft);
   }
+}
+
+export async function importDocument(url: string, file: File, receive: (progress: import('@lka/shared').ImportProgress) => void): Promise<void> {
+  const data = new FormData(); data.set('file', file);
+  let completed = false;
+  await events(url, data, new AbortController().signal, (event, value) => {
+    if (event === 'error') throw new Error((value as { message: string }).message);
+    if (event === 'progress') receive(value as import('@lka/shared').ImportProgress);
+    if (event === 'result') completed = true;
+  });
+  if (!completed) throw new Error('Import connection interrupted. Check document status before retrying.');
 }

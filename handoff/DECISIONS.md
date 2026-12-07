@@ -1,5 +1,11 @@
 # TECHNICAL DECISIONS (ADR Summary)
 
+## 2026-12-07 — Client data network boundary
+- Built-in Ollama chat/embedding providers now enforce loopback-only URLs for SDK, CLI and server settings, normalize localhost to a literal IP, reject credentials/path/query/fragment, and refuse redirects. Previously configured remote endpoints fail closed; custom providers remain a trusted extension point.
+- Browser API requests also refuse redirects. API rejects originless cross-site/same-site Fetch Metadata requests while keeping explicit allowed development origins and non-browser clients. This is browser defense, not identity/authentication.
+- Single runtime/token remains single-owner, not multi-tenant: all KB/history/backup data are accessible to an authenticated runtime client. Disk data is not application-encrypted; historical excerpts/backups outlive source deletion. Local model service/proxy egress is outside these provider checks.
+- Import SSE hides unexpected errors; JSON upload omits storagePath. See SECURITY.md for reviewed MR snapshot, data flows and residual risks.
+
 Các quyết định kỹ thuật đã chốt để giữ tính nhất quán xuyên suốt giữa các phiên làm việc và các AI Agent khác nhau.
 
 ## ADR-001: Package Namespace & Module Format
@@ -88,3 +94,28 @@ Các quyết định kỹ thuật đã chốt để giữ tính nhất quán xuy
 ## ADR-015: App URLs and documentation locales
 - Lightweight History API routing maps each top-level app page to a stable path; popstate supports back/forward and initialization supports direct access. Server SPA fallback remains separate from API/docs handling.
 - VitePress locales own their navigation and content. Vietnamese internal links must stay under /vi/, with a corresponding English page for language switching. App docs entry uses its selected UI language. No automatic redirects overriding explicit document URLs.
+
+## Source inspection and document quality — 2026-12-06
+- Citation viewer resolves current chunk offsets against the scoped document; shows highlighted extracted text and up to800characters before/after, page/heading/version. Invalid offsets show indexed text with an explicit limitation; missing/stale chunk returns404 rather than guessing a source.
+- Document inspection is deterministic and read-only: empty/short text, replacement/control characters, repeated long paragraphs, normalized same-KB duplicates and invalid chunk positions. No semantic accuracy/completeness score, OCR, model invocation or automatic deletion. Shared contracts, SDK and scoped HTTP routes; bilingual web/docs.
+
+## Run history pagination — 2026-12-06
+- Added bounded SQL pagination through RunRepository.listPage and GET /api/runs/page; legacy GET /api/runs retains its array contract. Order by created_at DESC,id DESC for deterministic ties, clamp out-of-range pages. The web requests only its selected page,10/20/50 rows, with previous/next, total and3s polling. Live inserts can shift offset-based pages on refresh.
+
+## PR1 review, import progress and mixed-document retrieval — 2026-12-06
+- Read all PR1 inline/review comments at bee8606: Copilot explicitly could not review due quota; the actionable P2 was from chatgpt-codex-connector (discussion_r4815755428). Fixed historical citation scope by including KB in newly generated citations and recovering legacy citation scope from its document, independent of current agent KB. Deleted sources still fail; scope filtering retained.
+- Added multipart SSE import progress with stage-based estimated percentage,16-chunk embedding batches and durable completion, plus per-file batch UI/error continuation. Upload phase is indeterminate, not a fabricated percentage. No completed result means interruption. Failed imports never report success; post-commit notification loss cannot mark durable data failed.
+- Enabled bounded local reranking by default: whole-token coverage, normalized base score, explanations boost, contents/reference demotion unless requested, exact-text dedup. Low hybrid may bypass query embedding only on a strong3+-term phrase; otherwise retains semantic fallback. Source limits and isolation unchanged. Explicit source-number markers and answer format improve small-model citation adherence; missing citations still use honest extractive fallback.
+
+## Expanded explanations — 2026-12-07
+- Request-level answerStyle grounded/expanded flows through shared schema, HTTP ask/SSE/regenerate, SDK and core; chat selector independent of effort, reset on agent switch. Expanded requires Standard/Agent; Lite explicitly rejects it. No configuration mutation or migration.
+- Expanded uses scoped documentary sources as a foundation, with app-rendered original excerpts/citations and a separately labelled model-generated explanation/example. Only documentary excerpts are source-verified; generated prose/code is never semantically certified. Strip citation-like prose markers from generated text while retaining code arrays. Missing sources prevent generation; final expanded output is buffered until provenance validation, stored normally, and style recorded in run generate steps.
+- A single model call generates explanations/examples using existing local knowledge. No browsing/training/code execution. Avoid relying on the small model to emit a delimiter: initial real probes skipped it. Topic-focused retrieval removes explicit example-format instructions while preserving the original question for generation.
+
+## PR1 Copilot follow-up — 2026-12-07
+- Addressed all six review findings at head4e299be: verify only app-added source markers for expanded mode; show every prompt-selected source and reject stale evidence; retain unfenced identifier/call/chained numeric indexing; normalize accentless navigation queries; fetch cited document by ID with explicit KB validation in both HTTP and SDK; migration4 adds global created_at DESC,id DESC history index.
+- Expanded documentary excerpts bypass generated-claim semantic checks after all source identities/content/location metadata are verified; original source references are literal data, not assistant citations. Generated examples remain explicitly unverified. Grounded Agent validation unchanged.
+
+## 2026-12-07 — Persist normalized document fingerprints
+- Duplicate quality checks query indexed metadata rather than load all peer bodies. Fingerprint is SHA-256(NFC(text), whitespace collapsed and trimmed), case sensitive; empty text maps to NULL. Match Ready peers in the target KB, excluding self.
+- Migration5 backfills legacy rows using a deterministic SQLite function, processing one body at a time; this is one-time work proportional to corpus size. finalizeIngestion updates text/hash atomically, including reindex. Pure quality helper keeps its existing peer-based API for standalone callers; SDK supplies indexed duplicate metadata.

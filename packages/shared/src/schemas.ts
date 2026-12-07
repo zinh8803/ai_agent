@@ -68,6 +68,7 @@ export const CreateAgentSchema = z.object({
 export const UpdateAgentSchema = CreateAgentSchema.partial();
 
 export const AskInputSchema = z.object({
+  answerStyle: z.enum(['grounded', 'expanded']).optional(),
   agentId: z.string().trim().min(1),
   question: z.string().trim().min(1, 'Question must not be empty').max(8000),
   conversationId: z.string().trim().min(1).optional(),

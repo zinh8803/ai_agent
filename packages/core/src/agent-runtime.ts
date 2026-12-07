@@ -33,6 +33,7 @@ import { ContextBuilder } from './context-builder.js';
 import { EventManager } from './event-manager.js';
 import { ExecutionLifecycle } from './lifecycle.js';
 import { abortable } from './abortable.js';
+import { expandedSearchQuery } from './expanded-search.js';
 
 export interface AgentRuntimeDependencies {
   repositories: StorageRepositories;
@@ -159,6 +160,7 @@ export class AgentRuntime {
       conversationId: rawOptions.conversationId,
       modeOverride: rawOptions.modeOverride,
       responseEffort: rawOptions.responseEffort,
+      answerStyle: rawOptions.answerStyle,
       topK: rawOptions.topK,
       maxExecutionTimeMs: rawOptions.maxExecutionTimeMs
     });
@@ -183,6 +185,9 @@ export class AgentRuntime {
       }
 
       const effectiveMode: OperatingMode = parsedInput.modeOverride ?? agent.mode;
+      const expanded = parsedInput.answerStyle === 'expanded';
+      if (expanded && effectiveMode === 'lite') throw new ValidationError('Expanded explanations require Standard or Agent mode. Lite does not generate examples.');
+      if (expanded) agent = { ...agent, requireCitations: true };
 
       // Resolve or create conversation
       let conversation = parsedInput.conversationId
@@ -425,6 +430,7 @@ export class AgentRuntime {
         if (/(?:\bai\s+(?:lam|viet|thuc hien|huong dan)|\btac gia\b|\bnguoi thuc hien\b|\bwho\s+(?:wrote|authored|supervised)|\bauthor\b)/u.test(overviewQuestion)) {
           query = `${understoodQuestion} tác giả sinh viên thực hiện giảng viên hướng dẫn author supervisor`;
         }
+        if (expanded) query = expandedSearchQuery(understoodQuestion);
         const previousQueries: string[] = [];
         const limit =
           effectiveMode === 'agent' ? Math.min(3, Math.max(1, agent.maxRetrievalAttempts)) : 1;
@@ -443,6 +449,7 @@ export class AgentRuntime {
               query,
               mode: effectiveMode === 'lite' ? 'keyword' : rawOptions.searchMode,
               topK: retrievalTopK,
+              preferKeyword: effort === 'low',
               signal: executionSignal
             }),
             executionSignal
@@ -549,6 +556,7 @@ export class AgentRuntime {
           const promptMessages = this.contextBuilder.buildMessages({
             agent,
             knowledgeBase: kb,
+            answerStyle: parsedInput.answerStyle,
             question: understoodQuestion === parsedInput.question ? parsedInput.question : `${parsedInput.question}\nCách hiểu để tìm kiếm (cần đối chiếu nguồn): ${understoodQuestion}`,
             retrievedChunks,
             historyMessages,
@@ -568,8 +576,8 @@ export class AgentRuntime {
           })) {
             if (delta.token) {
               rawAnswer += delta.token;
-              if (effectiveMode !== 'agent') rawOptions.onToken?.(delta.token);
-              if (effectiveMode !== 'agent')
+              if (effectiveMode !== 'agent' && !expanded) rawOptions.onToken?.(delta.token);
+              if (effectiveMode !== 'agent' && !expanded)
                 this.events.emit({
                   type: 'token',
                   runId: run.id,
@@ -592,6 +600,7 @@ export class AgentRuntime {
             mode: effectiveMode,
             model: effectiveMode === 'lite' ? 'extractive-fts5' : agent.model,
             responseEffort: effort,
+            answerStyle: parsedInput.answerStyle ?? 'grounded',
             contextLength: agent.contextLength,
             maxOutputTokens: agent.maxOutputTokens,
             sourceCount: generationChunks.length,
@@ -604,15 +613,29 @@ export class AgentRuntime {
         // Step 4: Validate & verify citations against SQLite DB
         lifecycle.transitionTo('Validating');
         const valStartedAt = Date.now();
+        // The app owns the boundary: generated explanations never become documentary citations.
+        let illustration = expanded ? rawAnswer.trim() : '';
+        if (expanded) {
+          rawAnswer = this.buildLiteModeAnswer(generationChunks, responseLanguage, true);
+        }
         let verification = this.citationEngine.verifyAndExtract({
-          answer: rawAnswer,
+          // Only app-owned markers identify citations; literal references in excerpts are data.
+          answer: expanded ? generationChunks.map((_, index) => `[${index + 1}]`).join(' ') : rawAnswer,
           knowledgeBaseId: kb.id,
           retrievedChunks: generationChunks
         });
 
+        if (expanded) {
+          if (!generationChunks.length || verification.citations.length !== generationChunks.length || verification.invalidCitationNumbers.length) {
+            return respondToPolicy({ classification: 'insufficient_knowledge', action: 'respond', message: null }, retrievalAttempts);
+          }
+          verification.cleanedAnswer = rawAnswer;
+        }
+
         // Required citations are a final-output contract, not merely a prompt suggestion.
         if (effectiveMode !== 'agent' && agent.requireCitations &&
           (!verification.citations.length || verification.invalidCitationNumbers.length > 0)) {
+          illustration = '';
           const currentSources = generationChunks.filter(({ chunk }) => {
             const actual = this.repos.chunks.findByIds(kb.id, [chunk.id])[0];
             return actual && actual.content === chunk.content && actual.documentId === chunk.documentId &&
@@ -633,7 +656,7 @@ export class AgentRuntime {
         }
 
         if (executionSignal.aborted) throw new ExecutionCancelledError();
-        if (effectiveMode === 'agent') {
+        if (effectiveMode === 'agent' && !expanded) {
           const assessment = this.evidenceValidator?.afterGeneration({
             knowledgeBaseId: kb.id,
             question: understoodQuestion,
@@ -686,6 +709,15 @@ export class AgentRuntime {
           }
         });
 
+        if (expanded && illustration && verification.citations.length) {
+          // Citation-looking markers in prose are not evidence for invented examples; preserve code arrays.
+          illustration = illustration.split(/(```[\s\S]*?```|`[^`\n]*`)/gu).map((part, index) =>
+            index % 2 ? part : part.replace(/(?<![\p{L}\p{N}_$\])])\[\d+(?:\s*,\s*\d+)*\](?!\s*(?:=|\[))/gu, '')).join('');
+          const heading = responseLanguage === 'en'
+            ? 'AI-generated illustration — not quoted from the documents; code has not been executed or tested.'
+            : 'Ví dụ do AI tạo — không trích từ tài liệu; code chưa được chạy hoặc kiểm thử.';
+          verification.cleanedAnswer = `${verification.cleanedAnswer}\n\n### ${heading}\n\n${illustration}`;
+        }
         const assistantMessage = this.repos.conversations.addMessage({
           conversationId: conversation.id,
           role: 'assistant',
@@ -803,8 +835,8 @@ export class AgentRuntime {
     return `Không tìm thấy đủ thông tin trong kho kiến thức "${kb.name}" để trả lời câu hỏi này dựa trên các tài liệu hiện có.`;
   }
 
-  private buildLiteModeAnswer(chunks: RetrievedChunk[], lang: KnowledgeBase['language']): string {
-    const header =
+  private buildLiteModeAnswer(chunks: RetrievedChunk[], lang: KnowledgeBase['language'], foundation = false): string {
+    const header = foundation ? (lang === 'en' ? '### From the documents — original excerpts' : '### Theo tài liệu — trích đoạn nguyên văn') :
       lang === 'en'
         ? 'Relevant excerpts found in Knowledge Base (Lite Mode):'
         : 'Các đoạn kiến thức liên quan tìm thấy trong kho tài liệu (Lite Mode):';

@@ -104,6 +104,8 @@ export interface ChunkingConfig {
 }
 
 export interface RetrievalOptions {
+  /** Skip query embedding only for a strong multi-term phrase match. */
+  preferKeyword?: boolean;
   knowledgeBaseId: string;
   query: string;
   mode?: SearchMode;
@@ -207,6 +209,8 @@ export interface Message {
 }
 
 export interface Citation {
+  /** Original source scope, independent of the agent current knowledge base. */
+  knowledgeBaseId?: string;
   id: string;
   messageId: string | null;
   citationIndex: number;
@@ -265,7 +269,10 @@ export interface OllamaStatus {
   guidance: string | null;
 }
 
+export type AnswerStyle = 'grounded' | 'expanded';
+
 export interface AskOptions {
+  answerStyle?: AnswerStyle;
   responseEffort?: import('./response-effort.js').ResponseEffort;
   regenerate?: boolean;
   /** Explicit read-tool plan; Agent Mode only, at most five calls. */
@@ -327,4 +334,12 @@ export interface IndexingJob {
   errorMessage: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+/** Stage-based estimate; 100 is emitted only after indexes are saved. */
+export interface ImportProgress {
+  stage: 'parsing' | 'chunking' | 'embedding' | 'indexing' | 'complete';
+  percent: number;
+  completedChunks?: number;
+  totalChunks?: number;
 }

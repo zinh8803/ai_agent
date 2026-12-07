@@ -1,5 +1,12 @@
 # WORKLOG — Nhật ký thực thi chi tiết
 
+## 2026-12-07 — Client import/question privacy review
+- Local MR diff e624d46..7a81369 reviewed for data flows. Fixed new import SSE raw exception disclosure; hardened existing provider endpoint/redirect boundary, browser API redirects, originless cross-site requests and upload metadata.
+- SECURITY.md and EN/VI docs distinguish local storage/provider processing from true tenant authorization; record persisted history/backups, lack of application encryption and trusted local service/custom-provider limits.
+- Added real loopback redirect, endpoint validation, API token/origin and error-redaction regressions. Full gate initially hit Node24 vs SQLite Node22 ABI mismatch; official checksum-verified Node22 downloaded only under ignored QA directory for rerun.
+- Final pnpm verify PASS34suites/167tests, build/lint/typecheck/docs clean. Real redirect target received zero requests for chat, stream and embedding. No user documents sent externally, no data/config mutation or server restart. Generated eval report restored. No browser UI/packet-capture or remote CI certification.
+- User subsequently requested commit/push to codex/development. Delivery includes reviewed security changes/tests/docs/handoff; ignored QA binaries/logs and generated evaluation report excluded. Git history records delivery outcome.
+
 Mỗi lần hoàn thành một hạng mục, ghi nối tiếp vào cuối file này để các Agent sau nắm rõ lịch sử thay đổi.
 
 ---
@@ -229,3 +236,43 @@ Mỗi lần hoàn thành một hạng mục, ghi nối tiếp vào cuối file n
 ### [2026-12-06] Pre-commit review
 - Reviewed accumulated runtime/provider/source parsing/citation, effort configuration, API and navigation changes. No new blocking defect found in reviewed paths. Moved preset import into the main import group; ignore generated tarballs. Secret-pattern scan found no matching credentials in source/docs/scripts/benchmarks.
 - Repeated pnpm verify: build/lint/typecheck and133tests PASS. git diff --check clean. Remote main matched local base ba9bca6 before commit. Commit scope excludes generated graphify-out changes, local databases/backups/preview files and tarballs. Interactive browser QA and remote CI remain unverified.
+
+## 2026-12-06 — Features2/4: source context and document quality
+- Added shared contracts, citations source resolver, knowledge quality inspector, SDK methods and two KB-scoped GET routes; no migration or new dependency.
+- Web citation modal highlights exact indexed passage with context, handles stale sources honestly; document preview includes local quality check with actionable bilingual warnings. Added EN/VI data-guide usage.
+- Full verify140/140 across29suites; build/lint/typecheck pass. Additional final web/docs builds and diff whitespace check pass. Unit/HTTP regressions cover Unicode positions, repeated text, wrong KB, reindex stale IDs, normalized duplicates and malformed extraction.
+- Restarted verified local server6660 →40636 after ensuring no recent active requests. Real thesis source/content match; quality86546characters/95chunks/no warning. Read-only smoke, no user data/config mutation. Browser interaction not exercised because local browser access unavailable.
+
+## 2026-12-06 — Paginated run history
+- Implemented RunRepository.listPage + validated GET /api/runs/page, deterministic created_at/id ordering, bounded page size, last-page clamping; legacy endpoint preserved.
+- Bilingual web controls10/20/50 rows, previous/next, totals/loading and existing actions, selected-page polling.
+- Full verify141/141 (29suites), build/lint/typecheck pass;105-run regression tests pagination and input bounds. Live pages distinct after safe server restart PID36840. No data migration or user-data mutation.
+
+## Git delivery — 2026-12-06
+- User requested commit/push of source inspection, document quality and run-history pagination to codex/development. Latest gate141/141 plus live HTTP smoke passed; commit excludes unrelated graphify-out artifacts and generated tests/eval/report.json. Commit/push result is recorded in Git history.
+
+## 2026-12-06 — PR1 review, import progress and multi-file answers
+- Reviewed PR1 via authenticated GitHub API: Copilot quota prevented review; actual actionable Codex P2 fixed with original citation KB recovery (legacy included). No review comment posted or thread auto-resolved.
+- Implemented SSE stage percentages,16-chunk embedding batches, per-file errors and continued batch import; EOF/error never becomes successful completion. Added bilingual usage docs.
+- Diagnosed actual OOP question: retrieval202ms vs generation80.235s; title/contents occupied Low's2sources. Local reranking now prioritizes explanation, deduplicates exact passages; Low strong-phrase fast path skips unnecessary embedding while preserving semantic fallback. Explicit source markers improved citation compliance.
+- Final pnpm verify PASS30suites/146tests: build/lint/typecheck/tests. Isolated real4docs/825chunks Qwen2.5 Low:7.492s,2verifiedcitations, no extractive fallback. One warm-model sample, not a general latency/accuracy claim; no user history/config/document changes.
+- Safe server restart after scope/active-request checks: PID17292 →36560,4317, same .lka-data. Live health/search smoke passed. Browser interactive QA not performed. Existing staged graphify-out deletions belong to other work and must remain outside this commit.
+
+## 2026-12-07 — Expanded explanation mode
+- Added request-level grounded/expanded selector beside effort, propagated through ask/SSE/regenerate/SDK; record style in run steps, reset on agent change, reject expanded for Lite.
+- App separates source-verified original excerpts from labelled generated explanations/examples. Source verification does not certify generated code; code not executed. Missing evidence prevents generation; generated prose cannot supply documentary citations. No model/config changes or migration.
+- Topic-focused search for explicit example requests avoids generic example-format words; original question preserved for generation. English/Vietnamese docs updated.
+- Full verify152/152 across32suites, build/lint/typecheck/docs pass. HTTP ask/regenerate/history, invalid style, no-source, Lite rejection, prose citation stripping/code-array preservation and query focus tested. Real isolated4docs/825chunks Qwen2.5 Medium:21.294s,2sourcecitations, C# example plus explanation. Example quality remains fallible (public-setter explanation inconsistency observed); not certified correct code.
+- Server refreshed safely PID13856 on4317; health pass. User files/history/config untouched by isolated QA. Commit/push requested; excluded pre-existing staged graphify-out deletions and generated eval report.
+
+## 2026-12-07 — Six Copilot review findings fixed
+- PR1 review at4e299be: discussions4817894394/4410/4421/4440/4452/4466 addressed. Source bracket references now remain literal, all fitted generation sources are displayed/verified, stale sources block expanded output, and unfenced array/call indexing survives prose-citation cleanup.
+- Accentless navigation queries retain matching reference pages. Source endpoint/SDK fetch by document ID and validate KB without enumerating the KB. Migration4 adds global history ordering index.
+- Regression coverage: Standard/Agent expanded references[99], third source, source deletion during generation, unfenced values[1]/matrix[0][2]/getItems()[3], accentless navigation, no whole-KB list call, legacy migration/reopen/retained runs/EXPLAIN no temp sort. Full verify159/159 (33suites), build/lint/typecheck/docs pass.
+- Backup857f6d07-a23d-4dad-bd70-bffb51f6115b, safe restart PID28756 on4317; health/history smoke pass. No model config changes. No GitHub review comments posted or threads auto-resolved; fixes pushed via requested commit.
+
+## 2026-12-07 — New Copilot review fixed
+- Addressed4817951702 with normalized document fingerprints and scoped indexed duplicate lookup; removed full-corpus body read from SDK quality checks.
+- Added migration/reopen, Unicode, whitespace, empty, scope, status, reindex/delete and query-plan regressions; HTTP quality test rejects a corpus listing. pnpm verify passed33suites/160tests plus build/lint/typecheck.
+- Rechecked4817894466: history index already present from49f9ce9; live query plan uses covering index without temporary sort.
+- Backup c29d4a62-81b6-41b2-bc1f-860b2cc0a7dc; restarted verified server as PID13316 after checking no recent active runs. Migration5 backfilled4/4local docs; real thesis quality endpoint ok/95chunks. No model or document-content changes; no GitHub review messages posted.

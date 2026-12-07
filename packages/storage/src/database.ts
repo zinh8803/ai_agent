@@ -4,6 +4,7 @@ import Database from 'better-sqlite3';
 import * as sqliteVec from 'sqlite-vec';
 import { type Logger, NoopLogger, type StorageRepositories, nowIso } from '@lka/shared';
 import { ALL_MIGRATIONS } from './migrations/0001_initial.js';
+import { documentFingerprint } from './document-fingerprint.js';
 import { createSqliteRepositories } from './repositories.js';
 
 export interface SqliteDatabaseOptions {
@@ -48,6 +49,8 @@ export class SqliteDatabaseManager {
     }
     this.nativeVecLoaded = vecLoaded;
 
+    // SQLite invokes this row-by-row during the one-time legacy backfill.
+    this.db.function('lka_document_fingerprint', { deterministic: true }, (text: unknown) => documentFingerprint(typeof text === 'string' ? text : ''));
     this.runMigrations();
     this.repositories = createSqliteRepositories(this.db, this.nativeVecLoaded);
   }

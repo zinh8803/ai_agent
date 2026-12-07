@@ -2,11 +2,12 @@ import { ToolRegistry, registerReadTools } from '@lka/tools';
 import { ConversationMemory } from '@lka/memory';
 import { EvidenceValidator } from '@lka/validation';
 import path from 'node:path';
-import { CitationEngine } from '@lka/citations';
+import { CitationEngine, buildSourceContext } from '@lka/citations';
 import { AgentRuntime } from '@lka/core';
 import { DomainGuard, QuestionInterpreter } from '@lka/domain';
 import {
   BackgroundIndexingQueue,
+  inspectDocumentQuality,
   DocumentIngestionService,
   type IngestBufferInput,
   type IngestResult,
@@ -55,7 +56,7 @@ export interface LocalKnowledgeRuntimeConfig {
   dataDir?: string;
   /** Override SQLite path (e.g. ':memory:' for ephemeral/testing instances) */
   dbPath?: string;
-  /** Ollama HTTP endpoint. Defaults to LKA_OLLAMA_BASE_URL or http://127.0.0.1:11434 */
+  /** Loopback-only Ollama endpoint. Defaults to LKA_OLLAMA_BASE_URL or http://127.0.0.1:11434. */
   ollamaBaseUrl?: string;
   /** Inject a custom ChatProvider implementation */
   chatProvider?: ChatProvider;
@@ -70,7 +71,7 @@ export interface LocalKnowledgeRuntimeConfig {
   defaultEmbeddingModel?: string;
   /** Default retrieval search mode (default: hybrid) */
   defaultSearchMode?: SearchMode;
-  /** Enable local reranking on retrieved candidates (default: false) */
+  /** Enable local reranking on retrieved candidates (default: true) */
   enableReranking?: boolean;
   /** Inject a custom Reranker */
   reranker?: Reranker;
@@ -86,6 +87,19 @@ export interface LocalKnowledgeRuntimeConfig {
 }
 
 export class LocalKnowledgeRuntime {
+  public getDocumentSource(knowledgeBaseId: string, documentId: string, chunkId: string) {
+    const document = this.repositories.documents.findById(documentId);
+    const chunk = this.repositories.chunks.findByIds(knowledgeBaseId, [chunkId]).find(item => item.documentId === documentId);
+    if (!document || document.knowledgeBaseId !== knowledgeBaseId || !chunk) throw new NotFoundError('Document source', chunkId);
+    return buildSourceContext(document, chunk);
+  }
+
+  public inspectDocument(knowledgeBaseId: string, documentId: string) {
+    const document = this.repositories.documents.findById(documentId);
+    if (!document || document.knowledgeBaseId !== knowledgeBaseId) throw new NotFoundError('Document', documentId);
+    const duplicates = this.repositories.documents.findNormalizedDuplicates(knowledgeBaseId, documentId);
+    return inspectDocumentQuality(document, this.repositories.chunks.listByDocument(knowledgeBaseId, documentId), [], duplicates);
+  }
   public readonly dataDir: string;
   public readonly repositories: StorageRepositories;
   public readonly chatProvider: ChatProvider;
@@ -112,12 +126,7 @@ export class LocalKnowledgeRuntime {
         ? new ConsoleLogger(config.logLevel)
         : new NoopLogger());
 
-    const dbPath = config.dbPath ?? path.join(this.dataDir, 'lka.db');
-    this.dbManager = new SqliteDatabaseManager({ dbPath, logger });
-    this.repositories = this.dbManager.repositories;
-    this.fileStorage = new LocalFileStorage(path.join(this.dataDir, 'storage'));
-    this.domainPacks = new DomainPackService(this);
-
+    // Validate built-in network endpoints before opening any database resources.
     const ollamaUrl = config.ollamaBaseUrl ?? process.env.LKA_OLLAMA_BASE_URL;
     this.chatProvider =
       config.chatProvider ??
@@ -131,6 +140,12 @@ export class LocalKnowledgeRuntime {
         baseUrl: ollamaUrl,
         defaultModel: config.defaultEmbeddingModel
       });
+
+    const dbPath = config.dbPath ?? path.join(this.dataDir, 'lka.db');
+    this.dbManager = new SqliteDatabaseManager({ dbPath, logger });
+    this.repositories = this.dbManager.repositories;
+    this.fileStorage = new LocalFileStorage(path.join(this.dataDir, 'storage'));
+    this.domainPacks = new DomainPackService(this);
 
     this.ingestion = new DocumentIngestionService({
       repositories: this.repositories,
@@ -153,7 +168,7 @@ export class LocalKnowledgeRuntime {
       defaultEmbeddingModel: config.defaultEmbeddingModel,
       defaultMode: config.defaultSearchMode ?? 'hybrid',
       reranker: config.reranker ?? new TermCoverageReranker(),
-      enableReranking: config.enableReranking ?? false
+      enableReranking: config.enableReranking ?? true
     });
 
     this.tools = new ToolRegistry();
@@ -347,10 +362,11 @@ export class LocalKnowledgeRuntime {
     conversationId: string,
     agentId: string,
     signal?: AbortSignal,
-    responseEffort?: AskOptions['responseEffort']
+    responseEffort?: AskOptions['responseEffort'],
+    answerStyle?: AskOptions['answerStyle']
   ): Promise<AskResult> {
     const question = this.memory.regenerationQuestion(conversationId, agentId);
-    return this.ask({ agentId, conversationId, question, signal, responseEffort, regenerate: true });
+    return this.ask({ agentId, conversationId, question, signal, responseEffort, answerStyle, regenerate: true });
   }
 
   public cancelRun(runId: string): boolean {

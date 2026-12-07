@@ -30,6 +30,164 @@ function json(method: string, body: unknown): RequestInit {
 }
 
 describe('Phase 4 HTTP API', () => {
+  it('requires the configured token before import, question and private-history access', async () => {
+    const { runtime } = await setup();
+    const app = createApp(runtime, { token: 'test-only-token-with-24-characters' });
+    const kb = runtime.createKnowledgeBase({ name: 'Private KB marker' });
+    const agent = runtime.createAgent({ name: 'Private', knowledgeBaseId: kb.id, mode: 'lite' });
+    const askSpy = vi.spyOn(runtime, 'ask');
+    const importSpy = vi.spyOn(runtime, 'importDocumentBuffer');
+    for (const authorization of ['', 'Bearer wrong-token']) {
+      const headers = { Authorization: authorization };
+      for (const url of ['/api/knowledge-bases', '/api/conversations', '/api/runs/page']) {
+        const response = await app.request(url, { headers });
+        expect(response.status).toBe(401);
+        expect(await response.text()).not.toContain('Private KB marker');
+      }
+      const request = json('POST', { question: 'private question' });
+      expect((await app.request(`/api/agents/${agent.id}/stream`, { ...request, headers: { ...request.headers, ...headers } })).status).toBe(401);
+      const form = new FormData(); form.set('file', new File(['secret'], 'private.txt'));
+      expect((await app.request(`/api/knowledge-bases/${kb.id}/documents/import-stream`, { method: 'POST', headers, body: form })).status).toBe(401);
+    }
+    expect(askSpy).not.toHaveBeenCalled();
+    expect(importSpy).not.toHaveBeenCalled();
+    expect((await app.request('/api/knowledge-bases', { headers: { Authorization: 'Bearer test-only-token-with-24-characters' } })).status).toBe(200);
+  });
+  it('does not expose unexpected parser or filesystem errors in import SSE', async () => {
+    const { app, runtime } = await setup();
+    const kb = runtime.createKnowledgeBase({ name: 'Private' });
+    vi.spyOn(runtime, 'importDocumentBuffer').mockRejectedValueOnce(new Error('C:/private/customer.txt SECRET_CONTENT'));
+    const form = new FormData(); form.set('file', new File(['test'], 'source.txt'));
+    const response = await app.request(`/api/knowledge-bases/${kb.id}/documents/import-stream`, { method: 'POST', body: form });
+    const body = await response.text();
+    expect(body).toContain('event: error');
+    expect(body).not.toContain('PRIVATE');
+    expect(body).not.toContain('SECRET_CONTENT');
+    expect(body).not.toContain('customer.txt');
+    expect(body).not.toContain('event: result');
+  });
+  it('rejects remote model endpoints without changing persisted settings', async () => {
+    const { app, runtime } = await setup();
+    for (const ollamaBaseUrl of ['https://example.com', 'http://192.168.1.20:11434', 'http://localhost/proxy']) {
+      expect((await app.request('/api/system/settings', json('PATCH', { ollamaBaseUrl }))).status).toBe(400);
+    }
+    expect(runtime.repositories.settings.get('server')).toBeNull();
+    expect((await app.request('/api/system/settings', json('PATCH', { ollamaBaseUrl: 'http://localhost:11434' }))).status).toBe(200);
+  });
+  it('blocks originless cross-site reads and uploads before accessing private data', async () => {
+    const { app, runtime } = await setup();
+    const kb = runtime.createKnowledgeBase({ name: 'Private' });
+    for (const site of ['cross-site', 'same-site']) {
+      const response = await app.request('/api/conversations', { headers: { 'Sec-Fetch-Site': site } });
+      expect(response.status).toBe(403);
+      expect(response.headers.get('Cache-Control')).toBe('no-store');
+      const form = new FormData(); form.set('file', new File(['private text'], 'private.txt'));
+      expect((await app.request(`/api/knowledge-bases/${kb.id}/documents/import-stream`, {
+        method: 'POST', headers: { 'Sec-Fetch-Site': site }, body: form
+      })).status).toBe(403);
+    }
+    expect(runtime.listDocuments(kb.id)).toHaveLength(0);
+    expect((await app.request('/api/health', { headers: { Origin: 'http://localhost:5173', 'Sec-Fetch-Site': 'same-site' } })).status).toBe(200);
+    const allowed = await app.request('/api/health', { headers: { 'Sec-Fetch-Site': 'same-origin' } });
+    expect(allowed.status).toBe(200);
+    expect(allowed.headers.get('Referrer-Policy')).toBe('no-referrer');
+    expect(allowed.headers.get('Cross-Origin-Resource-Policy')).toBe('same-origin');
+  });
+  it('preserves expanded style through ask, regenerate and saved conversation', async () => {
+    const { app, runtime } = await setup({ name: 'example-provider', async checkStatus() { throw new Error('unused'); }, async listModels() { return []; }, async hasModel() { return true; }, async pullModel() {}, async generate() { throw new Error('unused'); }, async *stream() { yield { token: 'Example: a private field and a public method.', done: true }; } });
+    const kb = runtime.createKnowledgeBase({ name: 'OOP', language: 'en' });
+    await runtime.importDocumentBuffer({ knowledgeBaseId: kb.id, filename: 'oop.txt', content: Buffer.from('Encapsulation protects internal state through methods.') });
+    const agent = runtime.createAgent({ name: 'OOP', knowledgeBaseId: kb.id, mode: 'standard', language: 'en', strictDomainMode: false });
+    const first = await app.request(`/api/agents/${agent.id}/ask`, json('POST', { question: 'Explain encapsulation and give an example', answerStyle: 'expanded' }));
+    expect(first.status).toBe(200);
+    const answer = await first.json();
+    expect(answer.answer).toContain('AI-generated illustration');
+    expect(answer.citations).toHaveLength(1);
+    const regenerated = await app.request(`/api/conversations/${answer.conversationId}/regenerate`, json('POST', { answerStyle: 'expanded' }));
+    expect(regenerated.status).toBe(200);
+    expect((await regenerated.json()).answer).toContain('Example:');
+    expect(runtime.repositories.conversations.listMessages(answer.conversationId).at(-1)?.content).toContain('AI-generated illustration');
+    expect((await app.request(`/api/agents/${agent.id}/ask`, json('POST', { question: 'test', answerStyle: 'invalid' }))).status).toBe(400);
+  });
+  it('streams import stages and keeps historical citation scope after an agent changes KB', async () => {
+    const { app, runtime } = await setup();
+    const kb = runtime.createKnowledgeBase({ name: 'Original' });
+    const other = runtime.createKnowledgeBase({ name: 'New' });
+    const form = new FormData();
+    form.set('file', new File(['A complete source passage for citation testing.'], 'source.txt'));
+    const response = await app.request(`/api/knowledge-bases/${kb.id}/documents/import-stream`, { method: 'POST', body: form });
+    const body = await response.text();
+    expect(body).toContain('event: progress');
+    expect(body).toContain('"percent":100');
+    expect(body.indexOf('"stage":"complete"')).toBeLessThan(body.indexOf('event: result'));
+    const doc = runtime.listDocuments(kb.id)[0]!;
+    expect(doc.status).toBe('Ready');
+    const chunk = runtime.repositories.chunks.listByDocument(kb.id, doc.id)[0]!;
+    const agent = runtime.createAgent({ name: 'Moving agent', knowledgeBaseId: kb.id });
+    const conversation = runtime.repositories.conversations.create(agent.id);
+    const message = runtime.repositories.conversations.addMessage({ conversationId: conversation.id, role: 'assistant', content: 'Source [1]', tokenCount: 3 });
+    // A legacy citation has no persisted KB field; recover it from its document.
+    runtime.repositories.conversations.saveCitations(message.id, [{ citationIndex: 1, documentId: doc.id, documentName: doc.name, chunkId: chunk.id, heading: null, pageNumber: null, excerpt: chunk.content, verified: true }]);
+    runtime.repositories.agents.update(agent.id, { knowledgeBaseId: other.id });
+    const citation = runtime.repositories.conversations.listCitationsByMessage(message.id)[0]!;
+    expect(citation.knowledgeBaseId).toBe(kb.id);
+    expect((await app.request(`/api/documents/${doc.id}/source?knowledgeBaseId=${citation.knowledgeBaseId}&chunkId=${chunk.id}`)).status).toBe(200);
+    expect((await app.request(`/api/documents/${doc.id}/source?knowledgeBaseId=${other.id}&chunkId=${chunk.id}`)).status).toBe(404);
+    const duplicate = await app.request(`/api/knowledge-bases/${kb.id}/documents/import-stream`, { method: 'POST', body: form });
+    const failed = await duplicate.text();
+    expect(failed).toContain('event: error');
+    expect(failed).not.toContain('event: result');
+    expect(failed).not.toContain('"percent":100');
+  });
+  it('paginates all runs with stable ordering, bounds and backward compatibility', async () => {
+    const { app, runtime } = await setup();
+    expect(await (await app.request('/api/runs/page')).json()).toMatchObject({ items: [], total: 0, page: 1 });
+    const kb = runtime.createKnowledgeBase({ name: 'History' });
+    const agent = runtime.createAgent({ name: 'History', knowledgeBaseId: kb.id });
+    for (let i = 0; i < 105; i++) runtime.repositories.runs.create({ agentId: agent.id, conversationId: null, mode: 'lite', question: `Question ${i}` });
+    const ids: string[] = [];
+    for (let page = 1; page <= 11; page++) {
+      const result = await (await app.request(`/api/runs/page?page=${page}&pageSize=10`)).json();
+      expect(result.total).toBe(105);
+      expect(result.items).toHaveLength(page === 11 ? 5 : 10);
+      ids.push(...result.items.map((run: { id: string }) => run.id));
+    }
+    expect(new Set(ids).size).toBe(105);
+    expect(await (await app.request('/api/runs/page?page=999&pageSize=10')).json()).toMatchObject({ page: 11, total: 105 });
+    expect(await (await app.request('/api/runs')).json()).toHaveLength(100);
+    for (const query of ['page=0', 'page=-1', 'page=1.5', 'page=abc', 'pageSize=101', 'pageSize=0']) {
+      expect((await app.request(`/api/runs/page?${query}`)).status).toBe(400);
+    }
+  });
+  it('opens scoped source positions and quality warnings without exposing other KBs or stale chunks', async () => {
+    const { app, runtime } = await setup();
+    const kb = runtime.createKnowledgeBase({ name: 'Inspection' });
+    const other = runtime.createKnowledgeBase({ name: 'Private' });
+    const content = 'Sinh viên thực hiện: Lê Minh. Đây là đoạn tài liệu đủ dài để kiểm thử vị trí trích dẫn và việc cô lập kho kiến thức.';
+    const imported = await runtime.importDocumentBuffer({ knowledgeBaseId: kb.id, filename: 'guide.txt', content: Buffer.from(content) });
+    const duplicate = await runtime.importDocumentBuffer({ knowledgeBaseId: kb.id, filename: 'copy.txt', content: Buffer.from(`  ${content}\n`) });
+    await runtime.importDocumentBuffer({ knowledgeBaseId: other.id, filename: 'secret.txt', content: Buffer.from(content) });
+    const chunk = runtime.repositories.chunks.listByDocument(kb.id, imported.document.id)[0]!;
+    const base = `/api/documents/${imported.document.id}`;
+    const sourceUrl = `${base}/source?knowledgeBaseId=${kb.id}&chunkId=${chunk.id}`;
+    const listSpy = vi.spyOn(runtime.repositories.documents, 'listByKnowledgeBase');
+    const source = await (await app.request(sourceUrl)).json();
+    expect(listSpy).not.toHaveBeenCalled();
+    listSpy.mockRestore();
+    expect(source.content).toBe(content);
+    expect(source.startOffset).toBe(0);
+    expect(source).not.toHaveProperty('storagePath');
+    const qualityListSpy = vi.spyOn(runtime.repositories.documents, 'listByKnowledgeBase');
+    const report = await (await app.request(`${base}/quality?knowledgeBaseId=${kb.id}`)).json();
+    expect(qualityListSpy).not.toHaveBeenCalled();
+    qualityListSpy.mockRestore();
+    expect(report.duplicates).toEqual([{ documentId: duplicate.document.id, name: 'copy.txt' }]);
+    expect((await app.request(`${base}/quality?knowledgeBaseId=${other.id}`)).status).toBe(404);
+    expect((await app.request(`${base}/source?knowledgeBaseId=${other.id}&chunkId=${chunk.id}`)).status).toBe(404);
+    expect((await app.request(`${base}/quality`)).status).toBe(400);
+    await runtime.reindexDocument(imported.document.id);
+    expect((await app.request(sourceUrl)).status).toBe(404);
+  });
   it('installs, exports, rebuilds and removes a validated Domain Pack through HTTP', async () => {
     const { app, runtime } = await setup();
     const archive = await createDomainPackFromDirectory(
@@ -147,6 +305,7 @@ describe('Phase 4 HTTP API', () => {
     });
     expect(uploaded.status).toBe(201);
     const imported = await uploaded.json();
+    expect(imported.document).not.toHaveProperty('storagePath');
     expect(
       (await app.request(`/api/documents/${imported.document.id}?knowledgeBaseId=${other.id}`))
         .status
@@ -205,12 +364,13 @@ describe('Phase 4 HTTP API', () => {
     ).toBe(200);
     const regeneratedResponse = await app.request(
       `/api/conversations/${answer.conversationId}/regenerate`,
-      json('POST', { responseEffort: 'high' })
+      json('POST', { responseEffort: 'high', answerStyle: 'grounded' })
     );
     expect(regeneratedResponse.status).toBe(200);
     const regenerated = await regeneratedResponse.json();
     const regeneratedSteps = await (await app.request(`/api/runs/${regenerated.runId}/steps`)).json();
     expect(regeneratedSteps.find((step: { type: string }) => step.type === 'generate').payload.responseEffort).toBe('high');
+    expect(regeneratedSteps.find((step: { type: string }) => step.type === 'generate').payload.answerStyle).toBe('grounded');
     expect(runtime.resolveAgent(agent.id).responseEffort).toBe('custom');
     expect((await app.request(`/api/agents/${agent.id}/ask`, json('POST', {
       question: 'port', responseEffort: 'invalid'

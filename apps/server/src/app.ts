@@ -15,6 +15,7 @@ import {
   UpdateKnowledgeBaseSchema,
   SearchModeSchema,
   LkaError,
+  normalizeLocalOllamaUrl,
   NotFoundError
 } from '@lka/shared';
 
@@ -24,9 +25,8 @@ export const SettingsSchema = z
       .string()
       .url()
       .refine((value) => {
-        const url = new URL(value);
-        return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password;
-      })
+        try { normalizeLocalOllamaUrl(value); return true; } catch { return false; }
+      }, 'Ollama URL must be a loopback address without credentials, path, query or fragment')
       .default('http://127.0.0.1:11434'),
     chatModel: z.string().trim().min(1).max(120).default('qwen3:4b'),
     embeddingModel: z.string().trim().min(1).max(120).default('bge-m3'),
@@ -71,17 +71,24 @@ export function createApp(runtime: LocalKnowledgeRuntime, options: ServerOptions
     status: 400 | 401 | 403 | 404 | 413 | 500 | 501
   ) => c.json({ error: { code, message } }, status);
   app.use('/api/*', async (c, next) => {
+    c.header('X-Content-Type-Options', 'nosniff');
+    c.header('Cache-Control', 'no-store');
+    c.header('Referrer-Policy', 'no-referrer');
+    c.header('Cross-Origin-Resource-Policy', 'same-origin');
     if (!hosts.includes(new URL(c.req.url).hostname))
       return fail(c, 'INVALID_HOST', 'Host is not allowed', 403);
     const origin = c.req.header('Origin');
     if (origin && !origins.includes(origin))
       return fail(c, 'INVALID_ORIGIN', 'Origin is not allowed', 403);
+    // Cross-site navigations and subresources can omit Origin entirely.
+    // Explicit allowed origins retain the separate-port development workflow.
+    const site = c.req.header('Sec-Fetch-Site');
+    if (!origin && (site === 'cross-site' || site === 'same-site'))
+      return fail(c, 'INVALID_ORIGIN', 'Cross-origin browser request is not allowed', 403);
     if (origin) {
       c.header('Access-Control-Allow-Origin', origin);
       c.header('Vary', 'Origin');
     }
-    c.header('X-Content-Type-Options', 'nosniff');
-    c.header('Cache-Control', 'no-store');
     if (c.req.method === 'OPTIONS') {
       c.header('Access-Control-Allow-Methods', 'GET,POST,PATCH,DELETE,OPTIONS');
       c.header('Access-Control-Allow-Headers', 'Content-Type,Authorization');
@@ -179,8 +186,8 @@ export function createApp(runtime: LocalKnowledgeRuntime, options: ServerOptions
   const kb = (c: Context) => runtime.resolveKnowledgeBase(id(c));
   const document = (c: Context) => {
     const kbId = idSchema.parse(c.req.query('knowledgeBaseId'));
-    const doc = repos.documents.listByKnowledgeBase(kbId).find((item) => item.id === id(c));
-    if (!doc) throw new NotFoundError('Document', id(c));
+    const doc = repos.documents.findById(id(c));
+    if (!doc || doc.knowledgeBaseId !== kbId) throw new NotFoundError('Document', id(c));
     return doc;
   };
   const conversation = (c: Context) => {
@@ -346,6 +353,27 @@ export function createApp(runtime: LocalKnowledgeRuntime, options: ServerOptions
   route('GET', '/api/knowledge-bases/:id/jobs', empty, (c) =>
     c.json(runtime.listIndexingJobs(kb(c).id))
   );
+  route('POST', '/api/knowledge-bases/:id/documents/import-stream', empty, async (c) => {
+    const knowledgeBaseId = kb(c).id;
+    const form = await c.req.formData();
+    const file = form.get('file');
+    if (!(file instanceof File) || !file.size || /[\\/]|\.\./u.test(file.name))
+      return fail(c, 'INVALID_FILE', 'Select a supported file with a safe filename', 400);
+    const content = Buffer.from(await file.arrayBuffer());
+    return streamSSE(c, async stream => {
+      const controller = new AbortController();
+      stream.onAbort(() => controller.abort());
+      try {
+        const result = await runtime.importDocumentBuffer({ knowledgeBaseId, filename: file.name, content,
+          signal: controller.signal,
+          onProgress: async progress => { await stream.writeSSE({ event: 'progress', data: JSON.stringify(progress) }); }
+        });
+        await stream.writeSSE({ event: 'result', data: JSON.stringify({ documentId: result.document.id }) });
+      } catch (error) {
+        if (!controller.signal.aborted) await stream.writeSSE({ event: 'error', data: JSON.stringify({ message: error instanceof LkaError ? error.message : 'Import failed. Check the file format and local server.' }) });
+      }
+    });
+  }, true);
   route('GET', '/api/knowledge-bases/:id/documents', empty, (c) =>
     c.json(runtime.listDocuments(kb(c).id).map(({ storagePath: _path, ...doc }) => doc))
   );
@@ -365,7 +393,8 @@ export function createApp(runtime: LocalKnowledgeRuntime, options: ServerOptions
         content: Buffer.from(await file.arrayBuffer()),
         signal: c.req.raw.signal
       });
-      return c.json(result, 201);
+      const { storagePath: _path, ...publicDocument } = result.document;
+      return c.json({ ...result, document: publicDocument }, 201);
     },
     true
   );
@@ -376,6 +405,14 @@ export function createApp(runtime: LocalKnowledgeRuntime, options: ServerOptions
   route('GET', '/api/documents/:id/chunks', empty, (c) => {
     const doc = document(c);
     return c.json(repos.chunks.listByDocument(doc.knowledgeBaseId, doc.id));
+  });
+  route('GET', '/api/documents/:id/source', empty, (c) => {
+    const doc = document(c);
+    return c.json(runtime.getDocumentSource(doc.knowledgeBaseId, doc.id, idSchema.parse(c.req.query('chunkId'))));
+  });
+  route('GET', '/api/documents/:id/quality', empty, (c) => {
+    const doc = document(c);
+    return c.json(runtime.inspectDocument(doc.knowledgeBaseId, doc.id));
   });
   route('DELETE', '/api/documents/:id', empty, async (c) =>
     c.json({ deleted: await runtime.deleteDocument(document(c).id) })
@@ -488,11 +525,18 @@ export function createApp(runtime: LocalKnowledgeRuntime, options: ServerOptions
     );
     return c.text(runtime.memory.export(value.id, value.agentId, format));
   });
-  route('POST', '/api/conversations/:id/regenerate', AskInputSchema.pick({ responseEffort: true }), async (c, body) => {
+  route('POST', '/api/conversations/:id/regenerate', AskInputSchema.pick({ responseEffort: true, answerStyle: true }), async (c, body) => {
     const value = conversation(c);
-    return c.json(await runtime.regenerate(value.id, value.agentId, c.req.raw.signal, body.responseEffort));
+    return c.json(await runtime.regenerate(value.id, value.agentId, c.req.raw.signal, body.responseEffort, body.answerStyle));
   });
   route('GET', '/api/runs', empty, (c) => c.json(repos.runs.listRecent(100)));
+  route('GET', '/api/runs/page', empty, (c) => {
+    const query = z.object({
+      page: z.coerce.number().int().min(1).max(100000000).default(1),
+      pageSize: z.coerce.number().int().min(1).max(100).default(10)
+    }).parse(c.req.query());
+    return c.json(repos.runs.listPage(query.page, query.pageSize));
+  });
   route('GET', '/api/runs/:id', empty, (c) => c.json(run(c)));
   route('GET', '/api/runs/:id/steps', empty, (c) => c.json(repos.runs.listSteps(run(c).id)));
   route('POST', '/api/runs/:id/cancel', empty, (c) =>

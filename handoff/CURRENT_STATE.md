@@ -1,9 +1,19 @@
 # CURRENT STATE — LocalKnowledge Agent
 
+## Client privacy hardening — 2026-12-07 (completed locally)
+- Reviewed local MR snapshot e624d46..7a81369, especially import SSE, source/quality reads and chat. SECURITY.md records findings/data flows; no evidence of a past breach is claimed. Remote review comments were not fetched this turn.
+- Added loopback-only validation to built-in chat/embedding and server settings; normalize localhost to literal IP; block redirects in providers and web API. Provider construction now precedes database open to fail safely on invalid URLs.
+- Added originless cross-site/same-site Fetch Metadata rejection, privacy headers/CSP defense, upload storagePath omission, unexpected import SSE error redaction. Existing KB isolation/Origin/Host/token checks retained.
+- Single-owner runtime remains: shared token grants all KB/history/backup access. No tenant accounts or application-level encryption; local Ollama/custom SDK providers remain trusted. Remote Ollama configurations now fail closed.
+- Final pnpm verify PASS: build/lint/typecheck/docs,34suites/167tests on Node22.22.3. Includes real loopback redirects (zero requests reach target), blocked remote settings/providers, token gates before import/chat, originless cross-site requests, upload metadata and SSE error redaction; existing KB/XSS tests pass.
+- Bundled Node24 initially failed DB tests because SQLite was compiled for Node22. Official Node22.22.3 downloaded into ignored .privacy-qa and SHA256 checked; prepend its node-v22.22.3-win-x64 directory to PATH when verifying with the current installed native dependency. Log .privacy-verify.log is ignored.
+- No user data/config changes, server restart or release repack. Restart backend and refresh browser to apply runtime protections; older tarballs remain unchanged. No interactive browser/packet-capture or remote CI claim. Generated eval report restored to original after tests.
+- User requested Git push after verification. Delivery targets origin/codex/development; commit/push outcome is recorded in Git history. QA runtime/logs and generated eval report are excluded.
+
 Cập nhật2026-12-06. Phase1–4 hoàn tất; Phase5 implementation và bản phát hành local đã kiểm chứng. User chọn local-only, không publish npm/cloud. Remote hiện là https://github.com/zinh8803/ai_agent.git; funding chưa cấu hình.
 
 ## Đã kiểm chứng
-- pnpm verify: build/lint/typecheck PASS,27 suites/133 tests. Final docs link correction additionally passed docs build.
+- pnpm verify: build/lint/typecheck PASS,29 suites/140 tests. Final web/docs builds also pass; features2/4 available on codex/development.
 - Domain Pack manifest/policy validation, ZIP bounds/path/symlink/executable/version checks; migration2 archive BLOB; SDK install/rollback/export/rebuild/uninstall; HTTP/CLI/UI integration.
 - Examples standalone SDK/custom tool/Domain Pack pass. Chạy example bằng `pnpm --filter @lka/examples run pack` (không bỏ run).
 -13 tarballs tại release/, manifest/checksums; isolated consumer smoke PASS native SQLite, SDK, citation và declarations.
@@ -88,3 +98,43 @@ Chạy `pnpm start` ở repo root để mở http://127.0.0.1:4317; docs /docs/.
 - Docs now use VitePress root English and vi locales, separate nav/sidebar/footer labels and Vietnamese versions of all11 guide pages plus home. Fixed vi/quickstart relative links that escaped to English; app docs entry follows UI language. Added English data-guide counterpart to avoid missing locale page.
 - verify133/133 incl routing and locale/file/link regressions; docs build passes. Live HTTP: all7app routes and12Vietnamese docs pages return200, Vietnamese HTML lang and sidebar links confirmed. No interactive browser test claimed. Static files are already served by existing server6660; no restart or user-data changes needed.
 - User requested code review, commit and push. Pre-commit verify133/133 passed; generated graphify-out changes are intentionally left outside the commit. Local data, backups and tarballs excluded. Remote origin/main matched base ba9bca6 at review time; commit/push outcome is recorded in Git history.
+
+## Citation context and document inspection — 2026-12-06
+- Implemented user-selected features2/4 on codex/development: clicking a citation opens scoped source text with offset-based highlight, bounded context and page/heading/version. Reindexed/deleted sources fail explicitly with the saved excerpt labelled historical; no guessed matches.
+- Knowledge document action is now “Xem & kiểm tra”: read-only extracted-text quality report, same-KB normalized duplicates, counts and refresh. Bilingual UI and data-guide instructions. No model calls, OCR, semantic grading, auto-edit/delete or new migration/dependency.
+- pnpm verify PASS29suites/140tests (build/lint/typecheck/tests). Final web build and docs build pass; git diff --check clean. Regression coverage includes Unicode/repeated offsets, cross-KB denial, stale citations after reindex, duplicate isolation and extraction warnings.
+- Live server restarted safely as hidden PID40636 on4317, same data directory. Real thesis read-only HTTP smoke: exact source offset0–1589 matches chunk,800characters after; quality86546normalized characters/95chunks/no warnings. This does not certify completeness or factual accuracy. No model/config/document/history changes during smoke.
+- Ctrl+F5 to load latest web; click chat citation or Knowledge → document → Xem & kiểm tra. Interactive browser QA remains unavailable. No new commit/push for these features; pre-existing graphify-out changes untouched, eval report regenerated by tests. Release tarballs remain from earlier build.
+
+## Run history pagination — 2026-12-06
+- Added server-side SQL pagination across all history,10/20/50 rows, Previous/Next, current/total pages and run count. Polls selected page every3s; page size resets to1, pending requests cannot display another page's rows. Existing inspect/cancel/refresh retained; legacy /api/runs unchanged.
+- pnpm verify PASS29suites/141tests, build/lint/typecheck clean. HTTP regression covers105runs across11pages, unique IDs, empty/out-of-range pages, invalid params and legacy100-item contract. No interactive browser test claimed.
+- Server safely reloaded PID36840 on4317, same data directory. Live read-only page1/page2 smoke returned distinct IDs. No user data or model configuration changes; refresh browser to use. Changes remain uncommitted on codex/development alongside prior features.
+
+## PR1 review, imports and mixed-file QA — 2026-12-06
+- Implemented historical citation KB recovery, stage-based SSE import progress, bounded embedding batches, per-file failure continuation, local reranking and Low strong-phrase keyword fast path. Detailed decisions in DECISIONS.md; PR1 attachment added. Copilot quota exhausted; fixed actual Codex P2 source-scope review instead. No PR comments posted.
+- Real diagnosis: OOP run3c9d1a96 took80.451s, retrieval202ms, generation80.235s with only2chunks. Top sources were title/contents slides; explanation ranked3rd and was omitted by Low. No evidence the model read all documents; model-load/hardware contribution remains unmeasured.
+- Isolated in-memory QA copied extracted data from4existing docs/825chunks without modifying user files/config/history. New ranker selects the explanatory OOP slide first. Final qwen2.5:3b Low sample7.492s,1391prompt/139outputtokens,2verified citations, no fallback. Earlier runs still omitted citations; explicit source-number markers + concise required output format fixed this sample. Not a universal accuracy or latency guarantee. Evidence .phase5-preview/multifile-result.json, excluded from Git.
+- Initial full verify146/146 passed; final gate after citation prompt/docs changes running. Deployment/commit status to follow.
+- Final gate PASS146/146 (30suites), build/lint/typecheck/docs clean. Server PID36560 on4317 now serves latest changes; same data directory. Live read-only health/search smoke passed. Refresh browser. Updating PR1 on codex/development; preserve unrelated staged graphify-out deletions.
+
+## Expanded explanation feature — 2026-12-07
+- Added chat “Cách trả lời” selector, Bám tài liệu / Giải thích mở rộng; request-level SDK/API/core/regenerate plumbing. Explicit generated-example heading and untested-code label; existing effort budgets preserved, Medium suggested. Standard/Agent supported, Lite remains extractive.
+- Uses app-owned separation of original source excerpts and generated explanation. Single local generation call, no automatic training/download/execution. Missing sources still refused. Generated code is not validated for correctness; real Qwen2.5 sample included an inconsistent explanation of a public setter, so do not claim code correctness.
+- Isolated QA on4docs/825chunks with C# BankAccount question: final21.294s,2source citations, separate generated explanation/code, no writes to user docs/config/history. .phase5-preview/expanded-result.json. Earlier delimiter approach was replaced because small model ignored delimiter; topic retrieval improved from generic “ví dụ” matches to “tính đóng gói”.
+- Final verify running; pending safe server refresh and requested Git push. Preserve unrelated staged graphify-out deletions and generated eval report.
+- Final pnpm verify PASS32suites/152tests, build/lint/typecheck/docs clean. Safe local restart PID36560 →13856 on4317, unchanged .lka-data; health pass. Browser interaction not exercised. User requested push to codex/development; commit scope excludes unrelated staged graphify-out deletions and generated eval report.
+
+## PR1 Copilot six findings — 2026-12-07
+- Reviewed PR1 head4e299be (user removed graphify-out since previous work); all six current Copilot issues reproduced in code and fixed. Old citation-KB finding already fixed.
+- Expanded verification now parses only app-added markers, displays all selected source excerpts, rejects missing/stale sources, and preserves source references like[99]. Agent expanded uses source-provenance checks without reparsing literal excerpt references as generated claims. Numeric indexing in unfenced code retained.
+- Accentless navigation request exception fixed. HTTP/SDK citation source reads only one document by ID and checks KB. Migration4 adds idx_agent_runs_created_id; legacy DB migration/reopen and EXPLAIN QUERY PLAN tests confirm no temp sort and retained runs.
+- Targeted29tests pass; final verify in progress. Pending backup/restart and requested Git push. No user data/config mutation during tests.
+- Final verify PASS33suites/159tests, build/lint/typecheck/docs clean. Backed up SQLite857f6d07-a23d-4dad-bd70-bffb51f6115b before migration4. Safe restart PID13856 →28756, same .lka-data/4317; live health/history pagination pass. Requested commit/push includes only review fixes and handoff; generated eval report excluded.
+
+## PR review follow-up — 2026-12-07
+- Fixed Copilot discussion4817951702: document quality no longer loads/normalizes every peer body per request. Migration5 stores SHA-256 over NFC + collapsed whitespace, indexed by KB/hash/status; SDK reads one target and duplicate metadata only.
+- Legacy backfill runs row-by-row once on migration; ingestion/reindex updates fingerprints atomically. Empty text excluded; Ready peers only; KB isolation preserved.
+- pnpm verify PASS: build/lint/typecheck and33suites/160tests. Regressions cover legacy migration/reopen, Unicode/whitespace, empty text, cross-KB, failed/deleted/reindexed peers, index query plan and no corpus list on quality route.
+- History-index review4817894466 was already fixed in49f9ce9; live EXPLAIN confirms idx_agent_runs_created_id covering index, no temporary sort.
+- Backup c29d4a62-81b6-41b2-bc1f-860b2cc0a7dc before migration5. Server restarted safely PID13316, same .lka-data; all4documents fingerprinted and actual thesis quality HTTP returns ok/95chunks. User model settings unchanged. Generated tests/eval/report.json excluded from commit.

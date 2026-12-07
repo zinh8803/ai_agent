@@ -27,6 +27,8 @@ import type {
   Agent,
   AgentRun,
   AgentRunStep,
+  AnswerStyle,
+  ImportProgress,
   AskResult,
   Citation,
   Conversation,
@@ -40,11 +42,12 @@ import type {
   RetrievalResult,
   ResponseEffort
 } from '@lka/shared';
-import { api, download, answerStream, InterruptedAnswerError } from './api';
+import { api, download, answerStream, InterruptedAnswerError, importDocument } from './api';
 import { Button } from './button';
 import { AiSetupGuide, EffortSelect, ModelSelect } from './ai-config';
 import './style.css';
 import { PAGE_PATHS, pageFromPath, type Page } from './navigation';
+import { QualityReport, SourceViewer } from './document-inspection';
 
 const MarkdownContent = lazy(() => import('./markdown'));
 type Lang = 'vi' | 'en';
@@ -184,7 +187,7 @@ function App() {
   }, [language]);
   const kbs = useData<KnowledgeBase[]>('/knowledge-bases', version, [], onError);
   const agents = useData<Agent[]>('/agents', version, [], onError);
-  const runs = useData<AgentRun[]>('/runs', version, [], onError, page === 'runs' ? 3000 : 0);
+  const runs = useData<AgentRun[]>('/runs', version, [], onError);
   return (
     <div className="app-shell">
       <aside className={menu ? 'sidebar open' : 'sidebar'}>
@@ -283,7 +286,7 @@ function App() {
           {page === 'knowledge' && <Knowledge {...{ t, version, onError, kbs, act, refresh }} />}
           {page === 'agents' && <Agents {...{ t, agents, kbs, act, refresh }} />}
           {page === 'chat' && <Chat {...{ t, agents, version, onError, act, refresh }} />}
-          {page === 'runs' && <Runs {...{ t, runs, act, refresh }} />}
+          {page === 'runs' && <Runs {...{ t, version, onError, act, refresh }} />}
           {page === 'settings' && <Preferences {...{ t, version, onError, act, refresh }} />}
           {page === 'about' && (
             <>
@@ -533,6 +536,8 @@ function Knowledge({
   const [mode, setMode] = useState('keyword');
   const [result, setResult] = useState<RetrievalResult | null>(null);
   const [uploading, setUploading] = useState(false);
+  const uploadLock = useRef(false);
+  const [importState, setImportState] = useState<{ filename: string; index: number; total: number; progress: ImportProgress | null; successes: number; errors: string[] } | null>(null);
   const docs = useData<KnowledgeDocument[]>(
     kbId ? `/knowledge-bases/${kbId}/documents` : '',
     version,
@@ -549,19 +554,31 @@ function Knowledge({
   );
   const current = kbs.find((kb) => kb.id === kbId);
   const upload = (files: FileList | null) => {
-    if (!files || !kbId) return;
+    if (!files?.length || !kbId || uploadLock.current) return;
     const list = Array.from(files);
+    uploadLock.current = true;
+    setUploading(true);
     act(async () => {
-      setUploading(true);
+      let successes = 0;
+      const errors: string[] = [];
       try {
-        for (const file of list) {
-          const data = new FormData();
-          data.set('file', file);
-          await api(`/knowledge-bases/${kbId}/documents`, 'POST', data);
+        for (const [index, file] of list.entries()) {
+          setImportState({ filename: file.name, index, total: list.length, progress: null, successes, errors: [...errors] });
+          try {
+            await importDocument(`/knowledge-bases/${kbId}/documents/import-stream`, file, progress => {
+              setImportState({ filename: file.name, index, total: list.length, progress, successes, errors: [...errors] });
+            });
+            successes++;
+          } catch (error) {
+            errors.push(`${file.name}: ${error instanceof Error ? error.message : String(error)}`);
+          }
+          setImportState({ filename: file.name, index: index + 1, total: list.length, progress: null, successes, errors: [...errors] });
+          refresh();
         }
-        refresh();
       } finally {
+        uploadLock.current = false;
         setUploading(false);
+        refresh();
       }
     });
   };
@@ -657,6 +674,17 @@ function Knowledge({
                 }}
               />
             </label>
+            {importState && <section className="notice" aria-live="polite">
+              <strong>{uploading ? `${importState.filename} · ${Math.min(importState.index + 1, importState.total)}/${importState.total}` : t('Import finished', 'Đã xử lý xong lượt nhập')}</strong>
+              <p>{uploading ? (importState.progress ? t(
+                `Processing: ${importState.progress.stage} — ${importState.progress.percent}%`,
+                `${({ parsing: 'Đọc văn bản', chunking: 'Chia đoạn', embedding: 'Tạo vector', indexing: 'Lưu chỉ mục', complete: 'Hoàn tất' })[importState.progress.stage]} — ${importState.progress.percent}%`
+              ) : t('Uploading file…', 'Đang gửi file…')) : `${importState.successes}/${importState.total} ${t('files imported successfully', 'file nhập thành công')}`}</p>
+              <progress max={100} value={Math.floor((importState.index + (importState.progress?.percent ?? 0) / 100) / importState.total * 100)} aria-label={t('Batch progress', 'Tiến độ lượt nhập')} />
+              <small>{t('Estimated by processing stages; 100% per file only after indexing finishes.', 'Phần trăm ước tính theo công đoạn; mỗi file chỉ đạt 100% khi lưu chỉ mục xong.')}</small>
+              {importState.progress?.totalChunks !== undefined && <p>{importState.progress.completedChunks}/{importState.progress.totalChunks} {t('passages embedded', 'đoạn đã tạo vector')}</p>}
+              {importState.errors.length > 0 && <ul role="alert">{importState.errors.map((error, index) => <li key={index}>{error}</li>)}</ul>}
+            </section>}
             <div className="table-wrap">
               <table>
                 <thead>
@@ -698,7 +726,7 @@ function Knowledge({
                               )
                             }
                           >
-                            {t('Preview', 'Xem')}
+                            {t('Preview & check', 'Xem & kiểm tra')}
                           </Button>
                           <Button
                             variant="ghost"
@@ -904,6 +932,7 @@ function Knowledge({
       {preview && (
         <Modal title={preview.doc.name} close={() => setPreview(null)}>
           <h3>{t('Document text', 'Nội dung tài liệu')}</h3>
+          <QualityReport documentId={preview.doc.id} knowledgeBaseId={preview.doc.knowledgeBaseId} t={t} />
           <pre className="document-preview">{preview.doc.extractedText}</pre>
           <h3>{t('Indexed chunks', 'Các đoạn đã lập chỉ mục')}</h3>
           {preview.chunks.map((chunk) => (
@@ -1323,6 +1352,7 @@ function Chat({
   refresh: () => void;
 }) {
   const [agentId, setAgentId] = useState(agents[0]?.id ?? '');
+  const [answerStyle, setAnswerStyle] = useState<AnswerStyle>('grounded');
   const [chatEffort, setChatEffort] = useState<ResponseEffort | ''>('');
   const [conversationId, setConversationId] = useState('');
   const [messages, setMessages] = useState<StoredMessage[]>([]);
@@ -1389,7 +1419,7 @@ function Chat({
       }
       const result = await answerStream(
         `/agents/${agentId}/stream`,
-        { question: input, conversationId: activeConversationId, responseEffort: chatEffort || undefined },
+        { question: input, conversationId: activeConversationId, responseEffort: chatEffort || undefined, answerStyle },
         controller.current.signal,
         setDraft
       );
@@ -1432,7 +1462,7 @@ function Chat({
           disabled={streaming}
           onChange={(event) => {
             setAgentId(event.target.value);
-            setChatEffort('');
+            setChatEffort(''); setAnswerStyle('grounded');
             setConversationId('');
             setMessages([]);
           }}
@@ -1589,7 +1619,7 @@ function Chat({
                       const result = await api<AskResult>(
                         `/conversations/${conversationId}/regenerate`,
                         'POST',
-                        { responseEffort: chatEffort || undefined },
+                        { responseEffort: chatEffort || undefined, answerStyle },
                         abort.signal
                       );
                       await load(result.conversationId);
@@ -1658,7 +1688,16 @@ function Chat({
                 }
               }}
             />
+            {answerStyle === 'expanded' && <small className="muted">{t('Examples are AI-generated, not source quotes. Code is not executed. Medium is recommended for detailed examples. The answer appears after source checks.', 'Ví dụ do AI tạo, không phải trích nguyên văn. Code chưa được chạy. Nên chọn Medium cho ví dụ chi tiết; câu trả lời hiển thị sau khi kiểm tra nguồn.')}</small>}
             <div className="composer-toolbar">
+              <label className="chat-effort">
+                <span>{t('Answer style', 'Cách trả lời')}</span>
+                <select aria-label={t('Answer style', 'Cách trả lời')} value={answerStyle} disabled={!agentId || streaming}
+                  onChange={event => setAnswerStyle(event.target.value as AnswerStyle)}>
+                  <option value="grounded">{t('Based on documents', 'Bám tài liệu')}</option>
+                  <option value="expanded" disabled={agents.find(agent => agent.id === agentId)?.mode === 'lite'}>{t('Expanded explanation (Standard/Agent)', 'Giải thích mở rộng (Standard/Agent)')}</option>
+                </select>
+              </label>
               <label className="chat-effort">
                 <span>{t('Effort', 'Mức xử lý')}</span>
                 <select aria-label={t('Response effort for this chat', 'Mức xử lý trong chat')}
@@ -1699,19 +1738,7 @@ function Chat({
           title={`[${citation.citationIndex}] ${citation.documentName}`}
           close={() => setCitation(null)}
         >
-          <Badge>
-            {citation.verified
-              ? t('Verified source', 'Nguồn đã xác minh')
-              : t('Unverified', 'Chưa xác minh')}
-          </Badge>
-          <p>
-            {citation.heading}
-            {citation.pageNumber ? ` · Page ${citation.pageNumber}` : ''}
-          </p>
-          <blockquote>{citation.excerpt}</blockquote>
-          <small>
-            {t('Chunk', 'Đoạn')}: {citation.chunkId}
-          </small>
+          <SourceViewer key={citation.chunkId} citation={citation} knowledgeBaseId={citation.knowledgeBaseId ?? ''} t={t} />
         </Modal>
       )}
     </>
@@ -1720,16 +1747,26 @@ function Chat({
 
 function Runs({
   t,
-  runs,
+  version,
+  onError,
   act,
   refresh
 }: {
   t: Translate;
-  runs: AgentRun[];
+  version: number;
+  onError: (message: string) => void;
   act: Action;
   refresh: () => void;
 }) {
   const [detail, setDetail] = useState<{ run: AgentRun; steps: AgentRunStep[] } | null>(null);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const result = useData<{ items: AgentRun[]; total: number; page: number; pageSize: number } | null>(
+    `/runs/page?page=${page}&pageSize=${pageSize}`, version, null, onError, 3000
+  );
+  const runs = result?.items ?? [];
+  const currentPage = result?.page ?? page;
+  const totalPages = Math.max(1, Math.ceil((result?.total ?? 0) / pageSize));
   return (
     <>
       <div className="page-heading">
@@ -1748,6 +1785,16 @@ function Runs({
           {t('Refresh', 'Làm mới')}
         </Button>
       </div>
+      <nav className="toolbar" aria-label={t('Run history pagination', 'Phân trang lịch sử chạy')}>
+        <label>{t('Rows per page', 'Số dòng mỗi trang')}{' '}
+          <select value={pageSize} onChange={event => { setPageSize(Number(event.target.value)); setPage(1); }}>
+            {[10, 20, 50].map(size => <option key={size} value={size}>{size}</option>)}
+          </select>
+        </label>
+        <span role="status">{result ? `${t('Page', 'Trang')} ${currentPage}/${totalPages} · ${result.total} ${t('runs', 'lượt chạy')}` : t('Loading…', 'Đang tải…')}</span>
+        <Button variant="outline" disabled={!result || currentPage <= 1} onClick={() => setPage(currentPage - 1)}>{t('Previous', 'Trước')}</Button>
+        <Button variant="outline" disabled={!result || currentPage >= totalPages} onClick={() => setPage(currentPage + 1)}>{t('Next', 'Sau')}</Button>
+      </nav>
       <section className="panel table-wrap">
         <table>
           <thead>
@@ -1806,7 +1853,7 @@ function Runs({
             ))}
           </tbody>
         </table>
-        {!runs.length && (
+        {result && !runs.length && (
           <Empty
             title={t('No executions yet', 'Chưa có lần thực thi')}
             detail={t(

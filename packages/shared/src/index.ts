@@ -10,3 +10,4 @@ export * from './evidence.js';
 export * from './agent-services.js';
 export * from './domain-pack.js';
 export * from './response-effort.js';
+export * from './document-inspection.js';

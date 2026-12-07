@@ -69,7 +69,7 @@ pnpm start
 
 - `LKA_SERVER_HOST` mặc định `127.0.0.1`; `LKA_SERVER_PORT` mặc định `4317` (vẫn nhận alias `LKA_HOST`/`LKA_PORT`).
 - `LKA_DATA_DIR`: đường dẫn tuyệt đối hoặc tương đối từ gốc repository đối với server; CLI/SDK giải đường dẫn tương đối từ working directory.
-- `LKA_OLLAMA_BASE_URL`, `LKA_DEFAULT_CHAT_MODEL`, `LKA_DEFAULT_EMBEDDING_MODEL`: giá trị ban đầu; cấu hình đã lưu trong Settings được ưu tiên.
+- `LKA_OLLAMA_BASE_URL`, `LKA_DEFAULT_CHAT_MODEL`, `LKA_DEFAULT_EMBEDDING_MODEL`: giá trị ban đầu; cấu hình đã lưu trong Settings được ưu tiên. URL Ollama chỉ chấp nhận loopback (`127.0.0.1`, `localhost`, `[::1]`), không có path/query/credentials; URL máy khác và redirect bị từ chối để bảo vệ tài liệu/câu hỏi.
 - Model/URL/runtime limits lưu tại Settings có hiệu lực sau khởi động lại. Chat model và context length là mặc định cho **Agent mới**; sửa Agent hiện có ở Agent Builder. Theme/language lưu riêng trong trình duyệt.
 - `LKA_ALLOWED_ORIGINS`: danh sách origin chính xác, phân cách dấu phẩy; mặc định chỉ localhost/127.0.0.1 ở cổng API và 5173.
 - Bind ngoài loopback bắt buộc `LKA_AUTH_TOKEN` ngẫu nhiên ít nhất 24 ký tự và origin LAN tin cậy trong allowlist. Nhập cùng token vào Settings của trình duyệt; token chỉ lưu trong sessionStorage. Dùng mạng tin cậy hoặc HTTPS reverse proxy nếu cần bảo vệ token trên đường truyền.

@@ -129,6 +129,7 @@ Bảng theo dõi tiến độ thực thi dự án theo [IMPLEMENTATION_PLAN.md](
 - [ ] Chạy/pass CI matrix remote Windows/Linux/macOS Node22/24 khi có repository
 
 ## Post-release fixes
+- [x] Review MR và bảo mật import/câu hỏi client: loopback-only/redirect, Origin/Fetch Metadata, token, che lỗi/đường dẫn; verify Node22 PASS34suites/167tests. Chưa có phân quyền multi-tenant/mã hóa ứng dụng; chưa restart server. User yêu cầu Git push sau nghiệm thu; xem Git history.
 - [x] Giữ câu trả lời dở khi timeout/Stop/mất kết nối, giữ ID hội thoại và báo EOF thiếu result;5 regression tests, pnpm verify82/82 pass.
 - [x] Sửa cấu hình ngôn ngữ trả lời, ưu tiên Agent/KB và tách thinking Qwen3;7 regression tests mới, pnpm verify89/89 pass.
 - [x] Khắc phục chờ tóm tắt kéo dài: user-approved qwen2.5:3b cho vinh, HTTP summary21.5s/2citations; elapsed UI; verify89/89 pass.
@@ -140,3 +141,12 @@ Bảng theo dõi tiến độ thực thi dự án theo [IMPLEMENTATION_PLAN.md](
 - [x] Mức Low/Medium/High/Tùy chỉnh lưu theo trợ lý, áp dụng giới hạn nguồn/ngữ cảnh/đầu ra; hướng dẫn cho người mới, select model local và tải có tiến độ/dừng; verify131/131, HTTP Low16.4s/2nguồn/1citation. Chưa QA tương tác trình duyệt do công cụ không kết nối được.
 - [x] Đặt Low/Medium/High ngay khung chat cạnh nút Gửi; ghi đè theo yêu cầu cho gửi/tạo lại, không đổi cấu hình trợ lý; verify131/131.
 - [x] URL riêng cho7màn hình, điều hướng History API; docs đủ trang/menu tiếng Việt, giữ locale khi chuyển mục; verify133/133 và HTTP19đường dẫn pass.
+- [x] Mở citation đúng đoạn, tô sáng và ngữ cảnh; báo nguồn cũ không còn khớp, cô lập KB; kiểm thử offset Unicode và HTTP sau reindex.
+- [x] Kiểm tra chất lượng văn bản local và trùng tài liệu cùng KB, hướng dẫn song ngữ; full verify140/140 pass.
+- [x] Phân trang lịch sử chạy từ SQLite,10/20/50 dòng, Trước/Sau và tổng lượt; giữ chi tiết/hủy/làm mới, verify141/141 và live HTTP hai trang khác nhau.
+- [x] Sửa P2 review PR1: citation cũ vẫn mở đúng kho sau khi đổi kho của trợ lý; xác minh Copilot chưa review do hết quota.
+- [x] Import nhiều file có tiến độ theo công đoạn/số đoạn vector, xử lý lỗi từng file và ngắt kết nối; không báo thành công giả.
+- [x] Cải thiện tìm nguồn nhiều tài liệu: giảm mục lục/tham khảo, loại đoạn trùng, Low dùng từ khóa khi khớp rõ;146tests pass và Qwen2.5 real4docs/825chunks sample7.492s/2citations.
+- [x] Thêm Giải thích mở rộng trong chat: ví dụ AI tự tạo có nhãn, nguồn tài liệu tách riêng, gửi/tạo lại/lưu hội thoại;152tests pass và thử model local thực tế. Code minh họa chưa được chạy/kiểm thử.
+- [x] Sửa6review Copilot PR1: source references, đủ nguồn mở rộng, bảo toàn chỉ số code, truy vấn không dấu, đọc1document và index lịch sử;159tests pass, backup trước migration4.
+- [x] Sửa review mới về kiểm tra tài liệu trùng: fingerprint chuẩn hóa có index theo KB, migration5/reindex đồng bộ, không đọc toàn bộ kho mỗi lần; verify160/160 và HTTP dữ liệu thật pass.

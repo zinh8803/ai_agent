@@ -1,4 +1,5 @@
 import type Database from 'better-sqlite3';
+import { documentFingerprint } from './document-fingerprint.js';
 import {
   type Agent,
   type AgentRepository,
@@ -322,6 +323,14 @@ class SqliteDocumentRepository implements DocumentRepository {
     return row ? mapDocumentRow(row) : null;
   }
 
+  public findNormalizedDuplicates(knowledgeBaseId: string, documentId: string): Array<{ documentId: string; name: string }> {
+    return this.db.prepare(`SELECT peer.id AS documentId, peer.name FROM documents target
+      JOIN documents peer ON peer.knowledge_base_id = target.knowledge_base_id
+        AND peer.normalized_text_hash = target.normalized_text_hash AND peer.status = 'Ready'
+      WHERE target.id = ? AND target.knowledge_base_id = ? AND peer.id <> target.id
+      ORDER BY peer.created_at DESC, peer.id DESC`).all(documentId, knowledgeBaseId) as Array<{ documentId: string; name: string }>;
+  }
+
   public findByChecksum(knowledgeBaseId: string, sha256: string): Document | null {
     const row = this.db
       .prepare('SELECT * FROM documents WHERE knowledge_base_id = ? AND sha256 = ?')
@@ -408,10 +417,10 @@ class SqliteDocumentRepository implements DocumentRepository {
       this.db
         .prepare(
           `UPDATE documents
-           SET extracted_text = ?, chunk_count = ?, status = 'Ready', error_message = NULL, updated_at = ?
+           SET extracted_text = ?, normalized_text_hash = ?, chunk_count = ?, status = 'Ready', error_message = NULL, updated_at = ?
            WHERE id = ?`
         )
-        .run(params.extractedText, createdChunks.length, now, doc.id);
+        .run(params.extractedText, documentFingerprint(params.extractedText), createdChunks.length, now, doc.id);
 
       this.db
         .prepare('UPDATE knowledge_bases SET index_version = index_version + 1, updated_at = ? WHERE id = ?')
@@ -833,8 +842,9 @@ class SqliteConversationRepository implements ConversationRepository {
 
   public listCitationsByMessage(messageId: string): Citation[] {
     const rows = this.db
-      .prepare('SELECT * FROM citations WHERE message_id = ? ORDER BY citation_index ASC')
+      .prepare('SELECT c.*, d.knowledge_base_id FROM citations c LEFT JOIN documents d ON d.id = c.document_id WHERE c.message_id = ? ORDER BY c.citation_index ASC')
       .all(messageId) as Array<{
+      knowledge_base_id: string | null;
       id: string;
       message_id: string;
       citation_index: number;
@@ -848,6 +858,7 @@ class SqliteConversationRepository implements ConversationRepository {
     }>;
 
     return rows.map((row) => ({
+      knowledgeBaseId: row.knowledge_base_id ?? undefined,
       id: row.id,
       messageId: row.message_id,
       citationIndex: row.citation_index,
@@ -1022,6 +1033,14 @@ class SqliteRunRepository implements RunRepository {
       durationMs: row.duration_ms,
       createdAt: row.created_at
     }));
+  }
+
+  public listPage(page: number, pageSize: number) {
+    const { total } = this.db.prepare('SELECT COUNT(*) AS total FROM agent_runs').get() as { total: number };
+    const currentPage = Math.min(page, Math.max(1, Math.ceil(total / pageSize)));
+    const rows = this.db.prepare('SELECT id FROM agent_runs ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?')
+      .all(pageSize, (currentPage - 1) * pageSize) as Array<{ id: string }>;
+    return { items: rows.map(row => this.findById(row.id)!).filter(Boolean), total, page: currentPage, pageSize };
   }
 
   public listRecent(limit = 50): AgentRun[] {
