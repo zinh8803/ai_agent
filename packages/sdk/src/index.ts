@@ -13,7 +13,8 @@ import {
   type IngestResult,
   type RebuildVectorsResult
 } from '@lka/knowledge';
-import { OllamaChatProvider, OllamaEmbeddingProvider } from '@lka/providers';
+import { OllamaChatProvider, OllamaEmbeddingProvider, ComfyUiImageProvider } from '@lka/providers';
+import { ImageGenerationService } from './image-generation.js';
 import { HybridRetriever, TermCoverageReranker, KeywordQueryRewriter } from '@lka/retrieval';
 import {
   type Agent,
@@ -52,6 +53,9 @@ import { LocalFileStorage, SqliteDatabaseManager } from '@lka/storage';
 import { DomainPackService } from './domain-packs.js';
 
 export interface LocalKnowledgeRuntimeConfig {
+  /** Optional local image engine, independent from Ollama and knowledge retrieval. */
+  imageProvider?: import('@lka/shared').ImageGenerationProvider;
+  comfyUiBaseUrl?: string;
   /** Base directory for SQLite DB and uploaded files. Defaults to LKA_DATA_DIR or ./.lka-data */
   dataDir?: string;
   /** Override SQLite path (e.g. ':memory:' for ephemeral/testing instances) */
@@ -87,6 +91,7 @@ export interface LocalKnowledgeRuntimeConfig {
 }
 
 export class LocalKnowledgeRuntime {
+  public readonly images: ImageGenerationService;
   public getDocumentSource(knowledgeBaseId: string, documentId: string, chunkId: string) {
     const document = this.repositories.documents.findById(documentId);
     const chunk = this.repositories.chunks.findByIds(knowledgeBaseId, [chunkId]).find(item => item.documentId === documentId);
@@ -141,6 +146,7 @@ export class LocalKnowledgeRuntime {
         defaultModel: config.defaultEmbeddingModel
       });
 
+    this.images = new ImageGenerationService(this.dataDir, config.imageProvider ?? new ComfyUiImageProvider({ baseUrl: config.comfyUiBaseUrl }));
     const dbPath = config.dbPath ?? path.join(this.dataDir, 'lka.db');
     this.dbManager = new SqliteDatabaseManager({ dbPath, logger });
     this.repositories = this.dbManager.repositories;
@@ -394,6 +400,7 @@ export class LocalKnowledgeRuntime {
     if (this.indexingQueue.isProcessing) {
       throw new Error('Cannot close while indexing is active; await drainIndexingQueue() first.');
     }
+    this.images.close();
     this.dbManager.close();
   }
 }
@@ -409,3 +416,4 @@ export { DomainPackService, type ImportDomainPackOptions } from './domain-packs.
 export { validateDomainPack, createDomainPackArchive, createDomainPackFromDirectory, PACK_LIMITS } from '@lka/domain';
 export type { ValidatedDomainPack } from '@lka/domain';
 export { ToolRegistry } from '@lka/tools';
+export { ImageGenerationService } from './image-generation.js';

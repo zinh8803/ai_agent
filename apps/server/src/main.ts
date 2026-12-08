@@ -30,6 +30,14 @@ app.use(
   '/docs/*',
   serveStatic({ root: docsRoot, rewriteRequestPath: (url) => url.replace(/^\/docs/u, '') })
 );
+// VitePress emits .html files, while links can omit the extension.
+app.use('/docs/*', async (c, next) => {
+  if (!/\/[^/.]+$/u.test(c.req.path)) return next();
+  return serveStatic({
+    root: docsRoot,
+    rewriteRequestPath: (url) => `${url.replace(/^\/docs/u, '')}.html`
+  })(c, next);
+});
 app.get('/docs/*', (c) =>
   c.text('Documentation page not found. Run pnpm build to build local docs.', 404)
 );
@@ -38,7 +46,7 @@ app.use('/*', async (c, next) => {
     return c.json({ error: { code: 'NOT_FOUND', message: 'Route not found' } }, 404);
   c.header(
     'Content-Security-Policy',
-    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'"
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'"
   );
   await next();
 });

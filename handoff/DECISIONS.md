@@ -1,5 +1,12 @@
 # TECHNICAL DECISIONS (ADR Summary)
 
+## 2026-12-07 — Local image generation
+- Separate image-provider port in shared, ComfyUI implementation in providers, SDK composition/job/storage service. Core document QA unchanged. Explicit prompt/options only; no automatic KB or history attachment and no model-selected tool.
+- Fixed built-in checkpoint SD1.x/SDXL graph (one image), no arbitrary workflow/code/upload. Local .safetensors names from engine; loopback endpoint only, no redirects,16MiB response bounds, PNG signature/dimensions and job-specific output filename verified. Custom local engines remain trusted extensions.
+- One active job per runtime;30min deadline; stop waiting attempts newer per-job cancellation and deletes only its pending queue item. Never global /interrupt. Older engine may continue running; UI/docs disclose this. Engine history/output copies are not deleted automatically.
+- Completed PNG+JSON stored under dataDir/generated-images with atomic metadata publication, max200images; recent job cache bounded50. No SQLite migration; pending jobs do not recover across restarts, completed gallery does. Runtime-wide auth, no tenant isolation or app encryption.
+- Reuse incumbent web shell/theme/components; dedicated /images page, English/Vietnamese, empty engine setup and honest waiting states. Blob previews fetched with auth, CSP img-src adds blob only; remote images remain blocked.
+
 ## 2026-12-07 — Client data network boundary
 - Built-in Ollama chat/embedding providers now enforce loopback-only URLs for SDK, CLI and server settings, normalize localhost to a literal IP, reject credentials/path/query/fragment, and refuse redirects. Previously configured remote endpoints fail closed; custom providers remain a trusted extension point.
 - Browser API requests also refuse redirects. API rejects originless cross-site/same-site Fetch Metadata requests while keeping explicit allowed development origins and non-browser clients. This is browser defense, not identity/authentication.
