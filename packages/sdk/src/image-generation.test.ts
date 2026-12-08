@@ -1,8 +1,8 @@
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, rm, rename, symlink, readFile, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import type { ImageGenerationProvider, ImageGenerationJob } from '@lka/shared';
 import { ImageGenerationService } from './image-generation.js';
 
@@ -89,4 +89,43 @@ it('returns not found when a persisted PNG is missing instead of exposing a file
   await expect(service.read(job.id)).rejects.toMatchObject({ code: 'NOT_FOUND', statusCode: 404 });
   await service.delete(job.id);
   expect(await service.list()).toEqual([]);
+});
+
+it('rejects a linked gallery directory without reading, deleting or writing outside it', async () => {
+  const { service, dir } = await setup(async () => new Uint8Array([1, 2, 3]));
+  const job = service.start(input);
+  await finish(service, job.id);
+  const gallery = path.join(dir, 'generated-images');
+  const outside = path.join(dir, 'outside');
+  await rename(gallery, outside);
+  await symlink(outside, gallery, 'junction');
+  await expect(service.read(job.id)).rejects.toThrow();
+  await expect(service.delete(job.id)).rejects.toThrow();
+  const next = service.start(input);
+  expect((await finish(service, next.id)).status).toBe('failed');
+  expect(await readFile(path.join(outside, `${job.id}.png`))).toEqual(Buffer.from([1, 2, 3]));
+  await expect(readFile(path.join(outside, `${next.id}.png`))).rejects.toMatchObject({ code: 'ENOENT' });
+});
+
+it('rejects linked image files and leaves their target unchanged', async () => {
+  const { service, dir } = await setup(async () => new Uint8Array([1, 2, 3]));
+  const job = service.start(input);
+  await finish(service, job.id);
+  const file = path.join(dir, 'generated-images', `${job.id}.png`);
+  const outside = path.join(dir, 'private');
+  await writeFile(outside, 'abc');
+  await rm(file);
+  await symlink(outside, file);
+  await expect(service.read(job.id)).rejects.toThrow();
+  await expect(service.delete(job.id)).rejects.toThrow();
+  expect(await readFile(outside, 'utf8')).toBe('abc');
+});
+
+it('does not call the provider when cancelled before generation starts', async () => {
+  const generate = vi.fn<ImageGenerationProvider['generate']>(async () => new Uint8Array([1]));
+  const { service } = await setup(generate);
+  const job = service.start(input);
+  service.cancel(job.id);
+  expect((await finish(service, job.id)).status).toBe('cancelled');
+  expect(generate).not.toHaveBeenCalled();
 });

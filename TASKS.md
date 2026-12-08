@@ -184,3 +184,5 @@ Bảng theo dõi tiến độ thực thi dự án theo [IMPLEMENTATION_PLAN.md](
 - [x] Sửa URL docs không có đuôi .html (hướng dẫn tạo ảnh VI/EN); build/lint và7kiểm tra HTTP pass.
 
 - [x] Move audit to codex/development, merge upstream, fix ComfyUI Zod4 integration;195tests on Node22/24.
+
+- [x] Mitigate generated-image symlinks and prevent provider calls after early cancellation;198tests on Node22/24.

@@ -23,3 +23,5 @@ Guard SDK close during background indexing; observe detached worker failures.
 - Reject cross-KB vector writes and filter inconsistent historical vector rows; recheck migrations under a write lock and close SQLite on initialization failure.
 
 Integrate upstream image generation and adapt ComfyUI history/output record schemas to Zod4.
+
+- Reject existing symlinks in generated-image storage, including cleanup, and stop cancelled jobs before invoking the image provider.

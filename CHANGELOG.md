@@ -24,3 +24,5 @@ No public npm/GitHub/site release has been performed. Hardware-specific 8/16 GB 
 - Reject cross-KB vector writes and filter inconsistent historical vector rows; recheck migrations under a write lock and close SQLite on initialization failure.
 
 - Integrated upstream image-generation/docs changes; ComfyUI history and output schemas now use the Zod4 record signature.
+
+- Reject existing symlinks in generated-image storage, including cleanup, and stop cancelled jobs before invoking the image provider.

@@ -208,3 +208,11 @@ Final storage artifact consumer smoke also passed on Linux Node22.22.3; evidence
 - Complete source audit, real ComfyUI/Ollama inference, Windows/macOS evidence and publisher setup remain outstanding. No model quality claim, publication or push.
 
 The merged development artifacts also pass Node22.22.3 external consumer smoke (development-smoke22.log); both runtime checks use the latest13tarballs.
+
+## Image storage and early cancellation — 2026-12-08
+- Added three regressions; all failed on prior code: gallery junction follows external storage, PNG symlink exposes target bytes, immediate cancellation still invokes provider.
+- Reject existing directory/metadata/PNG/temp symlinks in generated image operations and cleanup. Abort checks before directory setup and provider invocation prevent already-cancelled work. Parent data directory remains trusted; concurrent path replacement is not race-free.
+- Full verify on Linux Node22.22.3 and24.22.3 passes41files/198tests, build/lint/typecheck.13tarballs repacked; Node24 consumer smoke passes. Evidence image-storage-before.log, image-storage-verify22.log, image-storage-verify24.log, image-storage-pack.log, image-storage-smoke24.log under /workspace/audit-evidence.
+- Audit now13findings:2High,8Medium,3Low;11fixed,2existing-symlink mitigations. Remaining full-source/OS/inference/publisher gates unchanged. No user data changes, push or publication.
+
+Latest image-storage artifacts also pass Node22 external consumer smoke; image-storage-smoke22.log records the result.
