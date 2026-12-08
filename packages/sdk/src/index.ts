@@ -389,7 +389,11 @@ export class LocalKnowledgeRuntime {
     await this.dbManager.backupTo(destinationPath);
   }
 
+  /** Finish outstanding operations and await drainIndexingQueue() before closing. */
   public close(): void {
+    if (this.indexingQueue.isProcessing) {
+      throw new Error('Cannot close while indexing is active; await drainIndexingQueue() first.');
+    }
     this.dbManager.close();
   }
 }

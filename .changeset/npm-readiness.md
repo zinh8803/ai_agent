@@ -1,0 +1,23 @@
+---
+"@lka/citations": minor
+"@lka/cli": minor
+"@lka/core": minor
+"@lka/domain": minor
+"@lka/knowledge": minor
+"@lka/memory": minor
+"@lka/providers": minor
+"@lka/retrieval": minor
+"@lka/sdk": minor
+"@lka/shared": minor
+"@lka/storage": minor
+"@lka/tools": minor
+"@lka/validation": minor
+---
+
+Prepare the first public release with Node >=22.13 and Zod4 validation schemas. Consumers using Zod3-specific exported schema types must migrate. Preserve absent fields in partial updates. Harden provider timeout/download completion and existing storage symlink checks. Include verified tarball metadata and installation guidance.
+
+Keep an existing indexed document when incremental replacement parsing or embedding fails.
+
+Guard SDK close during background indexing; observe detached worker failures.
+
+- Reject cross-KB vector writes and filter inconsistent historical vector rows; recheck migrations under a write lock and close SQLite on initialization failure.

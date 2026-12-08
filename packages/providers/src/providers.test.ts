@@ -264,3 +264,11 @@ it('never returns an unterminated thinking block from generate', async () => {
   const provider = new OllamaChatProvider({ fetchFn: async () => new Response(JSON.stringify({ message: { content: '<THINK>private' } })) });
   await expect(provider.generate({ model: 'local', messages: [] })).rejects.toThrow('no final answer');
 });
+
+
+it('rejects a truncated model download instead of reporting success', async () => {
+  const provider = new OllamaChatProvider({
+    fetchFn: async () => new Response(createNdjsonStream([JSON.stringify({ status: 'pulling manifest' })]))
+  });
+  await expect(provider.pullModel({ model: 'test', confirmedByUser: true })).rejects.toThrow('before completion');
+});

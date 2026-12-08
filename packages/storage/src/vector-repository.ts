@@ -131,6 +131,7 @@ export class SqliteVectorRepository implements VectorRepository {
         `INSERT INTO chunk_embeddings (chunk_id, knowledge_base_id, model_name, dimensions, vector_blob, created_at)
          VALUES (?, ?, ?, ?, ?, ?)
          ON CONFLICT(chunk_id) DO UPDATE SET
+           knowledge_base_id = excluded.knowledge_base_id,
            model_name = excluded.model_name,
            dimensions = excluded.dimensions,
            vector_blob = excluded.vector_blob,
@@ -141,7 +142,13 @@ export class SqliteVectorRepository implements VectorRepository {
         'UPDATE document_chunks SET embedding_model_version = ? WHERE id = ? AND knowledge_base_id = ?'
       );
 
+      const scopedChunk = this.db.prepare(`SELECT dc.id FROM document_chunks dc
+        JOIN documents d ON d.id = dc.document_id AND d.knowledge_base_id = dc.knowledge_base_id
+        WHERE dc.id = ? AND dc.knowledge_base_id = ?`);
       for (const item of params.items) {
+        if (!scopedChunk.get(item.chunkId, params.knowledgeBaseId)) {
+          throw new NotFoundError('Chunk', item.chunkId);
+        }
         if (item.embedding.length !== params.dimensions) {
           throw new ValidationError(
             `Embedding vector length (${item.embedding.length}) does not match declared dimensions (${params.dimensions}).`
@@ -214,8 +221,8 @@ export class SqliteVectorRepository implements VectorRepository {
              d.name AS document_name,
              (1.0 - vec_distance_cosine(ce.vector_blob, ?)) AS similarity_score
            FROM chunk_embeddings ce
-           JOIN document_chunks dc ON dc.id = ce.chunk_id
-           JOIN documents d ON d.id = dc.document_id
+           JOIN document_chunks dc ON dc.id = ce.chunk_id AND dc.knowledge_base_id = ce.knowledge_base_id
+           JOIN documents d ON d.id = dc.document_id AND d.knowledge_base_id = dc.knowledge_base_id
            WHERE ce.knowledge_base_id = ?
              AND ce.model_name = ?
              AND ce.dimensions = ?
@@ -248,8 +255,8 @@ export class SqliteVectorRepository implements VectorRepository {
            d.name AS document_name,
            ce.vector_blob
          FROM chunk_embeddings ce
-         JOIN document_chunks dc ON dc.id = ce.chunk_id
-         JOIN documents d ON d.id = dc.document_id
+         JOIN document_chunks dc ON dc.id = ce.chunk_id AND dc.knowledge_base_id = ce.knowledge_base_id
+         JOIN documents d ON d.id = dc.document_id AND d.knowledge_base_id = dc.knowledge_base_id
          WHERE ce.knowledge_base_id = ?
            AND ce.model_name = ?
            AND ce.dimensions = ?

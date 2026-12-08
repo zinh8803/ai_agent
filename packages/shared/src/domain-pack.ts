@@ -1,8 +1,8 @@
 import { z } from 'zod';
-import { CreateAgentSchema } from './schemas.js';
+import { UpdateAgentSchema } from './schemas.js';
 
 export const RUNTIME_VERSION = '0.1.0';
-export const DomainPackPoliciesSchema = CreateAgentSchema.pick({
+export const DomainPackPoliciesSchema = UpdateAgentSchema.pick({
   mode: true,
   responseEffort: true,
   language: true,
@@ -15,7 +15,6 @@ export const DomainPackPoliciesSchema = CreateAgentSchema.pick({
   allowGeneralKnowledge: true,
   enableConversationMemory: true
 })
-  .partial()
   .extend({
     enabledTools: z
       .array(

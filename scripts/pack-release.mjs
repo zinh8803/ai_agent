@@ -13,9 +13,34 @@ await mkdir(destination, { recursive: true });
 const pnpm = process.env.npm_execpath;
 if (!pnpm) throw new Error('Run this script with pnpm release:pack');
 const artifacts = [];
+const packages = new Map();
 for (const directory of await readdir(path.join(root, 'packages'))) {
   const cwd = path.join(root, 'packages', directory);
   const source = JSON.parse(await readFile(path.join(cwd, 'package.json'), 'utf8'));
+  if (packages.has(source.name)) throw new Error(`Duplicate package ${source.name}`);
+  packages.set(source.name, { cwd, source });
+}
+const ordered = [];
+const visiting = new Set();
+const visited = new Set();
+function visit(name) {
+  if (visited.has(name)) return;
+  if (visiting.has(name)) throw new Error(`Cyclic package dependency at ${name}`);
+  visiting.add(name);
+  const item = packages.get(name);
+  for (const dependency of Object.keys(item.source.dependencies ?? {})) {
+    if (!packages.has(dependency)) continue;
+    if (packages.get(dependency).source.private) {
+      throw new Error(`${name} depends on private package ${dependency}`);
+    }
+    visit(dependency);
+  }
+  visiting.delete(name);
+  visited.add(name);
+  ordered.push(item);
+}
+for (const [name, item] of packages) if (!item.source.private) visit(name);
+for (const { cwd, source } of ordered) {
   const result = spawnSync(process.execPath, [pnpm, 'pack', '--pack-destination', destination], {
     cwd,
     encoding: 'utf8',
@@ -40,7 +65,7 @@ for (const directory of await readdir(path.join(root, 'packages'))) {
         .trim(),
       8
     );
-    if (!Number.isFinite(size)) throw new Error('Invalid tar size');
+    if (!Number.isSafeInteger(size) || size < 0 || offset + 512 + size > tar.length) throw new Error('Invalid tar size');
     entries.set(name, tar.subarray(offset + 512, offset + 512 + size));
     offset += 512 + Math.ceil(size / 512) * 512;
   }
@@ -53,7 +78,7 @@ for (const directory of await readdir(path.join(root, 'packages'))) {
   ])
     if (!entries.has(required)) throw new Error(`${source.name}: missing ${required}`);
   for (const name of entries.keys())
-    if (/\.test\.|\.env|\.db(?:$|-)|node_modules|\.lka-data/u.test(name))
+    if (/\.test\.|\.env|\.(?:db|sqlite)(?:$|-)|node_modules|\.lka-data|(?:^|\/)(?:backups|credentials|\.git)(?:\/|$)|\.(?:pem|key)$/u.test(name))
       throw new Error(`Unexpected package content: ${name}`);
   const manifest = JSON.parse(entries.get('package/package.json').toString());
   for (const version of Object.values(manifest.dependencies ?? {}))
@@ -63,6 +88,25 @@ for (const directory of await readdir(path.join(root, 'packages'))) {
       version.startsWith('file:')
     )
       throw new Error('Unresolved workspace dependency');
+  if (manifest.private || manifest.publishConfig?.access !== 'public') {
+    throw new Error(`Invalid publication configuration for ${source.name}`);
+  }
+  const targets = [manifest.main, manifest.types, ...Object.values(manifest.bin ?? {})];
+  const collectExports = value => {
+    if (typeof value === 'string') targets.push(value);
+    else if (value && typeof value === 'object') Object.values(value).forEach(collectExports);
+  };
+  collectExports(manifest.exports);
+  for (const target of targets) {
+    if (typeof target !== 'string' || !entries.has(`package/${target.replace(/^\.\//u, '')}`)) {
+      throw new Error(`Missing entry point ${target} in ${source.name}`);
+    }
+  }
+  for (const [name, content] of entries) {
+    if (/-----BEGIN (?:RSA |OPENSSH |EC )?PRIVATE KEY-----|npm_[A-Za-z0-9]{36}|ghp_[A-Za-z0-9]{36}/u.test(content.toString())) {
+      throw new Error(`Potential credential in ${source.name}: ${name}`);
+    }
+  }
   artifacts.push({
     name: source.name,
     version: source.version,

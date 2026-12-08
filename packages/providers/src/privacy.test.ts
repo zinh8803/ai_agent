@@ -49,3 +49,28 @@ describe('document and question network boundary', () => {
     }
   });
 });
+
+
+it('times out after headers for JSON and streaming bodies', async () => {
+  const server = createServer((_req, res) => {
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.flushHeaders();
+  });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const address = server.address();
+  if (!address || typeof address === 'string') throw new Error('Missing port');
+  const provider = new OllamaChatProvider({ baseUrl: `http://127.0.0.1:${address.port}` });
+  const options = { model: 'test', messages: [], timeoutMs: 100 };
+  try {
+    await expect(provider.generate(options)).rejects.toThrow();
+    await expect((async () => {
+      for await (const _delta of provider.stream(options)) { /* drain */ }
+    })()).rejects.toThrow();
+  } finally {
+    await new Promise<void>(resolve => {
+      server.close(() => resolve());
+      server.closeAllConnections();
+    });
+  }
+});

@@ -150,3 +150,30 @@ Bảng theo dõi tiến độ thực thi dự án theo [IMPLEMENTATION_PLAN.md](
 - [x] Thêm Giải thích mở rộng trong chat: ví dụ AI tự tạo có nhãn, nguồn tài liệu tách riêng, gửi/tạo lại/lưu hội thoại;152tests pass và thử model local thực tế. Code minh họa chưa được chạy/kiểm thử.
 - [x] Sửa6review Copilot PR1: source references, đủ nguồn mở rộng, bảo toàn chỉ số code, truy vấn không dấu, đọc1document và index lịch sử;159tests pass, backup trước migration4.
 - [x] Sửa review mới về kiểm tra tài liệu trùng: fingerprint chuẩn hóa có index theo KB, migration5/reindex đồng bộ, không đọc toàn bộ kho mỗi lần; verify160/160 và HTTP dữ liệu thật pass.
+
+## npm release readiness — 2026-12-08
+
+- [x] Initial package metadata/docs preparation and external artifact smoke, verified Node24 build/lint/types/168tests.
+- [x] Reject incomplete model pull streams with regression test.
+- [ ] Complete full-source audit and remediate dependency/security findings in NPM_RELEASE_AUDIT.md.
+- [ ] Verify scope ownership, licenses, Node22/24 OS matrix and controlled OIDC release configuration.
+
+- [x] Provider body timeout and existing storage symlink regressions, verify170tests and external artifacts pass.
+- [x] Compatible dependency updates reduce advisories to10 with0Critical.
+- [x] Resolve remaining Zod/docs dependency advisories (remaining release gates tracked below).
+
+- [x] Zod4/default-preserving updates and docs Vite override; dependency audit0; verify171tests.
+- [x] External consumer smoke on Linux Node22.22.3 and Node24.22.3.
+- [ ] Complete full-source/license review and remote Windows/macOS CI, scope/OIDC configuration.
+
+- [x] Changesets plan, topological artifact validation and production license inventory.
+- [x] Preserve original document on failed incremental replacement,172tests and external smoke pass.
+- [ ] Reconcile newer origin/main3f2102b and finish source/OS/release ownership gates.
+
+- [x] Guard SDK SQLite close during background indexing and observe detached worker failures; two lifecycle regressions.
+- [x] Verify final working changes on Linux Node22 and24:174tests/35files, build/lint/typecheck and13artifact consumer smoke on both runtimes.
+- [x] Consolidate current audit evidence and preserve explicit unverified release gates.
+
+- [x] Reproduce/fix migration stale snapshot and SQLite constructor handle leak.
+- [x] Reproduce/fix foreign-KB vector writes and constrain native/JS semantic search joins.
+- [x] Verify storage fixes on Node22/24:178tests/37files; rebuild13tarballs.

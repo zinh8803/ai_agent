@@ -31,6 +31,7 @@ jobs:
       - run: pnpm --filter @lka/examples tool
       - run: pnpm --filter @lka/examples run pack
       - run: pnpm release:pack
+      - run: pnpm release:smoke
       - uses: actions/upload-artifact@v4
         with:
           name: local-release-${{ matrix.os }}-node${{ matrix.node }}

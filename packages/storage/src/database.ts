@@ -30,29 +30,34 @@ export class SqliteDatabaseManager {
     }
 
     this.db = new Database(options.dbPath);
-    this.db.pragma('journal_mode = WAL');
-    this.db.pragma('foreign_keys = ON');
-    this.db.pragma('synchronous = NORMAL');
-    this.db.pragma('busy_timeout = 5000');
+    try {
+      this.db.pragma('journal_mode = WAL');
+      this.db.pragma('foreign_keys = ON');
+      this.db.pragma('synchronous = NORMAL');
+      this.db.pragma('busy_timeout = 5000');
 
-    let vecLoaded = false;
-    if (!options.disableNativeVec) {
-      try {
-        sqliteVec.load(this.db);
-        vecLoaded = true;
-      } catch (err) {
-        this.logger.warn(
-          'sqlite-vec native extension could not be loaded; using JS cosine fallback',
-          { error: err instanceof Error ? err.message : String(err) }
-        );
+      let vecLoaded = false;
+      if (!options.disableNativeVec) {
+        try {
+          sqliteVec.load(this.db);
+          vecLoaded = true;
+        } catch (err) {
+          this.logger.warn(
+            'sqlite-vec native extension could not be loaded; using JS cosine fallback',
+            { error: err instanceof Error ? err.message : String(err) }
+          );
+        }
       }
-    }
-    this.nativeVecLoaded = vecLoaded;
+      this.nativeVecLoaded = vecLoaded;
 
-    // SQLite invokes this row-by-row during the one-time legacy backfill.
-    this.db.function('lka_document_fingerprint', { deterministic: true }, (text: unknown) => documentFingerprint(typeof text === 'string' ? text : ''));
-    this.runMigrations();
-    this.repositories = createSqliteRepositories(this.db, this.nativeVecLoaded);
+      // SQLite invokes this row-by-row during the one-time legacy backfill.
+      this.db.function('lka_document_fingerprint', { deterministic: true }, (text: unknown) => documentFingerprint(typeof text === 'string' ? text : ''));
+      this.runMigrations();
+      this.repositories = createSqliteRepositories(this.db, this.nativeVecLoaded);
+    } catch (error) {
+      this.close();
+      throw error;
+    }
   }
 
   private runMigrations(): void {
@@ -76,12 +81,17 @@ export class SqliteDatabaseManager {
 
       this.logger.info(`Applying database migration ${migration.name}`);
       const applyTx = this.db.transaction(() => {
+        // Another process may have migrated after the initial snapshot. Check
+        // again while holding the write lock before executing non-idempotent DDL.
+        if (this.db.prepare('SELECT 1 FROM schema_migrations WHERE id = ?').get(migration.id)) {
+          return;
+        }
         this.db.exec(migration.sql);
         this.db
           .prepare('INSERT INTO schema_migrations (id, name, applied_at) VALUES (?, ?, ?)')
           .run(migration.id, migration.name, nowIso());
       });
-      applyTx();
+      applyTx.immediate();
     }
   }
 

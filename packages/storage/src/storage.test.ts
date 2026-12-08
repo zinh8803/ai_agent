@@ -531,3 +531,23 @@ describe('@lka/storage', () => {
     }
   });
 });
+
+
+it('rejects a storage directory symlink targeting another directory', async () => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'lka-symlink-'));
+  try {
+    const storageRoot = path.join(root, 'storage');
+    const outside = path.join(root, 'outside');
+    await fs.mkdir(storageRoot);
+    await fs.mkdir(outside);
+    await fs.writeFile(path.join(outside, 'marker.txt'), 'private');
+    await fs.symlink(outside, path.join(storageRoot, 'documents'), 'junction');
+    const storage = new LocalFileStorage(storageRoot);
+    await expect(storage.readDocumentFile('documents/marker.txt')).rejects.toBeInstanceOf(SecurityError);
+    await expect(storage.saveDocumentFile({ knowledgeBaseId: 'kb', documentId: 'doc', originalFilename: 'new.txt', content: Buffer.from('data') })).rejects.toBeInstanceOf(SecurityError);
+    await expect(storage.deleteDocumentFile('documents/marker.txt')).rejects.toBeInstanceOf(SecurityError);
+    expect(await fs.readFile(path.join(outside, 'marker.txt'), 'utf8')).toBe('private');
+  } finally {
+    await fs.rm(root, { recursive: true, force: true });
+  }
+});
