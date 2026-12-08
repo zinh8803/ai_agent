@@ -1,0 +1,79 @@
+{
+  "checkedDateLocal": "2026-12-09",
+  "sourceCommit": "eeac68740330b0e59226355cfa67461f26c22b04",
+  "registry": [
+    {
+      "name": "@zinh8803/shared",
+      "version": "0.2.0",
+      "integrityMatches": true
+    },
+    {
+      "name": "@zinh8803/storage",
+      "version": "0.2.0",
+      "integrityMatches": true
+    },
+    {
+      "name": "@zinh8803/citations",
+      "version": "0.2.0",
+      "integrityMatches": true
+    },
+    {
+      "name": "@zinh8803/core",
+      "version": "0.2.0",
+      "integrityMatches": true
+    },
+    {
+      "name": "@zinh8803/domain",
+      "version": "0.2.0",
+      "integrityMatches": true
+    },
+    {
+      "name": "@zinh8803/validation",
+      "version": "0.2.0",
+      "integrityMatches": true
+    },
+    {
+      "name": "@zinh8803/knowledge",
+      "version": "0.2.0",
+      "integrityMatches": true
+    },
+    {
+      "name": "@zinh8803/providers",
+      "version": "0.2.0",
+      "integrityMatches": true
+    },
+    {
+      "name": "@zinh8803/retrieval",
+      "version": "0.2.0",
+      "integrityMatches": true
+    },
+    {
+      "name": "@zinh8803/tools",
+      "version": "0.2.0",
+      "integrityMatches": true
+    },
+    {
+      "name": "@zinh8803/memory",
+      "version": "0.2.0",
+      "integrityMatches": true
+    },
+    {
+      "name": "@zinh8803/sdk",
+      "version": "0.2.0",
+      "integrityMatches": true
+    },
+    {
+      "name": "@zinh8803/cli",
+      "version": "0.2.0",
+      "integrityMatches": true
+    }
+  ],
+  "consumer": {
+    "checkedAt": "2026-12-08T17:22:28.510Z",
+    "platform": "win32",
+    "node": "v22.22.3",
+    "passed": true,
+    "failure": null
+  },
+  "installation": "npm install, public registry, empty userconfig, fresh temporary cache; SDK and CLI 0.2.0; no workspace/file overrides"
+}

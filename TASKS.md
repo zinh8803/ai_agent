@@ -203,3 +203,5 @@ Bảng theo dõi tiến độ thực thi dự án theo [IMPLEMENTATION_PLAN.md](
 
 - [x] CI đúng audit commit eeac687 pass6/6;13tarballs dry-run pass.
 - [ ] npm publish: chờ tài khoản xác thực2FA; lần publish đầu bị E403, registry vẫn404.
+
+- [x] Publish13package @zinh8803/*0.2.0, xác minh SHA512 registry và cài thử npm cache mới: SDK/native/types/Lite/citation/cancellation/CLI help pass.

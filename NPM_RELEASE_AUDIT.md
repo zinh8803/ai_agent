@@ -2,7 +2,7 @@
 
 ## Current disposition
 
-Full production-source review backlog is closed; see SOURCE_AUDIT_COVERAGE.md and audit/source-review.json. The historical sections below retain their original results and package names. The current candidate is @zinh8803/*@0.2.0. Final artifact checks and exact-source CI6/6 passed at eeac687. Publication is blocked only by npm publish authentication (E403 requiring2FA); see the latest release entry. No packages have been published.
+Full production-source review backlog is closed; see SOURCE_AUDIT_COVERAGE.md and audit/source-review.json. The historical sections below retain their original results and package names. The current candidate is @zinh8803/*@0.2.0. Final artifact checks and exact-source CI6/6 passed at eeac687. Publication completed after owner2FA. All13versions0.2.0 are verified on npm; fresh npm-install consumer smoke passed. See the latest release entry.
 
 Additional findings fixed: mutable retrieval cache, unchecked SDK/CLI counts, nested logger metadata disclosure/cyclic serialization, server close during indexing, stale web conversation/KB responses, and inconsistent FTS document ownership. New regression coverage exercises the backend findings; web changes have source/build coverage rather than new interactive QA. Known operational limitations are explicitly recorded in SOURCE_AUDIT_COVERAGE.md; full rebuild atomicity and forced-crash job recovery are not promised.
 
@@ -208,3 +208,9 @@ Do not execute the old `lka-*-0.1.0.tgz` command list above. Use only filenames 
 - Audit/source commit eeac68740330b0e59226355cfa67461f26c22b04 pushed to PR6. Exact push CI run48112470977 completed SUCCESS6/6 Windows/Linux/macOS x Node22/24, including verify/examples/pack/consumer smoke. Duplicate PR run still had queued/running jobs at last check; do not conflate it with the completed push matrix.
 - Final13checksum-verified tarballs passed npm publish dry-run. Actual first publish @zinh8803/shared@0.2.0 was attempted after gates; npm rejected E403 requiring2FA or a granular bypass token. npm whoami is zinh8803. Follow-up registry lookup returned404. No packages published; remaining12not attempted.
 - Await owner enabling/confirming npm2FA, then use interactive publication authentication. Never request credentials/OTP/recovery codes in chat. Use release/manifest.json and recheck checksums; source candidate eeac687 is CI-verified. Documentation-only follow-up does not change package code.
+
+## npm publication verified — 2026-12-09
+- Owner completed npm browser2FA; all13 @zinh8803/*@0.2.0 publication commands succeeded. Initial registry reads returned placeholder/404 metadata; subsequent direct version checks confirm all13versions with SHA512 integrity matching audited tarballs. npm staging list was empty; no pending staging approval identified.
+- Fresh external consumer installed @zinh8803/sdk@0.2.0 and @zinh8803/cli@0.2.0 using npm10.9.8 on Windows Node22.22.3, explicit public registry, empty userconfig and fresh temporary cache. npm installed91packages successfully; no workspace/file overrides.
+- Consumer PASS: ESM import, NodeNext TypeScript declarations, native SQLite/sqlite-vec, createKB/import TXT/ask Lite with verified citation, missing-agent error, pre-cancel without conversation mutation, following query, CLI --help. No new Ollama/ComfyUI inference claimed. Temporary consumer cleaned safely; user data unchanged.
+- Evidence: .phase5-preview/npm-install-smoke.log, release/npm-install-smoke-report.json and release/registry-verification.json. Release0.2.0 is public and downloadable. Existing generated tests/eval/report.json remains excluded.
