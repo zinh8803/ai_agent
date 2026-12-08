@@ -205,6 +205,13 @@ importers:
       unpdf:
         specifier: ^1.9.1
         version: 1.9.1
+      yauzl:
+        specifier: ^3.4.0
+        version: 3.4.0
+    devDependencies:
+      '@types/yauzl':
+        specifier: ^2.10.3
+        version: 2.10.3
 
   packages/memory:
     dependencies:

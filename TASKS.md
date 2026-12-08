@@ -191,3 +191,5 @@ Bảng theo dõi tiến độ thực thi dự án theo [IMPLEMENTATION_PLAN.md](
 - [x] Inspect resolved production install hooks and actual baseline six-job remote CI; record missing npm authentication.
 - [x] Bound stalled custom chat stream reads; verify cancellation/timeout release and actual artifact error/cancellation/native-load behavior.
 - [x] Guard runtime/manifest version consistency during release packing;200tests on Linux Node22/24 and both artifact consumers pass.
+
+- [x] Bound direct DOCX expansion before Mammoth; regression and Linux Node24 full verify pass (201tests).

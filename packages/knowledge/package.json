@@ -20,7 +20,8 @@
     "csv-parse": "^7.0.3",
     "mammoth": "^1.13.1",
     "node-html-parser": "^7.1.0",
-    "unpdf": "^1.9.1"
+    "unpdf": "^1.9.1",
+    "yauzl": "^3.4.0"
   },
   "license": "MIT",
   "engines": {
@@ -44,5 +45,8 @@
   "homepage": "https://github.com/zinh8803/ai_agent#readme",
   "bugs": {
     "url": "https://github.com/zinh8803/ai_agent/issues"
+  },
+  "devDependencies": {
+    "@types/yauzl": "^2.10.3"
   }
 }

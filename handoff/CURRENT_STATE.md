@@ -224,3 +224,8 @@ Latest image-storage artifacts also pass Node22 external consumer smoke; image-s
 - Resolved production hook inventory222paths:1native install hook and13prepare hooks; DEPENDENCY_LICENSES.md records scope and residual supply-chain trust. Fresh dependency audit0advisories.
 - GitHub baseline3739171 CI verified6/6successful jobs via API, run47985282896. This predates audit commits and artifact-smoke addition; current exact-revision remote evidence is still pending. npm whoami returned ENEEDAUTH, so ownership/publisher identity is unverified.
 - Frozen install; full verify41files/200tests on Linux Node22.22.3 and24.22.3;13tarballs and strengthened external consumer smoke pass on both. Logs coverage-* under /workspace/audit-evidence. No push, workflow dispatch or publication. Full manual source gaps and current remote/owner gates remain explicit in report.
+
+## Direct DOCX expansion bounds — 2026-12-08
+- Direct DOCX imports now validate ZIP entry count, declared/actual expansion, per-entry size and compression ratio before Mammoth; encrypted/unsupported compression entries are rejected. Added yauzl as a direct knowledge dependency.
+- Regression reproduces excessive-compression input reaching the parser before the fix; now rejected before conversion. Full Linux Node24 verify passes42files/201tests, build/lint/typecheck (docx-verify24.log). Node22 verification was started; completion is not claimed here.
+- User requested skipping further checks and pushing current code to codex/development. Previous push0637d8e was confirmed; its CI had5/6successful jobs at last observation. New commit CI and npm/OIDC ownership remain unverified; no npm publication. Manual review continued but full audit is not certified complete.
