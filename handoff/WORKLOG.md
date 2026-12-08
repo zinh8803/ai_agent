@@ -1,5 +1,14 @@
 # WORKLOG — Nhật ký thực thi chi tiết
 
+## 2026-12-07 — Image feature review fixes
+- Local review of664899a found completed-image metadata unreadable with maximum JSON-escaped prompts and missing PNG returning ENOENT/HTTP500. Two regression tests failed before fixes. Increased bounded metadata limit to64KiB and return404 for missing PNG; other I/O failures remain errors. Final pnpm verify PASS: build/lint/typecheck,38suites/184tests on Node22. No real engine test or user-data changes.
+
+## 2026-12-07 — Local image generation implementation
+- Branch codex/local-image-generation from fetched main9b01e1c. User confirmed local AI images from text, no installed engine. GPU query Intel UHD620; no model download or installation.
+- Implemented fixed ComfyUI checkpoint workflow + shared input/port contracts, bounded local PNG requests, SDK job/gallery service, protected HTTP API and /images page with setup and output controls. EN/VI setup/privacy/API guides included.
+-15 targeted tests pass: node/input limits, remote endpoint rejection, job-scoped output/path checks, cancellation without global interrupt, error/oversize rejection, persistence/delete/timeout, HTTP auth/origin, initial UI state. Final pnpm verify PASS on Node22.22.3:38 suites/182 tests plus build/lint/typecheck/docs.
+- Browser QA: offline/setup/form states at1440x1000 dark and390x844 light; no horizontal overflow. Finish review found stale polling error after recovery, fixed with separate polling error state; documenter confirmed incumbent UI conventions. Reviews inspected source; live engine generation is not certified. No engine/model installation, user-server restart, commit or push.
+
 ## 2026-12-07 — Client import/question privacy review
 - Local MR diff e624d46..7a81369 reviewed for data flows. Fixed new import SSE raw exception disclosure; hardened existing provider endpoint/redirect boundary, browser API redirects, originless cross-site requests and upload metadata.
 - SECURITY.md and EN/VI docs distinguish local storage/provider processing from true tenant authorization; record persisted history/backups, lack of application encryption and trusted local service/custom-provider limits.
@@ -276,3 +285,10 @@ Mỗi lần hoàn thành một hạng mục, ghi nối tiếp vào cuối file n
 - Added migration/reopen, Unicode, whitespace, empty, scope, status, reindex/delete and query-plan regressions; HTTP quality test rejects a corpus listing. pnpm verify passed33suites/160tests plus build/lint/typecheck.
 - Rechecked4817894466: history index already present from49f9ce9; live query plan uses covering index without temporary sort.
 - Backup c29d4a62-81b6-41b2-bc1f-860b2cc0a7dc; restarted verified server as PID13316 after checking no recent active runs. Migration5 backfilled4/4local docs; real thesis quality endpoint ok/95chunks. No model or document-content changes; no GitHub review messages posted.
+
+## 2026-12-07 — Missing image menu diagnosis
+- Feature remained in source after PR3 merge; stale dist/server caused missing local UI. Rebuilt and restarted verified server, PID13420, same data directory.
+- Full verify184/184 across38suites plus build/lint/typecheck passed. HTTP /images and image gallery pass; served bundle contains image studio. ComfyUI status explicitly unavailable; no model download or real generation performed.
+
+## 2026-12-07 — Docs clean URL serving
+- Fixed production server fallback for extensionless VitePress document links. Build/lint pass;6live docs URL checks200 and missing page404. ServerPID9444 serves fix; no data/config changes.

@@ -1,5 +1,17 @@
 # CURRENT STATE — LocalKnowledge Agent
 
+## Image feature review — 2026-12-07
+- Reviewed local image feature at664899a. Reproduced two SDK bugs with failing regressions: valid JSON-escaped prompts exceeded the32KiB metadata read limit, hiding completed images; missing PNG files surfaced raw ENOENT to SDK callers / HTTP500 instead of404.
+- Raised bounded metadata read to64KiB (covers maximum accepted escaped input); normalize missing PNG to NotFoundError while preserving other I/O errors. Final pnpm verify PASS: build/lint/typecheck,38suites/184tests on Node22. No live ComfyUI inference, user-server restart, commit or push.
+
+## Local image generation — 2026-12-07 (implemented locally)
+- User requested a new branch from main and local text-to-image generation. Created codex/local-image-generation from origin/main9b01e1c (PR1 merged, includes privacy hardening). User has no image engine; hardware query found Intel UHD Graphics620. No engine/model download authorized or performed.
+- Shared schema/provider port, fixed ComfyUI SD1.x/SDXL workflow, loopback-only/redirect-blocked requests, bounded PNG retrieval; SDK one active job/30min deadline, disk gallery capped200, scoped cancellation attempt (never global interrupt); protected HTTP status/jobs/files/delete routes.
+- Added /images page with bilingual setup, prompt/checkpoint/size/steps/seed, real status polling, elapsed time, authenticated blob preview/download, gallery/delete. No KB/chat contents attached; separate model/engine needed. Completed metadata persists; pending job state does not survive server restart.
+- Final pnpm verify PASS on Node22.22.3: build/lint/typecheck/docs,38 suites/182 tests, including15 image regressions (provider9/SDK4/HTTP1/UI1). Browser QA checked offline/setup/form states at1440x1000 dark and390x844 light without horizontal overflow. Real ComfyUI inference remains untested because no engine/model is installed.
+- Finish review resolved stale polling errors on reconnection; source review confirmed existing UI conventions. Mechanical design scan found only an existing citation border at style.css944, outside image feature; no global restyle. Isolated preview used separate ignored QA data; user server/data untouched.
+- No user data/config changes, active-server restart, commit/push or release repack. Setup guide EN/VI added. ComfyUI/model install and real image generation remain unverified until separately authorized setup.
+
 ## Client privacy hardening — 2026-12-07 (completed locally)
 - Reviewed local MR snapshot e624d46..7a81369, especially import SSE, source/quality reads and chat. SECURITY.md records findings/data flows; no evidence of a past breach is claimed. Remote review comments were not fetched this turn.
 - Added loopback-only validation to built-in chat/embedding and server settings; normalize localhost to literal IP; block redirects in providers and web API. Provider construction now precedes database open to fail safely on invalid URLs.
@@ -138,3 +150,12 @@ Chạy `pnpm start` ở repo root để mở http://127.0.0.1:4317; docs /docs/.
 - pnpm verify PASS: build/lint/typecheck and33suites/160tests. Regressions cover legacy migration/reopen, Unicode/whitespace, empty text, cross-KB, failed/deleted/reindexed peers, index query plan and no corpus list on quality route.
 - History-index review4817894466 was already fixed in49f9ce9; live EXPLAIN confirms idx_agent_runs_created_id covering index, no temporary sort.
 - Backup c29d4a62-81b6-41b2-bc1f-860b2cc0a7dc before migration5. Server restarted safely PID13316, same .lka-data; all4documents fingerprinted and actual thesis quality HTTP returns ok/95chunks. User model settings unchanged. Generated tests/eval/report.json excluded from commit.
+
+## Restore image studio in local web — 2026-12-07
+- User reported missing Create images. HEAD870dc9b includes merged PR3 image feature, but dist was still the pre-feature00:44 build; running server PID26924 served old artifacts.
+- Rebuilt current checkout; pnpm verify PASS build/lint/typecheck and38suites/184tests. Safely restarted server PID13420 with same .lka-data, no recent active chat; no code/settings/document changes.
+- Live /images200, served JS references image-studio and /images, gallery API200. ComfyUI unavailable at127.0.0.1:8188; no actual image generation claimed. User should refresh browser; engine must be started separately. Generated eval report remains uncommitted.
+
+## Docs extensionless route fix — 2026-12-07
+- Image studio links /docs/vi/image-generation and /docs/image-generation lacked .html; generated files existed but server returned404. Added extensionless HTML fallback after ordinary static docs serving; directory/assets/explicit HTML preserved, missing pages still404.
+- Server build (TypeScript) and lint pass. Live HTTP6routes pass including exact reported URL, explicit HTML, VI/EN roots and data guide; missing route404 confirmed. Safely restarted PID9444, same data/settings, no active chat/image job. No browser interaction test claimed.

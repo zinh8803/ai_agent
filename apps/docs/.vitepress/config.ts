@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitepress';
 const pages = [
   ['quickstart', 'Quickstart', 'Bắt đầu'], ['data-guide', 'Domain data', 'Dữ liệu theo lĩnh vực'],
+  ['image-generation', 'Create images locally', 'Tạo ảnh trên máy'],
   ['architecture', 'Architecture', 'Kiến trúc'], ['cli', 'CLI', 'Dòng lệnh CLI'],
   ['api', 'REST API', 'REST API'], ['sdk', 'Developer SDK', 'SDK cho lập trình viên'],
   ['domain-packs', 'Domain Packs', 'Gói chuyên ngành'], ['security', 'Security', 'Bảo mật'],

@@ -129,6 +129,8 @@ Bảng theo dõi tiến độ thực thi dự án theo [IMPLEMENTATION_PLAN.md](
 - [ ] Chạy/pass CI matrix remote Windows/Linux/macOS Node22/24 khi có repository
 
 ## Post-release fixes
+- [x] Review tính năng tạo ảnh: sửa metadata hợp lệ vượt giới hạn đọc và PNG bị thiếu trả500;2test tái hiện trước sửa, full verify38suites/184tests pass.
+- [x] Tạo ảnh AI local trên nhánh từ main: ComfyUI provider/API/SDK, /images, lưu/tải ảnh và hướng dẫn; full verify38suites/182tests pass, QA giao diện dark1440/light390. Chưa cài engine/model, chưa kiểm chứng tạo ảnh thực tế.
 - [x] Review MR và bảo mật import/câu hỏi client: loopback-only/redirect, Origin/Fetch Metadata, token, che lỗi/đường dẫn; verify Node22 PASS34suites/167tests. Chưa có phân quyền multi-tenant/mã hóa ứng dụng; chưa restart server. User yêu cầu Git push sau nghiệm thu; xem Git history.
 - [x] Giữ câu trả lời dở khi timeout/Stop/mất kết nối, giữ ID hội thoại và báo EOF thiếu result;5 regression tests, pnpm verify82/82 pass.
 - [x] Sửa cấu hình ngôn ngữ trả lời, ưu tiên Agent/KB và tách thinking Qwen3;7 regression tests mới, pnpm verify89/89 pass.
@@ -150,3 +152,5 @@ Bảng theo dõi tiến độ thực thi dự án theo [IMPLEMENTATION_PLAN.md](
 - [x] Thêm Giải thích mở rộng trong chat: ví dụ AI tự tạo có nhãn, nguồn tài liệu tách riêng, gửi/tạo lại/lưu hội thoại;152tests pass và thử model local thực tế. Code minh họa chưa được chạy/kiểm thử.
 - [x] Sửa6review Copilot PR1: source references, đủ nguồn mở rộng, bảo toàn chỉ số code, truy vấn không dấu, đọc1document và index lịch sử;159tests pass, backup trước migration4.
 - [x] Sửa review mới về kiểm tra tài liệu trùng: fingerprint chuẩn hóa có index theo KB, migration5/reindex đồng bộ, không đọc toàn bộ kho mỗi lần; verify160/160 và HTTP dữ liệu thật pass.
+- [x] Khôi phục mục Tạo ảnh trên web local sau merge PR3 bằng build/restart; verify184/184, HTTP trang/bundle/API pass; ComfyUI chưa chạy.
+- [x] Sửa URL docs không có đuôi .html (hướng dẫn tạo ảnh VI/EN); build/lint và7kiểm tra HTTP pass.
