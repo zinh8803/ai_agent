@@ -170,7 +170,8 @@ Bảng theo dõi tiến độ thực thi dự án theo [IMPLEMENTATION_PLAN.md](
 
 - [x] Changesets plan, topological artifact validation and production license inventory.
 - [x] Preserve original document on failed incremental replacement,172tests and external smoke pass.
-- [ ] Reconcile newer origin/main3f2102b and finish source/OS/release ownership gates.
+- [x] Reconcile newer image/docs code through origin/codex/development3739171 (same tree as main3f2102b).
+- [ ] Finish source/OS/release ownership gates.
 
 - [x] Guard SDK SQLite close during background indexing and observe detached worker failures; two lifecycle regressions.
 - [x] Verify final working changes on Linux Node22 and24:174tests/35files, build/lint/typecheck and13artifact consumer smoke on both runtimes.
@@ -181,3 +182,5 @@ Bảng theo dõi tiến độ thực thi dự án theo [IMPLEMENTATION_PLAN.md](
 - [x] Verify storage fixes on Node22/24:178tests/37files; rebuild13tarballs.
 - [x] Khôi phục mục Tạo ảnh trên web local sau merge PR3 bằng build/restart; verify184/184, HTTP trang/bundle/API pass; ComfyUI chưa chạy.
 - [x] Sửa URL docs không có đuôi .html (hướng dẫn tạo ảnh VI/EN); build/lint và7kiểm tra HTTP pass.
+
+- [x] Move audit to codex/development, merge upstream, fix ComfyUI Zod4 integration;195tests on Node22/24.

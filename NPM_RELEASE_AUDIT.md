@@ -2,9 +2,9 @@
 
 ## A. Audit summary
 
-**NOT READY TO PUBLISH.** Latest full verification:178tests/37files on Linux Node22.22.3 and24.22.3. Eleven project findings: 0 Critical, 2 High, 7 Medium and 2 Low. Ten are fixed; the symlink finding is mitigated for existing links, with concurrent filesystem replacement outside the guarantee. Dependency audit fell from 43 advisories (3 Critical, 23 High, 16 Moderate, 1 Low) to **zero reported advisories** after validated dependency upgrades. This does not certify absence of undisclosed vulnerabilities.
+**NOT READY TO PUBLISH.** Latest full verification:195tests/41files on Linux Node22.22.3 and24.22.3. Eleven project findings: 0 Critical, 2 High, 7 Medium and 2 Low. Ten are fixed; the symlink finding is mitigated for existing links, with concurrent filesystem replacement outside the guarantee. Dependency audit fell from 43 advisories (3 Critical, 23 High, 16 Moderate, 1 Low) to **zero reported advisories** after validated dependency upgrades. This does not certify absence of undisclosed vulnerabilities.
 
-The audit covers working changes based on **9b01e1c**. Remote `origin/main` was observed at **3f2102b** with newer image-generation/docs changes; those changes have not been merged or audited here. Complete production-source coverage remains unfinished. Passing tests are not a substitute for that review.
+The audit began at **9b01e1c**. At the user's request, all fixes were committed as **8edb4f2** on `codex/development`, then remote development **3739171** was merged as **4da7c99**. Its source tree matches the observed remote main **3f2102b**, so the newer image-generation/docs code is now included. Integration review found and corrected two Zod3-style record schemas in the ComfyUI provider for Zod4 compatibility. Complete production-source coverage remains unfinished. Passing tests are not a substitute for that review.
 
 All 13 libraries are in the SDK/CLI dependency closure and need publication with the present architecture. Root, applications and examples remain private. Packages support ESM and TypeScript declarations on Node >=22.13; CommonJS compatibility is not promised. No package has been published and no push to main has been made.
 
@@ -82,7 +82,7 @@ Registry lookups returned404 for all13names at check time. This means no public 
 
 ## E. Remaining blockers
 
-- Reconcile and audit newer remote main changes; finish the remaining production-source review.
+- Finish the remaining production-source review, including newly integrated image-generation code. Upstream reconciliation through3739171 is complete.
 - Run and inspect the Windows/macOS CI jobs for the exact release revision. Finish lifecycle/concurrency and external-consumer cancellation coverage.
 - Review final consumer dependency licenses/notices and native install scripts before distribution.
 - Verify npm scope ownership and publisher identity; configure package-level trusted publishing and a protected GitHub environment. Recheck registry state immediately before release.
@@ -126,3 +126,12 @@ The migration/constructor regressions failed against the previous code (`migrati
 Full verification passed178tests/37files on Linux Node24.22.3 and Node22.22.3 (`storage-final-verify24.log`, `storage-final-verify22.log`). Repacked13artifacts (`storage-final-pack.log`) and Node24 external consumer passed (`storage-final-smoke24.log`). Earlier lifecycle evidence is retained as history. These changes add no schema migration and do not scan or mutate the user's existing data.
 
 Final storage artifact consumer smoke also passed on Linux Node22.22.3; evidence: /workspace/audit-evidence/storage-final-smoke22.log. Both supported Node runtimes now cover the latest storage fixes.
+
+## Continue on codex/development — 2026-12-08
+- User requested moving current code to codex/development and continuing fixes. Created local branch preserving all edits, committed audit checkpoint8edb4f2, then merged origin/codex/development3739171 as4da7c99. Resolved four conflicts by retaining both audit safeguards and upstream image/docs changes. Branch tracks origin/codex/development; no push performed.
+- Remote development3739171 has the same source tree as observed origin/main3f2102b; upstream reconciliation is complete through that point.
+- Integration build exposed two Zod3 record signatures in ComfyUI history/output schemas. Adapted both to explicit string-key Zod4 records. Existing image workflow/status/error/cancellation/API tests run in the full suite.
+- Linux Node24.22.3 and22.22.3 verify passes41files/195tests, build/lint/typecheck;13tarballs repacked and Node24 external consumer passes. Evidence development-verify24.log, development-verify22.log, development-pack.log, development-smoke24.log under /workspace/audit-evidence.
+- Complete source audit, real ComfyUI/Ollama inference, Windows/macOS evidence and publisher setup remain outstanding. No model quality claim, publication or push.
+
+The merged development artifacts also pass Node22.22.3 external consumer smoke (development-smoke22.log); both runtime checks use the latest13tarballs.

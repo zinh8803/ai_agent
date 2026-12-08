@@ -199,3 +199,12 @@ Final storage artifact consumer smoke also passed on Linux Node22.22.3; evidence
 ## Docs extensionless route fix — 2026-12-07
 - Image studio links /docs/vi/image-generation and /docs/image-generation lacked .html; generated files existed but server returned404. Added extensionless HTML fallback after ordinary static docs serving; directory/assets/explicit HTML preserved, missing pages still404.
 - Server build (TypeScript) and lint pass. Live HTTP6routes pass including exact reported URL, explicit HTML, VI/EN roots and data guide; missing route404 confirmed. Safely restarted PID9444, same data/settings, no active chat/image job. No browser interaction test claimed.
+
+## Continue on codex/development — 2026-12-08
+- User requested moving current code to codex/development and continuing fixes. Created local branch preserving all edits, committed audit checkpoint8edb4f2, then merged origin/codex/development3739171 as4da7c99. Resolved four conflicts by retaining both audit safeguards and upstream image/docs changes. Branch tracks origin/codex/development; no push performed.
+- Remote development3739171 has the same source tree as observed origin/main3f2102b; upstream reconciliation is complete through that point.
+- Integration build exposed two Zod3 record signatures in ComfyUI history/output schemas. Adapted both to explicit string-key Zod4 records. Existing image workflow/status/error/cancellation/API tests run in the full suite.
+- Linux Node24.22.3 and22.22.3 verify passes41files/195tests, build/lint/typecheck;13tarballs repacked and Node24 external consumer passes. Evidence development-verify24.log, development-verify22.log, development-pack.log, development-smoke24.log under /workspace/audit-evidence.
+- Complete source audit, real ComfyUI/Ollama inference, Windows/macOS evidence and publisher setup remain outstanding. No model quality claim, publication or push.
+
+The merged development artifacts also pass Node22.22.3 external consumer smoke (development-smoke22.log); both runtime checks use the latest13tarballs.

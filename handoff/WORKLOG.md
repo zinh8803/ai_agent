@@ -332,3 +332,12 @@ Final storage artifact consumer smoke also passed on Linux Node22.22.3; evidence
 
 ## 2026-12-07 — Docs clean URL serving
 - Fixed production server fallback for extensionless VitePress document links. Build/lint pass;6live docs URL checks200 and missing page404. ServerPID9444 serves fix; no data/config changes.
+
+## Continue on codex/development — 2026-12-08
+- User requested moving current code to codex/development and continuing fixes. Created local branch preserving all edits, committed audit checkpoint8edb4f2, then merged origin/codex/development3739171 as4da7c99. Resolved four conflicts by retaining both audit safeguards and upstream image/docs changes. Branch tracks origin/codex/development; no push performed.
+- Remote development3739171 has the same source tree as observed origin/main3f2102b; upstream reconciliation is complete through that point.
+- Integration build exposed two Zod3 record signatures in ComfyUI history/output schemas. Adapted both to explicit string-key Zod4 records. Existing image workflow/status/error/cancellation/API tests run in the full suite.
+- Linux Node24.22.3 and22.22.3 verify passes41files/195tests, build/lint/typecheck;13tarballs repacked and Node24 external consumer passes. Evidence development-verify24.log, development-verify22.log, development-pack.log, development-smoke24.log under /workspace/audit-evidence.
+- Complete source audit, real ComfyUI/Ollama inference, Windows/macOS evidence and publisher setup remain outstanding. No model quality claim, publication or push.
+
+The merged development artifacts also pass Node22.22.3 external consumer smoke (development-smoke22.log); both runtime checks use the latest13tarballs.

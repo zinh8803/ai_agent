@@ -193,9 +193,10 @@ export class ComfyUiImageProvider implements ImageGenerationProvider {
         signal.throwIfAborted();
         const history = z
           .record(
+            z.string(),
             z.object({
               status: z.object({ completed: z.boolean(), status_str: z.string() }).optional(),
-              outputs: z.record(z.object({ images: z.array(imageOutput).optional() })).default({})
+              outputs: z.record(z.string(), z.object({ images: z.array(imageOutput).optional() })).default({})
             })
           )
           .parse(await this.json(`/history/${promptId}`, signal));
