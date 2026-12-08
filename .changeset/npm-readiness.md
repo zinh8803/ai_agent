@@ -25,3 +25,5 @@ Guard SDK close during background indexing; observe detached worker failures.
 Integrate upstream image generation and adapt ComfyUI history/output record schemas to Zod4.
 
 - Reject existing symlinks in generated-image storage, including cleanup, and stop cancelled jobs before invoking the image provider.
+
+- Bound custom chat stream reads/cleanup by runtime cancellation and timeout; strengthen consumer error/cancellation/native-load smoke and reject runtime/manifest version mismatches during packing.

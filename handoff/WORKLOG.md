@@ -349,3 +349,11 @@ The merged development artifacts also pass Node22.22.3 external consumer smoke (
 - Audit now13findings:2High,8Medium,3Low;11fixed,2existing-symlink mitigations. Remaining full-source/OS/inference/publisher gates unchanged. No user data changes, push or publication.
 
 Latest image-storage artifacts also pass Node22 external consumer smoke; image-storage-smoke22.log records the result.
+
+## Original eight-phase audit continuation — 2026-12-08
+- Re-read the reattached original task; continued on codex/development. Added SOURCE_AUDIT_COVERAGE.md with83production files, AST/import/type/pattern checks and honest targeted-manual versus static-only status.263tracked UTF-8 files have0 tested token/private-key matches; bounded scan, not certification.
+- Reviewed runtime/CLI/tools/retrieval/memory/server/pack code paths. Fixed stalled custom chat stream cancellation/timeout, two regressions fail before/pass after; subsequent Lite request verifies slot release. Arbitrary provider execution cannot be forcibly terminated.
+- Consumer smoke explicitly checks native sqlite-vec, missing-agent errors, pre-cancelled request with no conversation mutation and following Lite/citation success. Pack rejects mismatch between built RUNTIME_VERSION and shared manifest; version instructions updated.
+- Resolved production hook inventory222paths:1native install hook and13prepare hooks; DEPENDENCY_LICENSES.md records scope and residual supply-chain trust. Fresh dependency audit0advisories.
+- GitHub baseline3739171 CI verified6/6successful jobs via API, run47985282896. This predates audit commits and artifact-smoke addition; current exact-revision remote evidence is still pending. npm whoami returned ENEEDAUTH, so ownership/publisher identity is unverified.
+- Frozen install; full verify41files/200tests on Linux Node22.22.3 and24.22.3;13tarballs and strengthened external consumer smoke pass on both. Logs coverage-* under /workspace/audit-evidence. No push, workflow dispatch or publication. Full manual source gaps and current remote/owner gates remain explicit in report.

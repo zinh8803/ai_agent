@@ -217,3 +217,11 @@ The `duck` LICENSE text was inspected and contains the two BSD redistribution co
 - rc 1.2.8 — (BSD-2-Clause OR MIT OR Apache-2.0)
 - sqlite-vec 0.1.9 — MIT OR Apache
 - sqlite-vec-linux-x64 0.1.9 — MIT OR Apache
+
+## Resolved installation scripts
+
+A fresh `pnpm list -r --prod --depth Infinity --json` traversal found222 unique package paths across the private/public workspace production graph. Evidence: `/workspace/audit-evidence/resolved-production-tree.json` and `resolved-install-scripts.json`. This avoids counting stale package-store entries.
+
+The only resolved production `install` hook found is `better-sqlite3@11.10.0`: `prebuild-install || node-gyp rebuild --release`. Its downloader/bin paths were inspected: it obtains an ABI/platform prebuild using package metadata and normal cache/network settings, extracts it, and loads the native module; compilation is the fallback. This is executable supply-chain code, not a no-script dependency. Native binaries are not pinned by the consumer's package tarball checksum. No evidence of malicious behavior was found in the inspected entry paths; this is not an audit of the complete compiler/downloader dependency tree.
+
+Thirteen other packages declare `prepare` for browser bundles, TypeScript/build output or Husky. These scripts generally run when developing/publishing or installing from Git, rather than installing their prepared registry tarballs. The project's own package manifests have no preinstall/install/postinstall/prepare/prepublishOnly hooks. Dev-only dependencies such as esbuild are outside this production-hook inventory.

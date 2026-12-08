@@ -341,6 +341,27 @@ describe('@lka/core', () => {
     });
   });
 
+  it.each(['cancel', 'timeout'])('bounds a stalled chat stream on %s and releases the run slot', async (mode) => {
+    const repos = dbManager.repositories;
+    const kb = repos.knowledgeBases.create({ name: 'Stream lifecycle' });
+    const agent = repos.agents.create({ name: 'Stream', knowledgeBaseId: kb.id,
+      strictDomainMode: false, allowGeneralKnowledge: true, requireCitations: false });
+    const controller = new AbortController();
+    const provider = new MockChatProvider([]);
+    provider.stream = async function* () {
+      if (mode === 'cancel') controller.abort();
+      await new Promise<void>(() => {});
+      yield { token: 'never', done: false };
+    };
+    const runtime = new AgentRuntime({ repositories: repos, chatProvider: provider,
+      citationEngine: new CitationEngine(repos.chunks), defaultMaxExecutionTimeMs: 20,
+      retriever: new Fts5KeywordRetriever({ repositories: repos }) });
+    await expect(runtime.ask({ agentId: agent.id, question: 'hello', signal: controller.signal }))
+      .rejects.toMatchObject({ code: mode === 'cancel' ? 'EXECUTION_CANCELLED' : 'EXECUTION_TIMEOUT' });
+    const next = await runtime.ask({ agentId: agent.id, question: 'offline', modeOverride: 'lite' });
+    expect(next.status).toBe('Completed');
+  }, 1000);
+
   it('executes Standard Mode RAG with anti-prompt-injection context, streaming, and verified citations', async () => {
     const { knowledgeBases, documents, agents, chunks, runs } = dbManager.repositories;
     const kb = knowledgeBases.create({ name: 'Yii2 Docs', domain: 'PHP Yii2', language: 'vi' });

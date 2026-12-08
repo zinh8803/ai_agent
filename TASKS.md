@@ -186,3 +186,8 @@ Bảng theo dõi tiến độ thực thi dự án theo [IMPLEMENTATION_PLAN.md](
 - [x] Move audit to codex/development, merge upstream, fix ComfyUI Zod4 integration;195tests on Node22/24.
 
 - [x] Mitigate generated-image symlinks and prevent provider calls after early cancellation;198tests on Node22/24.
+
+- [x] Inventory83production sources and263tracked text files; document static/manual coverage separately.
+- [x] Inspect resolved production install hooks and actual baseline six-job remote CI; record missing npm authentication.
+- [x] Bound stalled custom chat stream reads; verify cancellation/timeout release and actual artifact error/cancellation/native-load behavior.
+- [x] Guard runtime/manifest version consistency during release packing;200tests on Linux Node22/24 and both artifact consumers pass.

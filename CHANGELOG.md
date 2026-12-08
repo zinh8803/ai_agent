@@ -26,3 +26,5 @@ No public npm/GitHub/site release has been performed. Hardware-specific 8/16 GB 
 - Integrated upstream image-generation/docs changes; ComfyUI history and output schemas now use the Zod4 record signature.
 
 - Reject existing symlinks in generated-image storage, including cleanup, and stop cancelled jobs before invoking the image provider.
+
+- Bound custom chat stream reads/cleanup by runtime cancellation and timeout; strengthen consumer error/cancellation/native-load smoke and reject runtime/manifest version mismatches during packing.

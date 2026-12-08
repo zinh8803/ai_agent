@@ -2,7 +2,7 @@
 
 ## A. Audit summary
 
-**NOT READY TO PUBLISH.** Latest full verification:198tests/41files on Linux Node22.22.3 and24.22.3. Thirteen project findings: 0 Critical, 2 High, 8 Medium and 3 Low. Eleven are fixed; two filesystem findings are mitigated for existing symlinks, with concurrent filesystem replacement outside the guarantee. Dependency audit fell from 43 advisories (3 Critical, 23 High, 16 Moderate, 1 Low) to **zero reported advisories** after validated dependency upgrades. This does not certify absence of undisclosed vulnerabilities.
+**NOT READY TO PUBLISH.** Latest full verification:200tests/41files on Linux Node22.22.3 and24.22.3. Fifteen project findings: 0 Critical, 2 High, 9 Medium and 4 Low. Thirteen are fixed; two filesystem findings are mitigated for existing symlinks, with concurrent filesystem replacement outside the guarantee. Dependency audit fell from 43 advisories (3 Critical, 23 High, 16 Moderate, 1 Low) to **zero reported advisories** after validated dependency upgrades. This does not certify absence of undisclosed vulnerabilities.
 
 The audit began at **9b01e1c**. At the user's request, all fixes were committed as **8edb4f2** on `codex/development`, then remote development **3739171** was merged as **4da7c99**. Its source tree matches the observed remote main **3f2102b**, so the newer image-generation/docs code is now included. Integration review found and corrected two Zod3-style record schemas in the ComfyUI provider for Zod4 compatibility. Complete production-source coverage remains unfinished. Passing tests are not a substitute for that review.
 
@@ -47,6 +47,9 @@ Each package includes MIT LICENSE, README, JavaScript and declarations. Native s
 12. **Medium, mitigated** — `packages/sdk/src/image-generation.ts`, filesystem operations. The gallery accepted an existing symlink/junction as its directory and followed symlink image files. Reproduce by generating an image, moving the gallery directory, replacing it with a junction, then reading/deleting the image or starting another job. Existing-path checks now cover directory, metadata, PNG, temporary metadata and failure cleanup. Regression confirms external bytes remain unchanged and no new external PNG is written. Another test blocks a linked PNG file. Data-directory ancestors must remain trusted; this is not race-free against a concurrent hostile filesystem writer.
 13. **Low, fixed** — `packages/sdk/src/image-generation.ts`, execute. Cancelling immediately after start still called the provider after asynchronous directory setup. A custom provider ignoring an already-aborted signal could perform unnecessary generation. Regression uses a spy provider and immediate cancel; it was called before the fix and is not called afterward. Abort checks now precede setup and provider invocation. In-flight cancellation still depends on the provider honoring its signal.
 
+14. **Medium, fixed** — `packages/core/src/agent-runtime.ts`, generation loop; `packages/core/src/abortable.ts`. Custom chat adapters could ignore AbortSignal and leave `iterator.next()` pending forever. The runtime timeout only aborted a signal, so the run and semaphore slot never completed. Reproduce with an injected async generator awaiting a never-resolving promise, then cancel or let the20ms runtime deadline expire. Two regressions timed out before the fix and now reject with cancellation/timeout, then complete a following Lite request. Each next() and cleanup wait is now abort-bounded. This releases runtime ownership; it cannot forcibly stop arbitrary injected adapter code or guarantee adapter-owned resource cleanup.
+15. **Low, guarded** — `packages/shared/src/domain-pack.ts:4` and `scripts/pack-release.mjs`. Changesets updates manifest versions but does not update the hardcoded runtime compatibility version. Applying the pending minor release without updating this constant would advertise an old CLI/Domain Pack runtime version. Pack now rejects a built RUNTIME_VERSION that differs from the shared manifest, and Changesets instructions require updating the constant and rebuilding. Versions were not applied during this audit.
+
 Security tests also cover KB isolation, API auth/origin checks, loopback-only providers, redirects, ZIP traversal, cancellation and citation integrity. Constructor cleanup and the stale migration snapshot now have targeted regression coverage. Full review still needs interrupted-job recovery, wider concurrency stress, memory bounds and remaining production entry points.
 
 Dependency remediation: Vitest4.1.12, unpdf1.4.0, csv-parse7.0.3, Hono adapter2.1.11, Zod4.6.7 and the VitePress Vite6.4.6 override. Native Zod OpenAPI conversion replaces zod-to-json-schema. Explicit partial update schemas preserve omitted fields under Zod4; regression coverage and CHANGELOG record the public schema-type compatibility change. Changesets3.1.0 is pinned. Lockfile changes resolve declared dependency changes; no advisory was hidden by disabling checks.
@@ -79,7 +82,7 @@ These final runs include both the incremental-import and background-indexing fix
 
 Artifact smoke installs the actual manifest-checksummed tarballs into a fresh external temporary consumer and checks ESM, NodeNext declarations, CLI help, SDK initialization, native SQLite, KB creation, document import, Lite Mode and verified citations. Initial offline installation failed on uncached mammoth1.13.1; removing the offline-only assumption fixed the consumer setup.
 
-Windows/macOS and remote Actions runs have not been executed for these working changes. The CI workflow defines Node22/24 on ubuntu-latest/windows-latest/macos-latest and runs frozen install, verify, examples, pack and smoke. Real Ollama Standard Mode inference has not been validated in this audit. Fixture tests do not establish model quality.
+Windows/macOS have not been executed for these local audit changes. Remote baseline CI has now been inspected: all six OS/Node jobs passed for3739171; see the current evidence below. The CI workflow defines Node22/24 on ubuntu-latest/windows-latest/macos-latest and runs frozen install, verify, examples, pack and smoke. Real Ollama Standard Mode inference has not been validated in this audit. Fixture tests do not establish model quality.
 
 Registry lookups returned404 for all13names at check time. This means no public metadata was returned; it does **not** establish namespace ownership or publish permission.
 
@@ -94,7 +97,7 @@ Registry lookups returned404 for all13names at check time. This means no public 
 
 Changesets is installed and configured (`.changeset/config.json`); the pending changeset plans minor updates for all13packages. The local comparison ref main is at9b01e1c, not the newer remote main. Align it with the eventual reviewed release base before versioning. No publishing workflow is enabled.
 
-After closing blockers, review `pnpm changeset status`, run `pnpm changeset version`, inspect every version/dependency/release-note change, and regenerate the lockfile. Then run frozen install, `pnpm verify`, `pnpm release:pack`, and `pnpm release:smoke` on the approved revision. Review the regenerated manifest and checksums. Versioning and publishing have not been run during this task.
+After closing blockers, review `pnpm changeset status`, run `pnpm changeset version`, inspect every version/dependency/release-note change, and regenerate the lockfile. Update `RUNTIME_VERSION` in shared to the new shared manifest version, review Domain Pack compatibility ranges, then run frozen install, `pnpm verify`, `pnpm release:pack`, and `pnpm release:smoke` on the approved revision. Review the regenerated manifest and checksums. Versioning and publishing have not been run during this task.
 
 For future publication, configure npm Trusted Publishing for each package to the exact repository/workflow/environment. Use a protected environment with required reviewers, manual `workflow_dispatch`, `contents: read`, `id-token: write`, and an npm CLI supporting OIDC. Preserve branch protection. The owner may need to bootstrap first publication before configuring trusted publishing; scope ownership must be established first. Avoid long-lived npm tokens.
 
@@ -146,3 +149,28 @@ The merged development artifacts also pass Node22.22.3 external consumer smoke (
 - Audit now13findings:2High,8Medium,3Low;11fixed,2existing-symlink mitigations. Remaining full-source/OS/inference/publisher gates unchanged. No user data changes, push or publication.
 
 Latest image-storage artifacts also pass Node22 external consumer smoke; image-storage-smoke22.log records the result.
+
+## Full-task coverage checkpoint — 2026-12-08
+
+The reattached task matches the original eight-phase audit. `SOURCE_AUDIT_COVERAGE.md` now lists every production source file and separates AST checks from targeted manual review.83files/14,417lines were statically inventoried, with0 undeclared external imports and0 explicit any keywords. A separate263tracked-text-file scan found0 matches for the specified private-key/npm/GitHub-token patterns. Neither scan is an exhaustive secret or semantic analysis; remaining manual review is explicitly listed, not silently marked complete.
+
+Resolved production dependency traversal found222unique package paths. Lifecycle hook review found one production install hook (better-sqlite3 prebuild download/native compilation) and13prepare hooks. See DEPENDENCY_LICENSES.md and evidence resolved-install-scripts.json. Fresh pnpm audit reports0advisories across625total dependencies (coverage-dependency-audit.json).
+
+GitHub API now responds successfully. [Development baseline CI](https://github.com/zinh8803/ai_agent/actions/runs/47985282896) at3739171 completed all six Ubuntu/Windows/macOS × Node22/24 jobs successfully, including verify/examples/pack. Those jobs did not run the new artifact-smoke step and predate local audit fixes; they cannot close the exact-release-revision CI gate. Evidence github-actions-read.json and github-baseline-jobs.json. No workflow was dispatched and no code was pushed.
+
+`npm whoami --registry=https://registry.npmjs.org` returned ENEEDAUTH. Publisher identity and @lka ownership remain unverified; publication instructions are conditional and must not be executed yet. No login or token setup was attempted.
+
+Frozen install and full verify pass200tests/41files on Linux Node24.22.3 and22.22.3. Artifact smoke now explicitly asserts sqlite-vec native loading, rejects missing-agent and pre-aborted requests, verifies cancellation creates no conversation, and confirms a subsequent Lite/citation request still works. Evidence coverage-install.log, coverage-verify24.log, coverage-verify22.log and coverage-version-pack.log. Final artifact smoke evidence is recorded after completion.
+
+| Requested phase | Current status |
+| --- | --- |
+| 1 — Codebase/packages | Dependency closure and private/public package inventory established |
+| 2 — Full source review | Whole-tree static checks and targeted review; manual gaps enumerated in SOURCE_AUDIT_COVERAGE.md |
+| 3 — npm manifests |13artifacts validated; ownership/authentication remains external |
+| 4 — Execution tests | Linux22/24 passes; prior six-job CI verified; current remote matrix still pending |
+| 5 — Security/contents/licenses | Bounded tracked/tarball scans and resolved metadata/hooks reviewed; complete dependency-code/legal certification not claimed |
+| 6 — Documentation | npm SDK/CLI usage, Node support, compatibility and persistence/shutdown notes present in VI/EN package docs |
+| 7 — Release process | Changesets, version guard, artifact gates and OIDC proposal prepared; no publication workflow enabled |
+| 8 — Report/verdict | Report delivered; NOT READY TO PUBLISH while named gates remain open |
+
+Final current13artifact consumer checks pass on Node24 and22: coverage-final-smoke24.log and coverage-final-smoke22.log. Source inventory hashes refreshed after the final pack guard.

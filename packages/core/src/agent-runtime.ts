@@ -32,7 +32,7 @@ import {
 import { ContextBuilder } from './context-builder.js';
 import { EventManager } from './event-manager.js';
 import { ExecutionLifecycle } from './lifecycle.js';
-import { abortable } from './abortable.js';
+import { abortable, abortableStream } from './abortable.js';
 import { expandedSearchQuery } from './expanded-search.js';
 
 export interface AgentRuntimeDependencies {
@@ -565,7 +565,7 @@ export class AgentRuntime {
             }
           });
 
-          for await (const delta of this.chatProvider.stream({
+          for await (const delta of abortableStream(this.chatProvider.stream({
             model: agent.model,
             messages: promptMessages,
             temperature: agent.temperature,
@@ -573,7 +573,7 @@ export class AgentRuntime {
             maxOutputTokens: agent.maxOutputTokens,
             timeoutMs: maxTimeMs,
             signal: executionSignal
-          })) {
+          }), executionSignal)) {
             if (delta.token) {
               rawAnswer += delta.token;
               if (effectiveMode !== 'agent' && !expanded) rawOptions.onToken?.(delta.token);

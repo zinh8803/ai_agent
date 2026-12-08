@@ -37,15 +37,23 @@ import { createLocalKnowledgeRuntime, type AskResult, type ChatProvider, type To
 import assert from 'node:assert/strict';
 const runtime = createLocalKnowledgeRuntime({dataDir: './data'});
 try {
+  assert.equal(runtime.repositories.vectors.isNativeVecLoaded(), true, 'sqlite-vec native extension must load');
   const kb = runtime.createKnowledgeBase({name:'Packed SDK'});
   await runtime.importDocumentBuffer({knowledgeBaseId:kb.id,filename:'guide.txt',content:Buffer.from('The local release port is 4317.')});
   const agent = runtime.createAgent({name:'Packed agent',knowledgeBaseId:kb.id,mode:'lite'});
   const answer: AskResult = await runtime.ask({agentId:agent.id,question:'local release port'});
   assert.ok(answer.answer.includes('4317')); assert.ok(answer.citations[0]?.verified);
   assert.equal(runtime.domainPacks.list().length,0);
+  await assert.rejects(runtime.ask({agentId:'missing',question:'test'}), {code:'NOT_FOUND'});
+  const conversationsBefore = runtime.listConversations().length;
+  await assert.rejects(runtime.ask({agentId:agent.id,question:'cancelled',signal:AbortSignal.abort()}), {code:'EXECUTION_CANCELLED'});
+  assert.equal(runtime.listConversations().length, conversationsBefore);
+  const next = await runtime.ask({agentId:agent.id,question:'local release port'});
+  assert.ok(next.citations[0]?.verified);
+
   type PublicContracts = [ChatProvider, ToolDefinition];
   const contractCheck: PublicContracts | null = null; void contractCheck;
-  console.log('Packed SDK runtime, native storage, citation and public declarations pass');
+  console.log('Packed SDK runtime, native storage, citation, errors/cancellation and public declarations pass');
 } finally { runtime.close(); }
 `);
   const require = createRequire(import.meta.url);
