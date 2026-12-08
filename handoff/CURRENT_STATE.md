@@ -246,3 +246,8 @@ Latest image-storage artifacts also pass Node22 external consumer smoke; image-s
 - Fixed retrieval cache mutation and numeric validation, strict CLI top-k, nested/cyclic logger metadata, graceful HTTP/indexing shutdown, stale web selection responses and inconsistent FTS document ownership.
 - Final Windows Node22 build/lint/typecheck and46files/215tests PASS; dependency audit0advisories;13fresh artifacts and independent consumer smoke PASS. Evidence .phase5-preview/full-audit-* and audit/source-review.json. No browser interaction or new real inference claimed.
 - Next: push audit commit, verify exact six-job CI, then proceed with controlled npm publication. No package published; user data/server process unchanged. Generated tests/eval/report.json excluded.
+
+## Release gate and npm authentication — 2026-12-09
+- Audit/source commit eeac68740330b0e59226355cfa67461f26c22b04 pushed to PR6. Exact push CI run48112470977 completed SUCCESS6/6 Windows/Linux/macOS x Node22/24, including verify/examples/pack/consumer smoke. Duplicate PR run still had queued/running jobs at last check; do not conflate it with the completed push matrix.
+- Final13checksum-verified tarballs passed npm publish dry-run. Actual first publish @zinh8803/shared@0.2.0 was attempted after gates; npm rejected E403 requiring2FA or a granular bypass token. npm whoami is zinh8803. Follow-up registry lookup returned404. No packages published; remaining12not attempted.
+- Await owner enabling/confirming npm2FA, then use interactive publication authentication. Never request credentials/OTP/recovery codes in chat. Use release/manifest.json and recheck checksums; source candidate eeac687 is CI-verified. Documentation-only follow-up does not change package code.

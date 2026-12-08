@@ -2,7 +2,7 @@
 
 ## Current disposition
 
-Full production-source review backlog is closed; see SOURCE_AUDIT_COVERAGE.md and audit/source-review.json. The historical sections below retain their original results and package names. The current candidate is @zinh8803/*@0.2.0. Publication remains on hold until the final changed-source artifact checks and exact-revision CI finish. No packages have been published.
+Full production-source review backlog is closed; see SOURCE_AUDIT_COVERAGE.md and audit/source-review.json. The historical sections below retain their original results and package names. The current candidate is @zinh8803/*@0.2.0. Final artifact checks and exact-source CI6/6 passed at eeac687. Publication is blocked only by npm publish authentication (E403 requiring2FA); see the latest release entry. No packages have been published.
 
 Additional findings fixed: mutable retrieval cache, unchecked SDK/CLI counts, nested logger metadata disclosure/cyclic serialization, server close during indexing, stale web conversation/KB responses, and inconsistent FTS document ownership. New regression coverage exercises the backend findings; web changes have source/build coverage rather than new interactive QA. Known operational limitations are explicitly recorded in SOURCE_AUDIT_COVERAGE.md; full rebuild atomicity and forced-crash job recovery are not promised.
 
@@ -203,3 +203,8 @@ Do not execute the old `lka-*-0.1.0.tgz` command list above. Use only filenames 
 - Windows Node22.22.3: build/lint/typecheck and215tests/46files PASS (.phase5-preview/full-audit-final.log).
 - Fresh dependency audit:0reported advisories.13artifacts repacked and independent consumer smoke PASS (.phase5-preview/full-audit-{pack,smoke}.log).
 - Source review complete for87production files; remaining exact-commit CI gate is pending push. No npm publication.
+
+## Release gate and npm authentication — 2026-12-09
+- Audit/source commit eeac68740330b0e59226355cfa67461f26c22b04 pushed to PR6. Exact push CI run48112470977 completed SUCCESS6/6 Windows/Linux/macOS x Node22/24, including verify/examples/pack/consumer smoke. Duplicate PR run still had queued/running jobs at last check; do not conflate it with the completed push matrix.
+- Final13checksum-verified tarballs passed npm publish dry-run. Actual first publish @zinh8803/shared@0.2.0 was attempted after gates; npm rejected E403 requiring2FA or a granular bypass token. npm whoami is zinh8803. Follow-up registry lookup returned404. No packages published; remaining12not attempted.
+- Await owner enabling/confirming npm2FA, then use interactive publication authentication. Never request credentials/OTP/recovery codes in chat. Use release/manifest.json and recheck checksums; source candidate eeac687 is CI-verified. Documentation-only follow-up does not change package code.

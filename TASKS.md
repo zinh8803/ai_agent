@@ -200,3 +200,6 @@ Bảng theo dõi tiến độ thực thi dự án theo [IMPLEMENTATION_PLAN.md](
 
 - [x] Hoàn tất review87production files; sửa cache/input/log/shutdown/FTS/UI race, verify215tests/46files, audit0advisories và13artifact consumer pass.
 - [ ] Xác minh CI đúng commit audit cuối và publish npm sau khi đủ gate.
+
+- [x] CI đúng audit commit eeac687 pass6/6;13tarballs dry-run pass.
+- [ ] npm publish: chờ tài khoản xác thực2FA; lần publish đầu bị E403, registry vẫn404.
