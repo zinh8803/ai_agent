@@ -1,10 +1,10 @@
-import { ToolRegistry, registerReadTools } from '@lka/tools';
-import { ConversationMemory } from '@lka/memory';
-import { EvidenceValidator } from '@lka/validation';
+import { ToolRegistry, registerReadTools } from '@zinh8803/tools';
+import { ConversationMemory } from '@zinh8803/memory';
+import { EvidenceValidator } from '@zinh8803/validation';
 import path from 'node:path';
-import { CitationEngine, buildSourceContext } from '@lka/citations';
-import { AgentRuntime } from '@lka/core';
-import { DomainGuard, QuestionInterpreter } from '@lka/domain';
+import { CitationEngine, buildSourceContext } from '@zinh8803/citations';
+import { AgentRuntime } from '@zinh8803/core';
+import { DomainGuard, QuestionInterpreter } from '@zinh8803/domain';
 import {
   BackgroundIndexingQueue,
   inspectDocumentQuality,
@@ -12,10 +12,10 @@ import {
   type IngestBufferInput,
   type IngestResult,
   type RebuildVectorsResult
-} from '@lka/knowledge';
-import { OllamaChatProvider, OllamaEmbeddingProvider, ComfyUiImageProvider } from '@lka/providers';
+} from '@zinh8803/knowledge';
+import { OllamaChatProvider, OllamaEmbeddingProvider, ComfyUiImageProvider } from '@zinh8803/providers';
 import { ImageGenerationService } from './image-generation.js';
-import { HybridRetriever, TermCoverageReranker, KeywordQueryRewriter } from '@lka/retrieval';
+import { HybridRetriever, TermCoverageReranker, KeywordQueryRewriter } from '@zinh8803/retrieval';
 import {
   type Agent,
   type AskOptions,
@@ -48,13 +48,13 @@ import {
   type RuntimeEventListener,
   type SearchMode,
   type StorageRepositories
-} from '@lka/shared';
-import { LocalFileStorage, SqliteDatabaseManager } from '@lka/storage';
+} from '@zinh8803/shared';
+import { LocalFileStorage, SqliteDatabaseManager } from '@zinh8803/storage';
 import { DomainPackService } from './domain-packs.js';
 
 export interface LocalKnowledgeRuntimeConfig {
   /** Optional local image engine, independent from Ollama and knowledge retrieval. */
-  imageProvider?: import('@lka/shared').ImageGenerationProvider;
+  imageProvider?: import('@zinh8803/shared').ImageGenerationProvider;
   comfyUiBaseUrl?: string;
   /** Base directory for SQLite DB and uploaded files. Defaults to LKA_DATA_DIR or ./.lka-data */
   dataDir?: string;
@@ -411,9 +411,9 @@ export function createLocalKnowledgeRuntime(
   return new LocalKnowledgeRuntime(config);
 }
 
-export * from '@lka/shared';
+export * from '@zinh8803/shared';
 export { DomainPackService, type ImportDomainPackOptions } from './domain-packs.js';
-export { validateDomainPack, createDomainPackArchive, createDomainPackFromDirectory, PACK_LIMITS } from '@lka/domain';
-export type { ValidatedDomainPack } from '@lka/domain';
-export { ToolRegistry } from '@lka/tools';
+export { validateDomainPack, createDomainPackArchive, createDomainPackFromDirectory, PACK_LIMITS } from '@zinh8803/domain';
+export type { ValidatedDomainPack } from '@zinh8803/domain';
+export { ToolRegistry } from '@zinh8803/tools';
 export { ImageGenerationService } from './image-generation.js';

@@ -1,9 +1,9 @@
 import { expect, it } from 'vitest';
-import { SqliteDatabaseManager } from '@lka/storage';
-import { CitationEngine } from '@lka/citations';
-import { OllamaChatProvider } from '@lka/providers';
-import { EvidenceValidator } from '@lka/validation';
-import { Fts5KeywordRetriever } from '@lka/retrieval';
+import { SqliteDatabaseManager } from '@zinh8803/storage';
+import { CitationEngine } from '@zinh8803/citations';
+import { OllamaChatProvider } from '@zinh8803/providers';
+import { EvidenceValidator } from '@zinh8803/validation';
+import { Fts5KeywordRetriever } from '@zinh8803/retrieval';
 import { AgentRuntime } from './agent-runtime.js';
 
 it.each(['ai làm luận văn này', 'ai hướng dẫn luận văn này'])('retrieves role evidence for %s without mixing knowledge bases', async (question) => {

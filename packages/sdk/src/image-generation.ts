@@ -12,7 +12,7 @@ import {
   type ImageGenerationJob,
   type ImageGenerationProvider,
   type GeneratedImage
-} from '@lka/shared';
+} from '@zinh8803/shared';
 
 export class ImageGenerationService {
   private readonly directory: string;

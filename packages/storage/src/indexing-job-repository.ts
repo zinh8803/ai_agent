@@ -8,7 +8,7 @@ import {
   ValidationError,
   generateId,
   nowIso
-} from '@lka/shared';
+} from '@zinh8803/shared';
 
 interface IndexingJobRow {
   id: string;

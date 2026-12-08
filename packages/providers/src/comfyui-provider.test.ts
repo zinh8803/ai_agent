@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { ComfyUiImageProvider, imageWorkflow } from './comfyui-provider.js';
-import { ImageGenerationSchema } from '@lka/shared';
+import { ImageGenerationSchema } from '@zinh8803/shared';
 
 const input = {
   prompt: 'PRIVATE image prompt',

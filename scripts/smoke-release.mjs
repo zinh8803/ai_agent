@@ -33,7 +33,7 @@ try {
   await writeFile(path.join(directory, 'pnpm-workspace.yaml'), `packages: []\noverrides:\n${Object.entries(local).map(([name, file]) => `  '${name}': '${file.replaceAll("'", "''")}'`).join('\n')}\nallowBuilds:\n  better-sqlite3: true\n  canvas: false\n  esbuild: true\n`);
   run([pnpm, 'install']);
   await writeFile(path.join(directory, 'consumer.mts'), `
-import { createLocalKnowledgeRuntime, type AskResult, type ChatProvider, type ToolDefinition } from '@lka/sdk';
+import { createLocalKnowledgeRuntime, type AskResult, type ChatProvider, type ToolDefinition } from '@zinh8803/sdk';
 import assert from 'node:assert/strict';
 const runtime = createLocalKnowledgeRuntime({dataDir: './data'});
 try {
@@ -59,7 +59,7 @@ try {
   const require = createRequire(import.meta.url);
   run([require.resolve('typescript/bin/tsc'), '--module', 'NodeNext', '--moduleResolution', 'NodeNext', '--target', 'ES2022', '--strict', '--skipLibCheck', '--types', 'node', '--typeRoots', path.join(root, 'node_modules/@types'), '--outDir', './compiled', 'consumer.mts']);
   console.log(run(['compiled/consumer.mjs']).trim());
-  console.log(run(['node_modules/@lka/cli/dist/bin.js', '--help']).trim());
+  console.log(run(['node_modules/@zinh8803/cli/dist/bin.js', '--help']).trim());
 } catch (error) { failure = error instanceof Error ? error.message : String(error); process.exitCode = 1; console.error(failure); }
 finally {
   await mkdir(output, { recursive: true });

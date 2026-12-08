@@ -8,7 +8,7 @@ import {
   type ImageGenerationProvider,
   type ImageGenerationSettings,
   type ImageProviderStatus
-} from '@lka/shared';
+} from '@zinh8803/shared';
 
 const MAX_RESPONSE = 16 * 1024 * 1024;
 const pngSignature = [137, 80, 78, 71, 13, 10, 26, 10];

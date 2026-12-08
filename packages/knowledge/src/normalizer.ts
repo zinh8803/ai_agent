@@ -1,4 +1,4 @@
-import { type LanguageCode, normalizeTextNfc } from '@lka/shared';
+import { type LanguageCode, normalizeTextNfc } from '@zinh8803/shared';
 
 const VIETNAMESE_DIACRITIC_REGEX =
   /[ăâđêôơưáàảãạấầẩẫậắằẳẵặéèẻẽẹếềểễệíìỉĩịóòỏõọốồổỗộớờởỡợúùủũụứừửữựýỳỷỹỵ]/i;

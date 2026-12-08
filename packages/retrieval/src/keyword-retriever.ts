@@ -6,7 +6,7 @@ import {
   type Retriever,
   type StorageRepositories,
   normalizeTextNfc
-} from '@lka/shared';
+} from '@zinh8803/shared';
 
 const STOP_WORDS = new Set([
   'biết',

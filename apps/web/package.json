@@ -1,5 +1,5 @@
 {
-  "name": "@lka/web",
+  "name": "@zinh8803/web",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -9,7 +9,7 @@
     "dev": "vite"
   },
   "dependencies": {
-    "@lka/shared": "workspace:*",
+    "@zinh8803/shared": "workspace:*",
     "@radix-ui/react-slot": "^1.5.2",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

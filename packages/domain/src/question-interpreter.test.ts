@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { OllamaChatProvider } from '@lka/providers';
+import { OllamaChatProvider } from '@zinh8803/providers';
 import { QuestionInterpreter, normalizeQuestion } from './question-interpreter.js';
 const input = { question: 'xemchitietdonhang', model: 'local', useModel: true,
   knowledgeBase: { name: 'Luận văn bán hoa', domain: 'website' } };

@@ -15,7 +15,7 @@ const manifest = {
   author: 'Contributors',
   license: 'MIT',
   supportedLanguages: ['en'],
-  runtimeCompatibility: '^0.1.0',
+  runtimeCompatibility: '^0.1.0 || ^0.2.0',
   knowledgeDirectory: 'knowledge',
   instructionsPath: 'instructions.md',
   defaultPolicies: { mode: 'lite' }

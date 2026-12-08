@@ -22,8 +22,8 @@ for (const directory of await readdir(path.join(root, 'packages'))) {
 }
 // Changesets versions manifests; the Domain Pack compatibility contract must agree.
 const { RUNTIME_VERSION } = await import('../packages/shared/dist/domain-pack.js');
-if (RUNTIME_VERSION !== packages.get('@lka/shared')?.source.version) {
-  throw new Error('RUNTIME_VERSION differs from @lka/shared version; update the runtime contract and rebuild before packing.');
+if (RUNTIME_VERSION !== packages.get('@zinh8803/shared')?.source.version) {
+  throw new Error('RUNTIME_VERSION differs from @zinh8803/shared version; update the runtime contract and rebuild before packing.');
 }
 const ordered = [];
 const visiting = new Set();

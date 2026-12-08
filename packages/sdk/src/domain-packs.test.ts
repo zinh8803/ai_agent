@@ -23,7 +23,7 @@ export async function exampleArchive(extra: Record<string, string> = {}): Promis
           author: 'Contributors',
           license: 'MIT',
           supportedLanguages: ['en'],
-          runtimeCompatibility: '^0.1.0',
+          runtimeCompatibility: '^0.1.0 || ^0.2.0',
           defaultPolicies: { mode: 'lite' }
         }),
         'instructions.md': 'Use provided sources and cite [1].',

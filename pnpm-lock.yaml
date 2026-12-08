@@ -50,10 +50,10 @@ importers:
       '@hono/node-server':
         specifier: ^2.1.11
         version: 2.1.11(hono@4.13.23)
-      '@lka/sdk':
+      '@zinh8803/sdk':
         specifier: workspace:*
         version: link:../../packages/sdk
-      '@lka/shared':
+      '@zinh8803/shared':
         specifier: workspace:*
         version: link:../../packages/shared
       hono:
@@ -65,12 +65,12 @@ importers:
 
   apps/web:
     dependencies:
-      '@lka/shared':
-        specifier: workspace:*
-        version: link:../../packages/shared
       '@radix-ui/react-slot':
         specifier: ^1.5.2
         version: 1.5.2(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@zinh8803/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -123,7 +123,7 @@ importers:
 
   examples:
     dependencies:
-      '@lka/sdk':
+      '@zinh8803/sdk':
         specifier: workspace:*
         version: link:../packages/sdk
       zod:
@@ -132,19 +132,19 @@ importers:
 
   packages/citations:
     dependencies:
-      '@lka/shared':
+      '@zinh8803/shared':
         specifier: workspace:*
         version: link:../shared
-      '@lka/storage':
+      '@zinh8803/storage':
         specifier: workspace:*
         version: link:../storage
 
   packages/cli:
     dependencies:
-      '@lka/sdk':
+      '@zinh8803/sdk':
         specifier: workspace:*
         version: link:../sdk
-      '@lka/shared':
+      '@zinh8803/shared':
         specifier: workspace:*
         version: link:../shared
       commander:
@@ -153,13 +153,13 @@ importers:
 
   packages/core:
     dependencies:
-      '@lka/shared':
+      '@zinh8803/shared':
         specifier: workspace:*
         version: link:../shared
 
   packages/domain:
     dependencies:
-      '@lka/shared':
+      '@zinh8803/shared':
         specifier: workspace:*
         version: link:../shared
       semver:
@@ -187,10 +187,10 @@ importers:
 
   packages/knowledge:
     dependencies:
-      '@lka/shared':
+      '@zinh8803/shared':
         specifier: workspace:*
         version: link:../shared
-      '@lka/storage':
+      '@zinh8803/storage':
         specifier: workspace:*
         version: link:../storage
       csv-parse:
@@ -215,13 +215,13 @@ importers:
 
   packages/memory:
     dependencies:
-      '@lka/shared':
+      '@zinh8803/shared':
         specifier: workspace:*
         version: link:../shared
 
   packages/providers:
     dependencies:
-      '@lka/shared':
+      '@zinh8803/shared':
         specifier: workspace:*
         version: link:../shared
       zod:
@@ -230,46 +230,46 @@ importers:
 
   packages/retrieval:
     dependencies:
-      '@lka/shared':
+      '@zinh8803/shared':
         specifier: workspace:*
         version: link:../shared
-      '@lka/storage':
+      '@zinh8803/storage':
         specifier: workspace:*
         version: link:../storage
 
   packages/sdk:
     dependencies:
-      '@lka/citations':
+      '@zinh8803/citations':
         specifier: workspace:*
         version: link:../citations
-      '@lka/core':
+      '@zinh8803/core':
         specifier: workspace:*
         version: link:../core
-      '@lka/domain':
+      '@zinh8803/domain':
         specifier: workspace:*
         version: link:../domain
-      '@lka/knowledge':
+      '@zinh8803/knowledge':
         specifier: workspace:*
         version: link:../knowledge
-      '@lka/memory':
+      '@zinh8803/memory':
         specifier: workspace:*
         version: link:../memory
-      '@lka/providers':
+      '@zinh8803/providers':
         specifier: workspace:*
         version: link:../providers
-      '@lka/retrieval':
+      '@zinh8803/retrieval':
         specifier: workspace:*
         version: link:../retrieval
-      '@lka/shared':
+      '@zinh8803/shared':
         specifier: workspace:*
         version: link:../shared
-      '@lka/storage':
+      '@zinh8803/storage':
         specifier: workspace:*
         version: link:../storage
-      '@lka/tools':
+      '@zinh8803/tools':
         specifier: workspace:*
         version: link:../tools
-      '@lka/validation':
+      '@zinh8803/validation':
         specifier: workspace:*
         version: link:../validation
 
@@ -281,7 +281,7 @@ importers:
 
   packages/storage:
     dependencies:
-      '@lka/shared':
+      '@zinh8803/shared':
         specifier: workspace:*
         version: link:../shared
       better-sqlite3:
@@ -297,7 +297,7 @@ importers:
 
   packages/tools:
     dependencies:
-      '@lka/shared':
+      '@zinh8803/shared':
         specifier: workspace:*
         version: link:../shared
       zod:
@@ -306,7 +306,7 @@ importers:
 
   packages/validation:
     dependencies:
-      '@lka/shared':
+      '@zinh8803/shared':
         specifier: workspace:*
         version: link:../shared
 

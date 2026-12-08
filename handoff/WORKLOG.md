@@ -362,3 +362,9 @@ Latest image-storage artifacts also pass Node22 external consumer smoke; image-s
 - Direct DOCX imports now validate ZIP entry count, declared/actual expansion, per-entry size and compression ratio before Mammoth; encrypted/unsupported compression entries are rejected. Added yauzl as a direct knowledge dependency.
 - Regression reproduces excessive-compression input reaching the parser before the fix; now rejected before conversion. Full Linux Node24 verify passes42files/201tests, build/lint/typecheck (docx-verify24.log). Node22 verification was started; completion is not claimed here.
 - User requested skipping further checks and pushing current code to codex/development. Previous push0637d8e was confirmed; its CI had5/6successful jobs at last observation. New commit CI and npm/OIDC ownership remain unverified; no npm publication. Manual review continued but full audit is not certified complete.
+
+## 2026-12-08 — Personal npm namespace
+- Owner selected @zinh8803, verified authenticated npm username. Migrated workspace names and imports; applied existing Changeset minor plan0.2.0 with runtime version consistency. Example pack supports ^0.1.0 || ^0.2.0; third-party pack ranges unchanged.
+- Closed stale baseline CI gap using exact916caa7 run48105772566 (6/6OS/Node jobs, pack+consumer smoke). Local Windows baseline201/201 and audit0advisories. Post-migration verification pending; no publication.
+- Personal namespace final gate: frozen install + verify42files/201tests PASS,13version0.2.0 artifacts inspected and external consumer SDK/CLI/native/declarations/cancellation smoke PASS. All13names return404 on registry before publication; user logged into zinh8803. Tests/eval/report.json generated output excluded from commit.
+- npm publish dry-run PASS13/13checksum-verified tarballs; no registry write. Exact new commit CI pending.

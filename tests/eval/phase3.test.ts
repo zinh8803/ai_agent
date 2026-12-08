@@ -1,14 +1,14 @@
 import { expect, it } from 'vitest';
 import { writeFileSync } from 'node:fs';
-import { SqliteDatabaseManager } from '@lka/storage';
-import { Fts5KeywordRetriever, KeywordQueryRewriter } from '@lka/retrieval';
-import { CitationEngine } from '@lka/citations';
-import { DomainGuard } from '@lka/domain';
-import { EvidenceValidator } from '@lka/validation';
-import { ToolRegistry, registerReadTools } from '@lka/tools';
-import { ConversationMemory } from '@lka/memory';
-import { AgentRuntime } from '@lka/core';
-import type { ChatProvider } from '@lka/shared';
+import { SqliteDatabaseManager } from '@zinh8803/storage';
+import { Fts5KeywordRetriever, KeywordQueryRewriter } from '@zinh8803/retrieval';
+import { CitationEngine } from '@zinh8803/citations';
+import { DomainGuard } from '@zinh8803/domain';
+import { EvidenceValidator } from '@zinh8803/validation';
+import { ToolRegistry, registerReadTools } from '@zinh8803/tools';
+import { ConversationMemory } from '@zinh8803/memory';
+import { AgentRuntime } from '@zinh8803/core';
+import type { ChatProvider } from '@zinh8803/shared';
 
 it('evaluates bilingual retrieval, citations, refusal, tool execution and regeneration', async () => {
   const db = new SqliteDatabaseManager({ dbPath: ':memory:' });

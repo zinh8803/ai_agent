@@ -2,10 +2,10 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { SecurityError, VectorModelMismatchError } from '@lka/shared';
+import { SecurityError, VectorModelMismatchError } from '@zinh8803/shared';
 import { LocalFileStorage, SqliteDatabaseManager } from './index.js';
 
-describe('@lka/storage', () => {
+describe('@zinh8803/storage', () => {
   let dbManager: SqliteDatabaseManager;
   let tempDir: string;
 

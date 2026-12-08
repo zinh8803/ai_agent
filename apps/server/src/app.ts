@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { randomUUID, timingSafeEqual } from 'node:crypto';
 import { mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { type LocalKnowledgeRuntime } from '@lka/sdk';
+import { type LocalKnowledgeRuntime } from '@zinh8803/sdk';
 import {
   AskInputSchema,
   ImageGenerationSchema,
@@ -17,7 +17,7 @@ import {
   LkaError,
   normalizeLocalOllamaUrl,
   NotFoundError
-} from '@lka/shared';
+} from '@zinh8803/shared';
 
 export const SettingsSchema = z
   .object({

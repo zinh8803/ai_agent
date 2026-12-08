@@ -9,8 +9,8 @@ import {
   type EmbeddingProvider,
   type EmbeddingResult,
   ValidationError
-} from '@lka/shared';
-import { LocalFileStorage, SqliteDatabaseManager } from '@lka/storage';
+} from '@zinh8803/shared';
+import { LocalFileStorage, SqliteDatabaseManager } from '@zinh8803/storage';
 import {
   BackgroundIndexingQueue,
   ChunkingEngine,
@@ -188,7 +188,7 @@ class DeterministicTestEmbeddingProvider implements EmbeddingProvider {
   }
 }
 
-describe('@lka/knowledge', () => {
+describe('@zinh8803/knowledge', () => {
   let dbManager: SqliteDatabaseManager;
   let tempDir: string;
   let fileStorage: LocalFileStorage;
@@ -408,7 +408,7 @@ describe('@lka/knowledge', () => {
         return { model: options.model, dimensions: 2, embeddings: options.texts.map(() => [1, 0]) };
       } }
     });
-    const progress: import('@lka/shared').ImportProgress[] = [];
+    const progress: import('@zinh8803/shared').ImportProgress[] = [];
     const result = await service.ingestBuffer({ knowledgeBaseId: kb.id, filename: 'many.md', content: Buffer.from(Array.from({ length: 40 }, (_, index) => `# Section ${index}\n\nDistinct text for section ${index}.`).join('\n\n')),
       onProgress: value => { progress.push(value); }
     });

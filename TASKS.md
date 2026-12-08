@@ -193,3 +193,6 @@ Bảng theo dõi tiến độ thực thi dự án theo [IMPLEMENTATION_PLAN.md](
 - [x] Guard runtime/manifest version consistency during release packing;200tests on Linux Node22/24 and both artifact consumers pass.
 
 - [x] Bound direct DOCX expansion before Mammoth; regression and Linux Node24 full verify pass (201tests).
+- [x] Xác minh CI PR6 đủ6OS/Node jobs và tài khoản npm zinh8803; đổi scope cá nhân, áp dụng Changesets0.2.0 và đồng bộ runtime/Domain Pack mẫu.
+- [ ] Hoàn tất kiểm tra artifact scope cá nhân và phát hành npm; audit toàn bộ source vẫn còn mục chưa đóng.
+- [x] Kiểm thử candidate @zinh8803/*0.2.0:201tests/42files,13tarballs và cài consumer độc lập SDK/CLI/native/declarations pass.

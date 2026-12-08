@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import type { OllamaStatus, ResponseEffort } from '@lka/shared';
-import { RESPONSE_EFFORT_PRESETS } from '@lka/shared/response-effort';
+import type { OllamaStatus, ResponseEffort } from '@zinh8803/shared';
+import { RESPONSE_EFFORT_PRESETS } from '@zinh8803/shared/response-effort';
 import { api, events } from './api';
 import { Button } from './button';
 

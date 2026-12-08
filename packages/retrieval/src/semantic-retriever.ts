@@ -8,7 +8,7 @@ import {
   type StorageRepositories,
   ValidationError,
   normalizeTextNfc
-} from '@lka/shared';
+} from '@zinh8803/shared';
 
 export interface SemanticRetrieverOptions {
   repositories: StorageRepositories;

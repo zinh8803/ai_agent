@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import Database from 'better-sqlite3';
 import * as sqliteVec from 'sqlite-vec';
-import { type Logger, NoopLogger, type StorageRepositories, nowIso } from '@lka/shared';
+import { type Logger, NoopLogger, type StorageRepositories, nowIso } from '@zinh8803/shared';
 import { ALL_MIGRATIONS } from './migrations/0001_initial.js';
 import { documentFingerprint } from './document-fingerprint.js';
 import { createSqliteRepositories } from './repositories.js';

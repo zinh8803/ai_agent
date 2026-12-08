@@ -3,7 +3,7 @@ import {
   type ChunkingConfig,
   DeterministicTokenCounter,
   type TokenCounter
-} from '@lka/shared';
+} from '@zinh8803/shared';
 import type { ParsedDocument } from './loaders.js';
 
 export interface GeneratedChunk {

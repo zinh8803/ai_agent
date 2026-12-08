@@ -12,7 +12,7 @@ import {
   type OllamaStatus,
   OllamaUnavailableError,
   type PullModelOptions
-} from '@lka/shared';
+} from '@zinh8803/shared';
 import { StreamingThinkingFilter, stripThinkingTags } from './thinking-filter.js';
 
 export interface OllamaProviderConfig {

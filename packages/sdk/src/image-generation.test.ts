@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { afterEach, expect, it, vi } from 'vitest';
-import type { ImageGenerationProvider, ImageGenerationJob } from '@lka/shared';
+import type { ImageGenerationProvider, ImageGenerationJob } from '@zinh8803/shared';
 import { ImageGenerationService } from './image-generation.js';
 
 const dirs: string[] = [];

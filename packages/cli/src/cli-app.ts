@@ -1,6 +1,6 @@
 import { Command } from 'commander';
 import { readFile, writeFile, stat } from 'node:fs/promises';
-import { createDomainPackFromDirectory, validateDomainPack, PACK_LIMITS, RUNTIME_VERSION } from '@lka/sdk';
+import { createDomainPackFromDirectory, validateDomainPack, PACK_LIMITS, RUNTIME_VERSION } from '@zinh8803/sdk';
 import {
   ExecutionCancelledError,
   type LanguageCode,
@@ -11,7 +11,7 @@ import {
   type SearchMode,
   ValidationError,
   createLocalKnowledgeRuntime
-} from '@lka/sdk';
+} from '@zinh8803/sdk';
 
 export interface CliIo {
   stdout: (text: string) => void;

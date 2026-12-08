@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { CitationEngine } from '@lka/citations';
-import { DomainGuard } from '@lka/domain';
-import { EvidenceValidator } from '@lka/validation';
-import { Fts5KeywordRetriever } from '@lka/retrieval';
+import { CitationEngine } from '@zinh8803/citations';
+import { DomainGuard } from '@zinh8803/domain';
+import { EvidenceValidator } from '@zinh8803/validation';
+import { Fts5KeywordRetriever } from '@zinh8803/retrieval';
 import {
   type ChatCompletionOptions,
   type ChatCompletionResult,
@@ -11,8 +11,8 @@ import {
   ExecutionCancelledError,
   type ModelInfo,
   type OllamaStatus
-} from '@lka/shared';
-import { SqliteDatabaseManager } from '@lka/storage';
+} from '@zinh8803/shared';
+import { SqliteDatabaseManager } from '@zinh8803/storage';
 import { AgentRuntime } from './index.js';
 
 class MockChatProvider implements ChatProvider {
@@ -76,7 +76,7 @@ class MockChatProvider implements ChatProvider {
   }
 }
 
-describe('@lka/core', () => {
+describe('@zinh8803/core', () => {
   let dbManager: SqliteDatabaseManager;
 
   beforeEach(() => {

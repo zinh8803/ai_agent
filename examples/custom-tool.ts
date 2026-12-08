@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ToolRegistry } from '@lka/sdk';
+import { ToolRegistry } from '@zinh8803/sdk';
 
 const registry = new ToolRegistry();
 registry.register({

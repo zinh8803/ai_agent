@@ -3,7 +3,7 @@ import {
   ConsentRequiredError,
   ExecutionCancelledError,
   ModelNotFoundError
-} from '@lka/shared';
+} from '@zinh8803/shared';
 import {
   OllamaChatProvider,
   OllamaEmbeddingProvider,
@@ -25,7 +25,7 @@ function createNdjsonStream(lines: string[], delayMs = 0): ReadableStream<Uint8A
   });
 }
 
-describe('@lka/providers', () => {
+describe('@zinh8803/providers', () => {
   it('filters split <think>...</think> blocks cleanly in StreamingThinkingFilter', () => {
     const filter = new StreamingThinkingFilter();
     const parts = [

@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
-import { SqliteDatabaseManager } from '@lka/storage';
-import { DeterministicTokenCounter } from '@lka/shared';
+import { SqliteDatabaseManager } from '@zinh8803/storage';
+import { DeterministicTokenCounter } from '@zinh8803/shared';
 import { ConversationMemory } from './index.js';
 
 it('bounds memory, persists an extractive summary, exports and protects ownership', () => {

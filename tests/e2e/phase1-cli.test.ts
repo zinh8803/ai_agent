@@ -2,9 +2,9 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { runCli } from '@lka/cli';
-import { OllamaChatProvider } from '@lka/providers';
-import { createLocalKnowledgeRuntime } from '@lka/sdk';
+import { runCli } from '@zinh8803/cli';
+import { OllamaChatProvider } from '@zinh8803/providers';
+import { createLocalKnowledgeRuntime } from '@zinh8803/sdk';
 
 function createNdjsonStream(lines: string[]): ReadableStream<Uint8Array> {
   const encoder = new TextEncoder();

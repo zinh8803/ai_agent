@@ -18,8 +18,8 @@ import {
   generateId,
   sanitizeFilename,
   sha256Hex
-} from '@lka/shared';
-import type { LocalFileStorage } from '@lka/storage';
+} from '@zinh8803/shared';
+import type { LocalFileStorage } from '@zinh8803/storage';
 import { ChunkingEngine } from './chunker.js';
 import {
   type DocumentLoader,

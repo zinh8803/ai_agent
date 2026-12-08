@@ -1,6 +1,6 @@
 {
-  "name": "@lka/domain",
-  "version": "0.1.0",
+  "name": "@zinh8803/domain",
+  "version": "0.2.0",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -15,7 +15,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@lka/shared": "workspace:*",
+    "@zinh8803/shared": "workspace:*",
     "semver": "^7.8.6",
     "yauzl": "^3.4.0",
     "yazl": "^3.3.1",

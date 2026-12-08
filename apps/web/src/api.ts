@@ -1,4 +1,4 @@
-import type { AskResult } from '@lka/shared';
+import type { AskResult } from '@zinh8803/shared';
 
 export function headers(): HeadersInit {
   const token = sessionStorage.getItem('lka-token');
@@ -122,12 +122,12 @@ export async function answerStream(
   }
 }
 
-export async function importDocument(url: string, file: File, receive: (progress: import('@lka/shared').ImportProgress) => void): Promise<void> {
+export async function importDocument(url: string, file: File, receive: (progress: import('@zinh8803/shared').ImportProgress) => void): Promise<void> {
   const data = new FormData(); data.set('file', file);
   let completed = false;
   await events(url, data, new AbortController().signal, (event, value) => {
     if (event === 'error') throw new Error((value as { message: string }).message);
-    if (event === 'progress') receive(value as import('@lka/shared').ImportProgress);
+    if (event === 'progress') receive(value as import('@zinh8803/shared').ImportProgress);
     if (event === 'result') completed = true;
   });
   if (!completed) throw new Error('Import connection interrupted. Check document status before retrying.');

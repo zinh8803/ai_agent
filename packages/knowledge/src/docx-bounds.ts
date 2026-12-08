@@ -1,5 +1,5 @@
 import { fromBuffer, type Entry, type ZipFile } from 'yauzl';
-import { ValidationError } from '@lka/shared';
+import { ValidationError } from '@zinh8803/shared';
 
 /** Bound both declared and actual expansion before handing a DOCX to Mammoth. */
 export async function validateDocxBounds(content: Buffer): Promise<void> {

@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
-import { SqliteDatabaseManager } from '@lka/storage';
-import { CitationEngine } from '@lka/citations';
+import { SqliteDatabaseManager } from '@zinh8803/storage';
+import { CitationEngine } from '@zinh8803/citations';
 import { AgentRuntime } from './agent-runtime.js';
 
 it('retrieves with interpreted text in the same KB while persisting the original user question', async () => {

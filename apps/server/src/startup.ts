@@ -3,7 +3,7 @@ import { readFile, copyFile, unlink } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { z } from 'zod';
-import { LocalKnowledgeRuntime } from '@lka/sdk';
+import { LocalKnowledgeRuntime } from '@zinh8803/sdk';
 import { readServerSettings } from './app.js';
 
 const repositoryRoot = fileURLToPath(new URL('../../../', import.meta.url));

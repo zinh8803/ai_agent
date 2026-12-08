@@ -27,9 +27,9 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm verify
-      - run: pnpm --filter @lka/examples sdk
-      - run: pnpm --filter @lka/examples tool
-      - run: pnpm --filter @lka/examples run pack
+      - run: pnpm --filter @zinh8803/examples sdk
+      - run: pnpm --filter @zinh8803/examples tool
+      - run: pnpm --filter @zinh8803/examples run pack
       - run: pnpm release:pack
       - run: pnpm release:smoke
       - uses: actions/upload-artifact@v4

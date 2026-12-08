@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import type { Document, DocumentChunk } from '@lka/shared';
+import type { Document, DocumentChunk } from '@zinh8803/shared';
 import { inspectDocumentQuality } from './document-quality.js';
 const text = 'Tài liệu có nội dung đủ dài để kiểm tra việc đọc văn bản tiếng Việt và đối chiếu với dữ liệu đã lập chỉ mục.';
 const doc: Document = { id: 'doc', knowledgeBaseId: 'kb', name: 'guide.txt', format: 'txt', sizeBytes: 200, sha256: 'hash', storagePath: 'unused', extractedText: text, language: 'vi', chunkCount: 1, version: 1, status: 'Ready', errorMessage: null, createdAt: '', updatedAt: '' };

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ImagePlus, RefreshCw, Download, Trash2 } from 'lucide-react';
-import type { GeneratedImage, ImageGenerationJob, ImageProviderStatus } from '@lka/shared';
+import type { GeneratedImage, ImageGenerationJob, ImageProviderStatus } from '@zinh8803/shared';
 import { api, download, headers } from './api';
 import { Button } from './button';
 

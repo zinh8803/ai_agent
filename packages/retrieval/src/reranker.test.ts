@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import type { RetrievedChunk } from '@lka/shared';
+import type { RetrievedChunk } from '@zinh8803/shared';
 import { TermCoverageReranker } from './reranker.js';
 
 it.each(['tai lieu tham khao', 'muc luc', 'noi dung chinh'])('does not penalize navigation explicitly requested without accents: %s', async query => {

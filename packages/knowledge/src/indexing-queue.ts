@@ -4,7 +4,7 @@ import {
   NoopLogger,
   NotFoundError,
   type StorageRepositories
-} from '@lka/shared';
+} from '@zinh8803/shared';
 import type { DocumentIngestionService } from './ingestion-service.js';
 
 export interface BackgroundIndexingQueueOptions {

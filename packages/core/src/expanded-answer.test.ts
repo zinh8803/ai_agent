@@ -1,8 +1,8 @@
 import { expect, it } from 'vitest';
-import { SqliteDatabaseManager } from '@lka/storage';
-import { CitationEngine } from '@lka/citations';
-import { EvidenceValidator } from '@lka/validation';
-import { OllamaChatProvider } from '@lka/providers';
+import { SqliteDatabaseManager } from '@zinh8803/storage';
+import { CitationEngine } from '@zinh8803/citations';
+import { EvidenceValidator } from '@zinh8803/validation';
+import { OllamaChatProvider } from '@zinh8803/providers';
 import { AgentRuntime } from './agent-runtime.js';
 
 it.each(['valid', 'uncited', 'unseparated', 'no-source', 'many-sources', 'agent', 'missing-source'] as const)('separates expanded illustrations and enforces source evidence: %s', async kind => {

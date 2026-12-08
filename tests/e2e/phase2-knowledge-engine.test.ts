@@ -2,9 +2,9 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { runCli } from '@lka/cli';
-import { OllamaChatProvider, OllamaEmbeddingProvider } from '@lka/providers';
-import { createLocalKnowledgeRuntime } from '@lka/sdk';
+import { runCli } from '@zinh8803/cli';
+import { OllamaChatProvider, OllamaEmbeddingProvider } from '@zinh8803/providers';
+import { createLocalKnowledgeRuntime } from '@zinh8803/sdk';
 
 function createTwoPagePdf(p1: string, p2: string): Buffer {
   const s1 = `BT /F1 12 Tf 72 720 Td (${p1}) Tj ET`;

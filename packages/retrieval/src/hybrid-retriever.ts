@@ -10,7 +10,7 @@ import {
   type SearchMode,
   type StorageRepositories,
   normalizeTextNfc
-} from '@lka/shared';
+} from '@zinh8803/shared';
 import { Fts5KeywordRetriever, buildFts5Query } from './keyword-retriever.js';
 import { SemanticRetriever } from './semantic-retriever.js';
 

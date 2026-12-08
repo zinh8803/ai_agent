@@ -1,4 +1,4 @@
-import { ExecutionCancelledError, type QueryRewriterPort } from '@lka/shared';
+import { ExecutionCancelledError, type QueryRewriterPort } from '@zinh8803/shared';
 
 /** Bounded offline alternatives; preserves identifiers and never invents facts or synonyms. */
 export class KeywordQueryRewriter implements QueryRewriterPort {

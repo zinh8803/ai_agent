@@ -1,4 +1,4 @@
-import { ExecutionCancelledError } from '@lka/shared';
+import { ExecutionCancelledError } from '@zinh8803/shared';
 
 /** Bounds waiting even when a custom adapter ignores its AbortSignal. */
 export function abortable<T>(operation: Promise<T>, signal: AbortSignal): Promise<T> {

@@ -6,7 +6,7 @@ import {
   type ConversationMemoryPort,
   type Message,
   type TokenCounter
-} from '@lka/shared';
+} from '@zinh8803/shared';
 
 export class ConversationMemory implements ConversationMemoryPort {
   constructor(

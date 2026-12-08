@@ -174,3 +174,21 @@ Frozen install and full verify pass200tests/41files on Linux Node24.22.3 and22.2
 | 8 — Report/verdict | Report delivered; NOT READY TO PUBLISH while named gates remain open |
 
 Final current13artifact consumer checks pass on Node24 and22: coverage-final-smoke24.log and coverage-final-smoke22.log. Source inventory hashes refreshed after the final pack guard.
+
+## Personal npm scope candidate — 2026-12-08
+
+This section supersedes the earlier package names and version-planning status. The owner chose the personal npm account `zinh8803`; `npm whoami --registry=https://registry.npmjs.org` confirmed that account on the Windows workstation. No credentials are recorded in this repository.
+
+- All 13 public packages now use `@zinh8803/*`; private workspace applications/examples, imports, aliases, CI filters and installation examples were updated consistently. Historical audit/handoff entries retain the old `@lka` names as historical evidence.
+- Applied the existing Changesets minor-release plan: all 13 package versions are `0.2.0`, with generated changelogs. Built runtime compatibility must match `RUNTIME_VERSION = 0.2.0`. The example Domain Pack explicitly accepts both `^0.1.0` and `^0.2.0`; third-party packs keep their declared compatibility requirements.
+- PR6 baseline commit `916caa7bb0a341da2d87143b2d8bc9195bf7c889` passed all six Windows/Linux/macOS × Node22/24 CI jobs, including external consumer smoke: https://github.com/zinh8803/ai_agent/actions/runs/48105772566 . This closes the old baseline CI gap, but is not evidence for a later changed release candidate.
+- Windows Node22.22.3 baseline verification passed42files/201tests plus build/lint/typecheck; dependency audit reported0advisories. Scope/version changes require their own final checks below.
+- Authentication is established; actual publication is not. Full manual production-source audit remains incomplete as documented in SOURCE_AUDIT_COVERAGE.md; this scope/version migration does not certify those gaps closed. npm package bootstrap and optional future OIDC configuration are distinct steps.
+
+Do not execute the old `lka-*-0.1.0.tgz` command list above. Use only filenames and SHA256 values from the newly generated `release/manifest.json`. Public SDK/CLI names are `@zinh8803/sdk@0.2.0` and `@zinh8803/cli@0.2.0`. Root/apps/examples remain private and must not be published.
+
+### Candidate validation result
+- Windows Node22.22.3: frozen install, build/lint/typecheck,42test files/201tests PASS after the namespace/version migration. Logs: .phase5-preview/personal-scope-{install,verify}.log.
+- All13 @zinh8803 artifacts0.2.0 packed and inspected; independent temporary consumer install passed ESM, NodeNext declarations, native SQLite/sqlite-vec, SDK Lite/citations, missing-agent/cancellation behavior and CLI help. Logs: .phase5-preview/personal-scope-{pack,smoke}.log; release/manifest.json and release/smoke-report.json hold local evidence.
+- Registry lookups returned404 for all13 new names before any publication; npm authentication returned zinh8803. Neither lookup nor dry-run constitutes publication. Remote CI must be checked again for the new namespace/version commit.
+- npm publish --dry-run --access public passed for all13manifest-checksummed tarballs. This validates packaging only; it does not upload packages or prove a later publish will bypass npm2FA.

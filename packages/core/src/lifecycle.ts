@@ -4,7 +4,7 @@ import {
   type RuntimeState,
   ValidationError,
   nowIso
-} from '@lka/shared';
+} from '@zinh8803/shared';
 
 const ALLOWED_TRANSITIONS: Record<RuntimeState, ReadonlySet<RuntimeState>> = {
   Idle: new Set(['Initializing']),

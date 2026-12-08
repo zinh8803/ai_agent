@@ -1,6 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { resolveSafeChildPath, sanitizeFilename, SecurityError } from '@lka/shared';
+import { resolveSafeChildPath, sanitizeFilename, SecurityError } from '@zinh8803/shared';
 
 export class LocalFileStorage {
   private readonly rootDir: string;

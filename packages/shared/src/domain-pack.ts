@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { UpdateAgentSchema } from './schemas.js';
 
-export const RUNTIME_VERSION = '0.1.0';
+export const RUNTIME_VERSION = '0.2.0';
 export const DomainPackPoliciesSchema = UpdateAgentSchema.pick({
   mode: true,
   responseEffort: true,

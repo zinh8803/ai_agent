@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import type { Document, DocumentChunk } from '@lka/shared';
+import type { Document, DocumentChunk } from '@zinh8803/shared';
 import { buildSourceContext } from './source-context.js';
 const content = 'Nguyễn Văn A';
 const text = `Tên cũ: ${content}\nTên được trích: ${content}\nNgữ cảnh sau.`;

@@ -42,7 +42,7 @@ import type {
   OllamaStatus,
   RetrievalResult,
   ResponseEffort
-} from '@lka/shared';
+} from '@zinh8803/shared';
 import { api, download, answerStream, InterruptedAnswerError, importDocument } from './api';
 import { Button } from './button';
 import { AiSetupGuide, EffortSelect, ModelSelect } from './ai-config';

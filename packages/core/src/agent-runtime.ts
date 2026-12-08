@@ -28,7 +28,7 @@ import {
   type ConversationMemoryPort,
   ValidationError,
   nowIso
-} from '@lka/shared';
+} from '@zinh8803/shared';
 import { ContextBuilder } from './context-builder.js';
 import { EventManager } from './event-manager.js';
 import { ExecutionLifecycle } from './lifecycle.js';

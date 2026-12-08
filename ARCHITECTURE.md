@@ -87,22 +87,22 @@ flowchart TB
 
 | Package | Vai trò chính | Phụ thuộc nội bộ |
 |---|---|---|
-| `@lka/shared` | Types, Port Interfaces, Zod schemas, Error classes, TokenCounter interface, Logger interface, Security utils | *(không)* |
-| `@lka/storage` | SQLite connection (`better-sqlite3`), SQL migrations, Repositories (14 bảng), FTS5 index, `sqlite-vec` adapter, Local file storage, Backup/Restore | `@lka/shared` |
-| `@lka/providers` | `OllamaClient`, `OllamaChatProvider` (streaming, `AbortSignal`, xử lý Qwen3 thinking), `OllamaEmbeddingProvider` (batch + cache), Model status/pull | `@lka/shared` |
-| `@lka/knowledge` | Document Loaders (TXT, MD, PDF, DOCX, JSON, CSV, HTML), Text Normalizer, Heading/Sentence-aware Chunking Engine, Indexing Queue & Incremental Indexer | `@lka/shared`, `@lka/storage` |
-| `@lka/retrieval` | Keyword Search (FTS5 BM25), Semantic Search (`sqlite-vec`), Hybrid Search (Reciprocal Rank Fusion), Optional Reranker, Query Cache theo `(kbId, indexVersion)` | `@lka/shared`, `@lka/storage` |
-| `@lka/citations` | Trích xuất citation `[1]`, `[2]` từ câu trả lời, xác minh tồn tại trong `retrievedChunks` & SQLite DB, map nguồn tham khảo | `@lka/shared`, `@lka/storage` |
-| `@lka/domain` | Domain Guard (phân loại 5 trạng thái câu hỏi + Strict Mode), Domain Pack manifest validator & safe import/export | `@lka/shared`, `@lka/storage` |
-| `@lka/memory` | Quản lý lịch sử hội thoại, Short-term sliding window theo token budget, Conversation summary | `@lka/shared`, `@lka/storage` |
-| `@lka/validation` | Evidence Validator: kiểm tra đủ bằng chứng trước sinh câu trả lời + xác minh citation & claims sau sinh câu trả lời | `@lka/shared`, `@lka/citations` |
-| `@lka/tools` | Tool Registry, Zod input/output validator, Permission & timeout guard, 5 read-only tools mặc định | `@lka/shared`, `@lka/storage`, `@lka/retrieval` |
-| `@lka/core` | `AgentRuntime`, `AgentEngine`, Lifecycle state machine (10 trạng thái), `ContextBuilder` (anti-prompt-injection), `EventManager`, Concurrency & Timeout limiter | `@lka/shared` |
-| `@lka/sdk` | Composition Root: `createLocalKnowledgeRuntime(...)`, API lập trình công khai chạy trực tiếp trong Node.js không cần HTTP server | Tất cả packages trên |
-| `@lka/cli` | Giao diện dòng lệnh (`lka status`, `lka kb`, `lka doc`, `lka agent`, `lka ask`, `lka pack`, `lka serve`) | `@lka/sdk`, `@lka/shared` |
-| `@lka/server` (`apps/server`) | Hono REST API, SSE streaming, OpenAPI spec, localhost/CORS/Origin/upload-limit middleware | `@lka/sdk`, `@lka/shared` |
-| `@lka/web` (`apps/web`) | React + Vite + Tailwind + shadcn/ui Web Playground (7 màn hình, Dark/Light mode) | `@lka/shared` (types) |
-| `@lka/docs` (`apps/docs`) | VitePress documentation site | *(độc lập)* |
+| `@zinh8803/shared` | Types, Port Interfaces, Zod schemas, Error classes, TokenCounter interface, Logger interface, Security utils | *(không)* |
+| `@zinh8803/storage` | SQLite connection (`better-sqlite3`), SQL migrations, Repositories (14 bảng), FTS5 index, `sqlite-vec` adapter, Local file storage, Backup/Restore | `@zinh8803/shared` |
+| `@zinh8803/providers` | `OllamaClient`, `OllamaChatProvider` (streaming, `AbortSignal`, xử lý Qwen3 thinking), `OllamaEmbeddingProvider` (batch + cache), Model status/pull | `@zinh8803/shared` |
+| `@zinh8803/knowledge` | Document Loaders (TXT, MD, PDF, DOCX, JSON, CSV, HTML), Text Normalizer, Heading/Sentence-aware Chunking Engine, Indexing Queue & Incremental Indexer | `@zinh8803/shared`, `@zinh8803/storage` |
+| `@zinh8803/retrieval` | Keyword Search (FTS5 BM25), Semantic Search (`sqlite-vec`), Hybrid Search (Reciprocal Rank Fusion), Optional Reranker, Query Cache theo `(kbId, indexVersion)` | `@zinh8803/shared`, `@zinh8803/storage` |
+| `@zinh8803/citations` | Trích xuất citation `[1]`, `[2]` từ câu trả lời, xác minh tồn tại trong `retrievedChunks` & SQLite DB, map nguồn tham khảo | `@zinh8803/shared`, `@zinh8803/storage` |
+| `@zinh8803/domain` | Domain Guard (phân loại 5 trạng thái câu hỏi + Strict Mode), Domain Pack manifest validator & safe import/export | `@zinh8803/shared`, `@zinh8803/storage` |
+| `@zinh8803/memory` | Quản lý lịch sử hội thoại, Short-term sliding window theo token budget, Conversation summary | `@zinh8803/shared`, `@zinh8803/storage` |
+| `@zinh8803/validation` | Evidence Validator: kiểm tra đủ bằng chứng trước sinh câu trả lời + xác minh citation & claims sau sinh câu trả lời | `@zinh8803/shared`, `@zinh8803/citations` |
+| `@zinh8803/tools` | Tool Registry, Zod input/output validator, Permission & timeout guard, 5 read-only tools mặc định | `@zinh8803/shared`, `@zinh8803/storage`, `@zinh8803/retrieval` |
+| `@zinh8803/core` | `AgentRuntime`, `AgentEngine`, Lifecycle state machine (10 trạng thái), `ContextBuilder` (anti-prompt-injection), `EventManager`, Concurrency & Timeout limiter | `@zinh8803/shared` |
+| `@zinh8803/sdk` | Composition Root: `createLocalKnowledgeRuntime(...)`, API lập trình công khai chạy trực tiếp trong Node.js không cần HTTP server | Tất cả packages trên |
+| `@zinh8803/cli` | Giao diện dòng lệnh (`lka status`, `lka kb`, `lka doc`, `lka agent`, `lka ask`, `lka pack`, `lka serve`) | `@zinh8803/sdk`, `@zinh8803/shared` |
+| `@zinh8803/server` (`apps/server`) | Hono REST API, SSE streaming, OpenAPI spec, localhost/CORS/Origin/upload-limit middleware | `@zinh8803/sdk`, `@zinh8803/shared` |
+| `@zinh8803/web` (`apps/web`) | React + Vite + Tailwind + shadcn/ui Web Playground (7 màn hình, Dark/Light mode) | `@zinh8803/shared` (types) |
+| `@zinh8803/docs` (`apps/docs`) | VitePress documentation site | *(độc lập)* |
 
 ---
 

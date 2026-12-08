@@ -10,7 +10,7 @@ import {
   normalizeTextNfc,
   normalizeLocalOllamaUrl,
   sha256Hex
-} from '@lka/shared';
+} from '@zinh8803/shared';
 
 export interface OllamaEmbeddingProviderConfig {
   baseUrl?: string;

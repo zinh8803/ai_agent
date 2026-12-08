@@ -1,5 +1,5 @@
 {
-  "name": "@lka/examples",
+  "name": "@zinh8803/examples",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -10,7 +10,7 @@
     "pack": "tsx domain-pack.ts"
   },
   "dependencies": {
-    "@lka/sdk": "workspace:*",
+    "@zinh8803/sdk": "workspace:*",
     "zod": "^4.6.7"
   }
 }

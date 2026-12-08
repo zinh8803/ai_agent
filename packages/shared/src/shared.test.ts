@@ -13,7 +13,7 @@ import {
   sha256Hex
 } from './index.js';
 
-describe('@lka/shared', () => {
+describe('@zinh8803/shared', () => {
   it('estimates tokens deterministically for Vietnamese and English text', () => {
     const counter = new DeterministicTokenCounter();
     const viText = 'Hệ thống AI chạy hoàn toàn cục bộ trên máy tính cá nhân của người dùng.';

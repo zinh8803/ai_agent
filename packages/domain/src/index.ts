@@ -4,7 +4,7 @@ import type {
   DomainGuardInput,
   DomainGuardPort,
   DomainGuardResult
-} from '@lka/shared';
+} from '@zinh8803/shared';
 
 const STOP_WORDS = new Set(
   'a an the is are how what why when where do does can could would should please explain tell me about in on of to for and or with this that it i you your framework tôi bạn là và của có không cho về trong cách làm thế nào gì hãy giúp với được một các những này đó'.split(

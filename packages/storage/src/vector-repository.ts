@@ -7,7 +7,7 @@ import {
   VectorModelMismatchError,
   type VectorRepository,
   nowIso
-} from '@lka/shared';
+} from '@zinh8803/shared';
 
 interface ChunkWithDocRow {
   id: string;

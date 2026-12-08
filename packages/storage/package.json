@@ -1,6 +1,6 @@
 {
-  "name": "@lka/storage",
-  "version": "0.1.0",
+  "name": "@zinh8803/storage",
+  "version": "0.2.0",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -15,7 +15,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@lka/shared": "workspace:*",
+    "@zinh8803/shared": "workspace:*",
     "better-sqlite3": "^11.10.0",
     "sqlite-vec": "^0.1.9"
   },

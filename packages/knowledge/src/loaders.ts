@@ -4,7 +4,7 @@ import mammoth from 'mammoth';
 import { validateDocxBounds } from './docx-bounds.js';
 import { type HTMLElement, NodeType, parse as parseHtml } from 'node-html-parser';
 import { extractText } from 'unpdf';
-import { type DocumentFormat, ValidationError } from '@lka/shared';
+import { type DocumentFormat, ValidationError } from '@zinh8803/shared';
 import { normalizeDocumentText } from './normalizer.js';
 
 export interface ParsedSection {

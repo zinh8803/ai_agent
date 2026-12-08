@@ -1,6 +1,6 @@
 {
-  "name": "@lka/memory",
-  "version": "0.1.0",
+  "name": "@zinh8803/memory",
+  "version": "0.2.0",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -15,7 +15,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@lka/shared": "workspace:*"
+    "@zinh8803/shared": "workspace:*"
   },
   "license": "MIT",
   "engines": {

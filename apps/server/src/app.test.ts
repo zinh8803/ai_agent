@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mkdtemp, rm, readFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { LocalKnowledgeRuntime, createDomainPackFromDirectory, type ChatProvider } from '@lka/sdk';
+import { LocalKnowledgeRuntime, createDomainPackFromDirectory, type ChatProvider } from '@zinh8803/sdk';
 import { fileURLToPath } from 'node:url';
 import { createApp } from './app.js';
 import { openServerRuntime } from './startup.js';

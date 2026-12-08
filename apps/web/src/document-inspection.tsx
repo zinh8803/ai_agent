@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Citation, DocumentQualityIssue, DocumentQualityReport, DocumentSourceContext } from '@lka/shared';
+import type { Citation, DocumentQualityIssue, DocumentQualityReport, DocumentSourceContext } from '@zinh8803/shared';
 import { api } from './api';
 import { Button } from './button';
 type Translate = (en: string, vi: string) => string;

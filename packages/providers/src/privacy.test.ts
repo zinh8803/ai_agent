@@ -1,7 +1,7 @@
 import { createServer, type Server } from 'node:http';
 import { once } from 'node:events';
 import { describe, expect, it, vi } from 'vitest';
-import { normalizeLocalOllamaUrl } from '@lka/shared';
+import { normalizeLocalOllamaUrl } from '@zinh8803/shared';
 import { OllamaChatProvider, OllamaEmbeddingProvider } from './index.js';
 
 describe('document and question network boundary', () => {

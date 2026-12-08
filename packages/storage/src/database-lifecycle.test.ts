@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import Database from 'better-sqlite3';
-import { NoopLogger } from '@lka/shared';
+import { NoopLogger } from '@zinh8803/shared';
 import { expect, it, vi } from 'vitest';
 import { SqliteDatabaseManager } from './database.js';
 
