@@ -505,7 +505,7 @@ class SqliteChunkRepository implements ChunkRepository {
            (-bm25(chunks_fts, 1.0, 2.0)) AS bm25_score
          FROM chunks_fts
          JOIN document_chunks dc ON dc.id = chunks_fts.chunk_id
-         JOIN documents d ON d.id = dc.document_id
+         JOIN documents d ON d.id = dc.document_id AND d.knowledge_base_id = dc.knowledge_base_id
          WHERE chunks_fts MATCH ?
            AND dc.knowledge_base_id = ?
            AND d.status = 'Ready'

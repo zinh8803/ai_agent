@@ -368,3 +368,12 @@ Latest image-storage artifacts also pass Node22 external consumer smoke; image-s
 - Closed stale baseline CI gap using exact916caa7 run48105772566 (6/6OS/Node jobs, pack+consumer smoke). Local Windows baseline201/201 and audit0advisories. Post-migration verification pending; no publication.
 - Personal namespace final gate: frozen install + verify42files/201tests PASS,13version0.2.0 artifacts inspected and external consumer SDK/CLI/native/declarations/cancellation smoke PASS. All13names return404 on registry before publication; user logged into zinh8803. Tests/eval/report.json generated output excluded from commit.
 - npm publish dry-run PASS13/13checksum-verified tarballs; no registry write. Exact new commit CI pending.
+
+## 2026-12-08 — Audit continuation after owner chose full audit
+- Cache/SDK numeric/CLI parsing regressions11/11failed before changes;15targeted tests pass after isolation and validation fixes. No public release yet; remaining source audit and final gates in progress.
+
+## Completed production-source audit — 2026-12-08
+- Reviewed all87production files, refreshed committed LF hashes/AST inventory (0explicit any), closed static-only backlog. Recorded non-atomic vector rebuild, forced-crash job recovery, trusted filesystem ancestors, parser isolation and real-model/hardware limits explicitly.
+- Fixed retrieval cache mutation and numeric validation, strict CLI top-k, nested/cyclic logger metadata, graceful HTTP/indexing shutdown, stale web selection responses and inconsistent FTS document ownership.
+- Final Windows Node22 build/lint/typecheck and46files/215tests PASS; dependency audit0advisories;13fresh artifacts and independent consumer smoke PASS. Evidence .phase5-preview/full-audit-* and audit/source-review.json. No browser interaction or new real inference claimed.
+- Next: push audit commit, verify exact six-job CI, then proceed with controlled npm publication. No package published; user data/server process unchanged. Generated tests/eval/report.json excluded.

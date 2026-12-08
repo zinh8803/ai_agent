@@ -20,22 +20,29 @@ const SENSITIVE_KEYS = new Set([
   'authorization',
   'token',
   'secret',
-  'password'
-]);
+  'password',
+  'apiKey'
+].map(key => key.toLowerCase()));
 
 function redactMeta(meta?: Record<string, unknown>): Record<string, unknown> | undefined {
   if (!meta) {
     return undefined;
   }
-  const safe: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(meta)) {
-    if (SENSITIVE_KEYS.has(key)) {
-      safe[key] = '[REDACTED]';
-    } else {
-      safe[key] = value;
-    }
-  }
-  return safe;
+  const ancestors = new WeakSet<object>();
+  const redact = (value: unknown, depth: number): unknown => {
+    if (typeof value === 'bigint') return value.toString();
+    if (!value || typeof value !== 'object') return value;
+    if (ancestors.has(value)) return '[Circular]';
+    if (depth > 8) return '[Truncated]';
+    ancestors.add(value);
+    try {
+      if (Array.isArray(value)) return value.map(item => redact(item, depth + 1));
+      return Object.fromEntries(Object.entries(value).map(([key, child]) => [
+        key, SENSITIVE_KEYS.has(key.toLowerCase()) ? '[REDACTED]' : redact(child, depth + 1)
+      ]));
+    } finally { ancestors.delete(value); }
+  };
+  return redact(meta, 0) as Record<string, unknown>;
 }
 
 export class ConsoleLogger implements Logger {

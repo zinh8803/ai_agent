@@ -196,3 +196,7 @@ Bảng theo dõi tiến độ thực thi dự án theo [IMPLEMENTATION_PLAN.md](
 - [x] Xác minh CI PR6 đủ6OS/Node jobs và tài khoản npm zinh8803; đổi scope cá nhân, áp dụng Changesets0.2.0 và đồng bộ runtime/Domain Pack mẫu.
 - [ ] Hoàn tất kiểm tra artifact scope cá nhân và phát hành npm; audit toàn bộ source vẫn còn mục chưa đóng.
 - [x] Kiểm thử candidate @zinh8803/*0.2.0:201tests/42files,13tarballs và cài consumer độc lập SDK/CLI/native/declarations pass.
+- [x] Audit hồi quy cache và tham số SDK/CLI:11case fail trước sửa,15targeted tests pass sau sửa; chưa publish.
+
+- [x] Hoàn tất review87production files; sửa cache/input/log/shutdown/FTS/UI race, verify215tests/46files, audit0advisories và13artifact consumer pass.
+- [ ] Xác minh CI đúng commit audit cuối và publish npm sau khi đủ gate.

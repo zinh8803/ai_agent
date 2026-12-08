@@ -9,6 +9,7 @@ import {
   ValidationError,
   normalizeTextNfc
 } from '@zinh8803/shared';
+import { validateRetrievalOptions } from './input-validation.js';
 
 export interface SemanticRetrieverOptions {
   repositories: StorageRepositories;
@@ -35,6 +36,7 @@ export class SemanticRetriever implements Retriever {
   }
 
   public async retrieve(options: RetrievalOptions): Promise<RetrievalResult> {
+    validateRetrievalOptions({ ...options, topK: options.topK ?? this.defaultTopK, candidateCount: options.candidateCount ?? this.defaultCandidateCount });
     if (options.signal?.aborted) {
       throw new ExecutionCancelledError();
     }

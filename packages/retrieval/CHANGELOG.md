@@ -2,6 +2,8 @@
 
 ## 0.2.0
 
+- Isolate cached results from caller mutations and reject invalid retrieval counts (1–1000) or non-finite thresholds.
+
 ### Minor Changes
 
 - 8edb4f2: Prepare the first public release with Node >=22.13 and Zod4 validation schemas. Consumers using Zod3-specific exported schema types must migrate. Preserve absent fields in partial updates. Harden provider timeout/download completion and existing storage symlink checks. Include verified tarball metadata and installation guidance.

@@ -13,6 +13,7 @@ import {
 } from '@zinh8803/shared';
 import { Fts5KeywordRetriever, buildFts5Query } from './keyword-retriever.js';
 import { SemanticRetriever } from './semantic-retriever.js';
+import { validateRetrievalOptions } from './input-validation.js';
 
 export interface HybridRetrieverOptions {
   repositories: StorageRepositories;
@@ -148,6 +149,7 @@ export class HybridRetriever implements Retriever {
   }
 
   public async retrieve(options: RetrievalOptions): Promise<RetrievalResult> {
+    validateRetrievalOptions({ ...options, topK: options.topK ?? this.defaultTopK, candidateCount: options.candidateCount ?? this.defaultCandidateCount });
     if (options.signal?.aborted) {
       throw new ExecutionCancelledError();
     }
@@ -186,7 +188,7 @@ export class HybridRetriever implements Retriever {
     const cached = this.cache.get(cacheKey);
     if (cached) {
       return {
-        ...cached,
+        ...structuredClone(cached),
         query: options.query,
         durationMs: Date.now() - startedAt
       };
@@ -286,7 +288,7 @@ export class HybridRetriever implements Retriever {
         this.cache.delete(oldestKey);
       }
     }
-    this.cache.set(cacheKey, result);
+    this.cache.set(cacheKey, structuredClone(result));
 
     return result;
   }

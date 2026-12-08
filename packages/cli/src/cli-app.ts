@@ -389,6 +389,10 @@ export function createCliProgram(options: CreateCliOptions = {}): Command {
           topK: string;
         }
       ) => {
+        const topK = Number(cmdOpts.topK);
+        if (!/^\d+$/u.test(cmdOpts.topK) || !Number.isSafeInteger(topK) || topK < 1 || topK > 20) {
+          throw new ValidationError('--top-k must be an integer between 1 and 20.');
+        }
         await withRuntime(async (runtime) => {
           let targetAgentId: string;
 
@@ -434,7 +438,7 @@ export function createCliProgram(options: CreateCliOptions = {}): Command {
               conversationId: cmdOpts.conversation,
               modeOverride: cmdOpts.lite ? 'lite' : undefined,
               searchMode: cmdOpts.searchMode,
-              topK: Number.parseInt(cmdOpts.topK, 10) || 5,
+              topK,
               signal: abortController.signal,
               onToken: (token) => {
                 if (!streamedText) writeLine(io.stdout, '[Draft / Bản nháp — chưa kiểm chứng]');

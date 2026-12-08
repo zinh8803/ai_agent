@@ -1,6 +1,12 @@
 # npm release audit — 2026-12-08
 
-## A. Audit summary
+## Current disposition
+
+Full production-source review backlog is closed; see SOURCE_AUDIT_COVERAGE.md and audit/source-review.json. The historical sections below retain their original results and package names. The current candidate is @zinh8803/*@0.2.0. Publication remains on hold until the final changed-source artifact checks and exact-revision CI finish. No packages have been published.
+
+Additional findings fixed: mutable retrieval cache, unchecked SDK/CLI counts, nested logger metadata disclosure/cyclic serialization, server close during indexing, stale web conversation/KB responses, and inconsistent FTS document ownership. New regression coverage exercises the backend findings; web changes have source/build coverage rather than new interactive QA. Known operational limitations are explicitly recorded in SOURCE_AUDIT_COVERAGE.md; full rebuild atomicity and forced-crash job recovery are not promised.
+
+## A. Historical audit summary
 
 **NOT READY TO PUBLISH.** Latest full verification:200tests/41files on Linux Node22.22.3 and24.22.3. Fifteen project findings: 0 Critical, 2 High, 9 Medium and 4 Low. Thirteen are fixed; two filesystem findings are mitigated for existing symlinks, with concurrent filesystem replacement outside the guarantee. Dependency audit fell from 43 advisories (3 Critical, 23 High, 16 Moderate, 1 Low) to **zero reported advisories** after validated dependency upgrades. This does not certify absence of undisclosed vulnerabilities.
 
@@ -192,3 +198,8 @@ Do not execute the old `lka-*-0.1.0.tgz` command list above. Use only filenames 
 - All13 @zinh8803 artifacts0.2.0 packed and inspected; independent temporary consumer install passed ESM, NodeNext declarations, native SQLite/sqlite-vec, SDK Lite/citations, missing-agent/cancellation behavior and CLI help. Logs: .phase5-preview/personal-scope-{pack,smoke}.log; release/manifest.json and release/smoke-report.json hold local evidence.
 - Registry lookups returned404 for all13 new names before any publication; npm authentication returned zinh8803. Neither lookup nor dry-run constitutes publication. Remote CI must be checked again for the new namespace/version commit.
 - npm publish --dry-run --access public passed for all13manifest-checksummed tarballs. This validates packaging only; it does not upload packages or prove a later publish will bypass npm2FA.
+
+## Full-source audit final local validation
+- Windows Node22.22.3: build/lint/typecheck and215tests/46files PASS (.phase5-preview/full-audit-final.log).
+- Fresh dependency audit:0reported advisories.13artifacts repacked and independent consumer smoke PASS (.phase5-preview/full-audit-{pack,smoke}.log).
+- Source review complete for87production files; remaining exact-commit CI gate is pending push. No npm publication.
