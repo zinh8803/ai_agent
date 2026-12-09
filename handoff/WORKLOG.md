@@ -286,9 +286,105 @@ Mỗi lần hoàn thành một hạng mục, ghi nối tiếp vào cuối file n
 - Rechecked4817894466: history index already present from49f9ce9; live query plan uses covering index without temporary sort.
 - Backup c29d4a62-81b6-41b2-bc1f-860b2cc0a7dc; restarted verified server as PID13316 after checking no recent active runs. Migration5 backfilled4/4local docs; real thesis quality endpoint ok/95chunks. No model or document-content changes; no GitHub review messages posted.
 
+## npm release audit — 2026-12-08
+
+- Initial audit and release preparation recorded in NPM_RELEASE_AUDIT.md. Verdict NOT READY TO PUBLISH. Full production-source review, dependency remediation/license review, Node22 and remote OS matrix, scope ownership and OIDC configuration remain open.
+- Added npm repository/homepage/bugs metadata to 13 packages, aligned Node engines/READMEs to >=22.13, documented npm CLI/SDK usage.
+- Fixed truncated model-pull success reporting with regression test. External temporary artifact consumer now installs from registry when cache is incomplete, checks CLI help, and is included in CI.
+- Final Linux Node24.22.3 pnpm verify passes 34 files/168 tests; 13 tarballs packed and external SDK/native SQLite/Lite/citations/types/CLI smoke passes. Registry returns404 for all names; scope ownership unverified. pnpm audit reports43 advisories including3Critical/23High, pending compatibility upgrades.
+
+## Audit continuation — 2026-12-08
+- Provider body lifetime timeout and stream cancellation fixed; real HTTP stalled-body regression passes. Existing storage symlink/junction components rejected; race-free filesystem access is not claimed.
+- Updated Vitest/unpdf/csv-parse/Hono adapter with lockfile. Audit drops43→10 (0Critical,2High); Zod3 and docs Vite5/esbuild remain flagged.
+- Linux Node24 frozen install, verify34files/170tests,13tarballs and external consumer smoke pass. Full-source/license/Node22/OS/scope/OIDC review remains open in NPM_RELEASE_AUDIT.md.
+
+## Dependency migration and Node22 evidence — 2026-12-08
+- Zod4.6.7 and VitePress Vite6.4.6 override resolve remaining advisories. pnpm audit reports0 at all severities. Public schema compatibility change documented in CHANGELOG; native OpenAPI conversion replaces zod-to-json-schema.
+- Explicit update schemas preserve omitted fields despite Zod4 defaults. Regression added; verify34files/171tests passes on Linux Node24.22.3.
+-13tarballs and external consumer smoke pass on Linux Node24.22.3 and Node22.22.3 (official Node binary SHA256 verified). Node22 smoke covers native SQLite/SDK/CLI/types, not the entire unit suite.
+- Artifact smoke now verifies SHA256 before installing. Full-source audit, license adjudication and remote Windows/macOS checks remain incomplete. Scope ownership/OIDC setup remains external. Verdict NOT READY TO PUBLISH.
+
+## Release tooling and ingestion safeguard — 2026-12-08
+- Changesets3.1.0 configured and validated with13minor changes planned. Versions not applied. Pack now validates dependency order/cycles/private targets and all exported entry points, with artifact path/credential scans.
+- Fixed High-severity incremental-import loss: retain existing Ready document until new processing succeeds. Embedding-failure regression checks source/chunks/record preservation.
+- Final Linux Node24 verify34files/172tests,13tarballs and external consumer smoke pass. Dependency audit remains0 after Changesets install.
+- Resolved production license inventory in DEPENDENCY_LICENSES.md; duck BSD text and sqlite-vec upstream v0.1.9 MIT inspected.
+- origin/main advanced to3f2102b (image-generation/docs changes). This working audit remains based on9b01e1c, with local main ref at baseline for Changesets. Reconcile upstream and finish full review/OS CI before publication.
+
+## Indexing lifecycle and final Linux runtime checks — 2026-12-08
+- SDK close now refuses to close SQLite while background indexing owns database work; callers await drainIndexingQueue first. Detached worker errors are observed/logged without swallowing errors for concurrent drain callers. Outstanding non-queue SDK operations remain caller-managed.
+- Added lifecycle regressions for paused reindex/close/job completion and fatal repository errors with/without drain. Public behavior documented in README, CHANGELOG and pending Changeset.
+- Full verify passes35files/174tests on Linux Node24.22.3 and Node22.22.3. Node22 ran in /workspace/audit-evidence/node22-source with copied package files and a separately rebuilt native SQLite binary.
+- Repacked13tarballs and external consumer smoke passes on both Node24 and Node22. Evidence lifecycle-verify.log, node22-full.log, lifecycle-pack.log, lifecycle-smoke24.log and lifecycle-smoke22.log.
+- Consolidated NPM_RELEASE_AUDIT.md so old dependency counts no longer appear as current blockers. Eight findings:1High,5Medium,2Low;7fixed and1symlink mitigation. Current advisory count0. Verdict still NOT READY: remaining source review, newer upstream image/docs code, Windows/macOS CI, final license/install-script review and owner namespace/OIDC setup.
+- No npm publication, push or user-data mutation. Restored only generated tests/eval/report.json after verification.
+
+## Storage concurrency and vector isolation — 2026-12-08
+- Fixed stale migration snapshot with immediate write transaction and in-lock recheck; constructor closes SQLite on initialization failure. Two deterministic real-connection/native-handle tests fail before and pass after fixes.
+- Fixed High cross-KB vector write/read inconsistency: validate chunk/document ownership in write transaction and constrain semantic joins by all scopes. Tests cover rejected foreign IDs, inconsistent historical row filtering and valid repair, native-enabled and JS fallback.
+- Full Linux Node22.22.3 and24.22.3 verify passes37files/178tests.13tarballs repacked; Node24 external smoke passed. Logs storage-final-* under /workspace/audit-evidence. No user data migration, npm publish or push.
+- Audit totals11findings:2High,7Medium,2Low;10fixed,1existing-symlink mitigation. Full-source/upstream/Windows/macOS/owner publishing gates remain open.
+
+Final storage artifact consumer smoke also passed on Linux Node22.22.3; evidence: /workspace/audit-evidence/storage-final-smoke22.log. Both supported Node runtimes now cover the latest storage fixes.
 ## 2026-12-07 — Missing image menu diagnosis
 - Feature remained in source after PR3 merge; stale dist/server caused missing local UI. Rebuilt and restarted verified server, PID13420, same data directory.
 - Full verify184/184 across38suites plus build/lint/typecheck passed. HTTP /images and image gallery pass; served bundle contains image studio. ComfyUI status explicitly unavailable; no model download or real generation performed.
 
 ## 2026-12-07 — Docs clean URL serving
 - Fixed production server fallback for extensionless VitePress document links. Build/lint pass;6live docs URL checks200 and missing page404. ServerPID9444 serves fix; no data/config changes.
+
+## Continue on codex/development — 2026-12-08
+- User requested moving current code to codex/development and continuing fixes. Created local branch preserving all edits, committed audit checkpoint8edb4f2, then merged origin/codex/development3739171 as4da7c99. Resolved four conflicts by retaining both audit safeguards and upstream image/docs changes. Branch tracks origin/codex/development; no push performed.
+- Remote development3739171 has the same source tree as observed origin/main3f2102b; upstream reconciliation is complete through that point.
+- Integration build exposed two Zod3 record signatures in ComfyUI history/output schemas. Adapted both to explicit string-key Zod4 records. Existing image workflow/status/error/cancellation/API tests run in the full suite.
+- Linux Node24.22.3 and22.22.3 verify passes41files/195tests, build/lint/typecheck;13tarballs repacked and Node24 external consumer passes. Evidence development-verify24.log, development-verify22.log, development-pack.log, development-smoke24.log under /workspace/audit-evidence.
+- Complete source audit, real ComfyUI/Ollama inference, Windows/macOS evidence and publisher setup remain outstanding. No model quality claim, publication or push.
+
+The merged development artifacts also pass Node22.22.3 external consumer smoke (development-smoke22.log); both runtime checks use the latest13tarballs.
+
+## Image storage and early cancellation — 2026-12-08
+- Added three regressions; all failed on prior code: gallery junction follows external storage, PNG symlink exposes target bytes, immediate cancellation still invokes provider.
+- Reject existing directory/metadata/PNG/temp symlinks in generated image operations and cleanup. Abort checks before directory setup and provider invocation prevent already-cancelled work. Parent data directory remains trusted; concurrent path replacement is not race-free.
+- Full verify on Linux Node22.22.3 and24.22.3 passes41files/198tests, build/lint/typecheck.13tarballs repacked; Node24 consumer smoke passes. Evidence image-storage-before.log, image-storage-verify22.log, image-storage-verify24.log, image-storage-pack.log, image-storage-smoke24.log under /workspace/audit-evidence.
+- Audit now13findings:2High,8Medium,3Low;11fixed,2existing-symlink mitigations. Remaining full-source/OS/inference/publisher gates unchanged. No user data changes, push or publication.
+
+Latest image-storage artifacts also pass Node22 external consumer smoke; image-storage-smoke22.log records the result.
+
+## Original eight-phase audit continuation — 2026-12-08
+- Re-read the reattached original task; continued on codex/development. Added SOURCE_AUDIT_COVERAGE.md with83production files, AST/import/type/pattern checks and honest targeted-manual versus static-only status.263tracked UTF-8 files have0 tested token/private-key matches; bounded scan, not certification.
+- Reviewed runtime/CLI/tools/retrieval/memory/server/pack code paths. Fixed stalled custom chat stream cancellation/timeout, two regressions fail before/pass after; subsequent Lite request verifies slot release. Arbitrary provider execution cannot be forcibly terminated.
+- Consumer smoke explicitly checks native sqlite-vec, missing-agent errors, pre-cancelled request with no conversation mutation and following Lite/citation success. Pack rejects mismatch between built RUNTIME_VERSION and shared manifest; version instructions updated.
+- Resolved production hook inventory222paths:1native install hook and13prepare hooks; DEPENDENCY_LICENSES.md records scope and residual supply-chain trust. Fresh dependency audit0advisories.
+- GitHub baseline3739171 CI verified6/6successful jobs via API, run47985282896. This predates audit commits and artifact-smoke addition; current exact-revision remote evidence is still pending. npm whoami returned ENEEDAUTH, so ownership/publisher identity is unverified.
+- Frozen install; full verify41files/200tests on Linux Node22.22.3 and24.22.3;13tarballs and strengthened external consumer smoke pass on both. Logs coverage-* under /workspace/audit-evidence. No push, workflow dispatch or publication. Full manual source gaps and current remote/owner gates remain explicit in report.
+
+## Direct DOCX expansion bounds — 2026-12-08
+- Direct DOCX imports now validate ZIP entry count, declared/actual expansion, per-entry size and compression ratio before Mammoth; encrypted/unsupported compression entries are rejected. Added yauzl as a direct knowledge dependency.
+- Regression reproduces excessive-compression input reaching the parser before the fix; now rejected before conversion. Full Linux Node24 verify passes42files/201tests, build/lint/typecheck (docx-verify24.log). Node22 verification was started; completion is not claimed here.
+- User requested skipping further checks and pushing current code to codex/development. Previous push0637d8e was confirmed; its CI had5/6successful jobs at last observation. New commit CI and npm/OIDC ownership remain unverified; no npm publication. Manual review continued but full audit is not certified complete.
+
+## 2026-12-08 — Personal npm namespace
+- Owner selected @zinh8803, verified authenticated npm username. Migrated workspace names and imports; applied existing Changeset minor plan0.2.0 with runtime version consistency. Example pack supports ^0.1.0 || ^0.2.0; third-party pack ranges unchanged.
+- Closed stale baseline CI gap using exact916caa7 run48105772566 (6/6OS/Node jobs, pack+consumer smoke). Local Windows baseline201/201 and audit0advisories. Post-migration verification pending; no publication.
+- Personal namespace final gate: frozen install + verify42files/201tests PASS,13version0.2.0 artifacts inspected and external consumer SDK/CLI/native/declarations/cancellation smoke PASS. All13names return404 on registry before publication; user logged into zinh8803. Tests/eval/report.json generated output excluded from commit.
+- npm publish dry-run PASS13/13checksum-verified tarballs; no registry write. Exact new commit CI pending.
+
+## 2026-12-08 — Audit continuation after owner chose full audit
+- Cache/SDK numeric/CLI parsing regressions11/11failed before changes;15targeted tests pass after isolation and validation fixes. No public release yet; remaining source audit and final gates in progress.
+
+## Completed production-source audit — 2026-12-08
+- Reviewed all87production files, refreshed committed LF hashes/AST inventory (0explicit any), closed static-only backlog. Recorded non-atomic vector rebuild, forced-crash job recovery, trusted filesystem ancestors, parser isolation and real-model/hardware limits explicitly.
+- Fixed retrieval cache mutation and numeric validation, strict CLI top-k, nested/cyclic logger metadata, graceful HTTP/indexing shutdown, stale web selection responses and inconsistent FTS document ownership.
+- Final Windows Node22 build/lint/typecheck and46files/215tests PASS; dependency audit0advisories;13fresh artifacts and independent consumer smoke PASS. Evidence .phase5-preview/full-audit-* and audit/source-review.json. No browser interaction or new real inference claimed.
+- Next: push audit commit, verify exact six-job CI, then proceed with controlled npm publication. No package published; user data/server process unchanged. Generated tests/eval/report.json excluded.
+
+## Release gate and npm authentication — 2026-12-09
+- Audit/source commit eeac68740330b0e59226355cfa67461f26c22b04 pushed to PR6. Exact push CI run48112470977 completed SUCCESS6/6 Windows/Linux/macOS x Node22/24, including verify/examples/pack/consumer smoke. Duplicate PR run still had queued/running jobs at last check; do not conflate it with the completed push matrix.
+- Final13checksum-verified tarballs passed npm publish dry-run. Actual first publish @zinh8803/shared@0.2.0 was attempted after gates; npm rejected E403 requiring2FA or a granular bypass token. npm whoami is zinh8803. Follow-up registry lookup returned404. No packages published; remaining12not attempted.
+- Await owner enabling/confirming npm2FA, then use interactive publication authentication. Never request credentials/OTP/recovery codes in chat. Use release/manifest.json and recheck checksums; source candidate eeac687 is CI-verified. Documentation-only follow-up does not change package code.
+
+## npm publication verified — 2026-12-09
+- Owner completed npm browser2FA; all13 @zinh8803/*@0.2.0 publication commands succeeded. Initial registry reads returned placeholder/404 metadata; subsequent direct version checks confirm all13versions with SHA512 integrity matching audited tarballs. npm staging list was empty; no pending staging approval identified.
+- Fresh external consumer installed @zinh8803/sdk@0.2.0 and @zinh8803/cli@0.2.0 using npm10.9.8 on Windows Node22.22.3, explicit public registry, empty userconfig and fresh temporary cache. npm installed91packages successfully; no workspace/file overrides.
+- Consumer PASS: ESM import, NodeNext TypeScript declarations, native SQLite/sqlite-vec, createKB/import TXT/ask Lite with verified citation, missing-agent error, pre-cancel without conversation mutation, following query, CLI --help. No new Ollama/ComfyUI inference claimed. Temporary consumer cleaned safely; user data unchanged.
+- Evidence: .phase5-preview/npm-install-smoke.log, release/npm-install-smoke-report.json and release/registry-verification.json. Release0.2.0 is public and downloadable. Existing generated tests/eval/report.json remains excluded.

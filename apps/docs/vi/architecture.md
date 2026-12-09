@@ -1,6 +1,6 @@
 # Kiến trúc
 
-Các package phụ thuộc theo đồ thị không có vòng lặp. `@lka/shared` định nghĩa hợp đồng; `@lka/core` chỉ phụ thuộc các hợp đồng này. `@lka/sdk` kết nối provider, lưu trữ, truy xuất và dịch vụ. Hono và React là các lớp giao tiếp tùy chọn.
+Các package phụ thuộc theo đồ thị không có vòng lặp. `@zinh8803/shared` định nghĩa hợp đồng; `@zinh8803/core` chỉ phụ thuộc các hợp đồng này. `@zinh8803/sdk` kết nối provider, lưu trữ, truy xuất và dịch vụ. Hono và React là các lớp giao tiếp tùy chọn.
 
 | Tầng | Package |
 | --- | --- |

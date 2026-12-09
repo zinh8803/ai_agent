@@ -12,7 +12,7 @@ import {
   type OllamaStatus,
   OllamaUnavailableError,
   type PullModelOptions
-} from '@lka/shared';
+} from '@zinh8803/shared';
 import { StreamingThinkingFilter, stripThinkingTags } from './thinking-filter.js';
 
 export interface OllamaProviderConfig {
@@ -173,6 +173,7 @@ export class OllamaChatProvider implements ChatProvider {
       throw new OllamaUnavailableError(this.baseUrl);
     }
 
+    let completed = false;
     for await (const line of this.readNdjsonLines(res.body, options.signal)) {
       const parsed = JSON.parse(line) as {
         status?: string;
@@ -183,10 +184,12 @@ export class OllamaChatProvider implements ChatProvider {
       if (parsed.error) {
         throw new ModelNotFoundError(options.model);
       }
+      if (parsed.status === 'success') completed = true;
       if (options.onProgress && parsed.status) {
         options.onProgress(parsed.status, parsed.completed, parsed.total);
       }
     }
+    if (!completed) throw new Error('Model download ended before completion.');
   }
 
   public async generate(options: ChatCompletionOptions): Promise<ChatCompletionResult> {
@@ -342,14 +345,62 @@ export class OllamaChatProvider implements ChatProvider {
       : timeoutController.signal;
 
     try {
-      return await this.fetchFn(`${this.baseUrl}${endpoint}`, {
+      const response = await this.fetchFn(`${this.baseUrl}${endpoint}`, {
         redirect: 'error',
         method: params.method,
         headers: params.body ? { 'Content-Type': 'application/json' } : undefined,
         body: params.body,
         signal: combinedSignal
       });
+      if (!response.body) {
+        clearTimeout(timer);
+        return response;
+      }
+      const reader = response.body.getReader();
+      const cleanup = () => {
+        clearTimeout(timer);
+        combinedSignal.removeEventListener('abort', abort);
+      };
+      let abort: () => void;
+      const body = new ReadableStream<Uint8Array>({
+        start(controller) {
+          abort = () => {
+            cleanup();
+            controller.error(params.signal?.aborted
+              ? new ExecutionCancelledError()
+              : new ExecutionTimeoutError(params.timeoutMs));
+            void reader.cancel().catch(() => {});
+          };
+          combinedSignal.addEventListener('abort', abort, { once: true });
+          if (combinedSignal.aborted) abort();
+        },
+        async pull(controller) {
+          try {
+            const { value, done } = await reader.read();
+            if (combinedSignal.aborted) return;
+            if (done) {
+              cleanup();
+              reader.releaseLock();
+              controller.close();
+            } else controller.enqueue(value);
+          } catch (error) {
+            cleanup();
+            controller.error(error);
+          }
+        },
+        async cancel(reason) {
+          cleanup();
+          await reader.cancel(reason);
+          reader.releaseLock();
+        }
+      });
+      return new Response(body, {
+        status: response.status,
+        statusText: response.statusText,
+        headers: response.headers
+      });
     } catch (err) {
+      clearTimeout(timer);
       if (params.signal?.aborted) {
         throw new ExecutionCancelledError();
       }
@@ -357,8 +408,6 @@ export class OllamaChatProvider implements ChatProvider {
         throw new ExecutionTimeoutError(params.timeoutMs);
       }
       throw new OllamaUnavailableError(this.baseUrl, err);
-    } finally {
-      clearTimeout(timer);
     }
   }
 
@@ -402,6 +451,7 @@ export class OllamaChatProvider implements ChatProvider {
       }
       throw err;
     } finally {
+      await reader.cancel().catch(() => {});
       reader.releaseLock();
     }
   }

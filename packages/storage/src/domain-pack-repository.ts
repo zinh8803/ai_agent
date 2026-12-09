@@ -5,7 +5,7 @@ import {
   type DomainPackRepository,
   type DomainPackManifest,
   type InstalledDomainPack
-} from '@lka/shared';
+} from '@zinh8803/shared';
 
 interface Row {
   id: string;

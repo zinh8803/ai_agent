@@ -2,11 +2,10 @@ import { Hono, type Context } from 'hono';
 import { streamSSE } from 'hono/streaming';
 import { bodyLimit } from 'hono/body-limit';
 import { z } from 'zod';
-import { zodToJsonSchema } from 'zod-to-json-schema';
 import { randomUUID, timingSafeEqual } from 'node:crypto';
 import { mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { type LocalKnowledgeRuntime } from '@lka/sdk';
+import { type LocalKnowledgeRuntime } from '@zinh8803/sdk';
 import {
   AskInputSchema,
   ImageGenerationSchema,
@@ -18,7 +17,7 @@ import {
   LkaError,
   normalizeLocalOllamaUrl,
   NotFoundError
-} from '@lka/shared';
+} from '@zinh8803/shared';
 
 export const SettingsSchema = z
   .object({
@@ -44,6 +43,16 @@ export interface ServerOptions {
   token?: string;
   maxUploadBytes?: number;
 }
+const SettingsUpdateSchema = z.object({
+  ollamaBaseUrl: SettingsSchema.shape.ollamaBaseUrl.removeDefault().optional(),
+  chatModel: SettingsSchema.shape.chatModel.removeDefault().optional(),
+  embeddingModel: SettingsSchema.shape.embeddingModel.removeDefault().optional(),
+  contextLength: SettingsSchema.shape.contextLength.removeDefault().optional(),
+  maxExecutionTimeMs: SettingsSchema.shape.maxExecutionTimeMs.removeDefault().optional(),
+  maxConcurrentRuns: SettingsSchema.shape.maxConcurrentRuns.removeDefault().optional(),
+  theme: SettingsSchema.shape.theme.removeDefault().optional(),
+  language: SettingsSchema.shape.language.removeDefault().optional()
+}).strict();
 const empty = z.object({}).strict();
 const idSchema = z.string().min(1).max(200);
 export function readServerSettings(runtime: LocalKnowledgeRuntime) {
@@ -171,7 +180,7 @@ export function createApp(runtime: LocalKnowledgeRuntime, options: ServerOptions
                   required: ['file'],
                   properties: { file: { type: 'string', format: 'binary' } }
                 }
-              : zodToJsonSchema(schema, { target: 'openApi3', $refStrategy: 'none' })
+              : z.toJSONSchema(schema, { target: 'openapi-3.0', io: 'input' })
           }
         }
       };
@@ -230,7 +239,7 @@ export function createApp(runtime: LocalKnowledgeRuntime, options: ServerOptions
     })
   );
   route('GET', '/api/system/settings', empty, (c) => c.json(settings()));
-  route('PATCH', '/api/system/settings', SettingsSchema.partial(), (c, body) => {
+  route('PATCH', '/api/system/settings', SettingsUpdateSchema, (c, body) => {
     const next = SettingsSchema.parse({ ...settings(), ...body });
     repos.settings.set('server', next);
     return c.json({ settings: next, restartRequired: true });
@@ -440,7 +449,7 @@ export function createApp(runtime: LocalKnowledgeRuntime, options: ServerOptions
   route(
     'POST',
     '/api/agents',
-    CreateAgentSchema.partial().required({ name: true, knowledgeBaseId: true }).strict(),
+    UpdateAgentSchema.required({ name: true, knowledgeBaseId: true }).strict(),
     (c, b) =>
       c.json(
         runtime.createAgent(

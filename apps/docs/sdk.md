@@ -3,7 +3,7 @@
 The SDK runs in Node.js without an HTTP server or Web UI. Local release tarballs are produced by `pnpm release:pack`; packages have not been published to a registry. Workspace examples are typechecked against the public declarations.
 
 ```ts
-import { createLocalKnowledgeRuntime } from '@lka/sdk';
+import { createLocalKnowledgeRuntime } from '@zinh8803/sdk';
 
 const runtime = createLocalKnowledgeRuntime({ dataDir: './my-data' });
 try {
@@ -28,7 +28,7 @@ try {
 
 ## Providers and tools
 
-Inject a `ChatProvider` and/or `EmbeddingProvider` through runtime configuration. All contracts are exported from `@lka/sdk`. Implement the required status/list/pull/generate/stream methods for a chat adapter; honor AbortSignal and the explicit consent flag on downloads. Configuration is constructor injection, not a global provider registry.
+Inject a `ChatProvider` and/or `EmbeddingProvider` through runtime configuration. All contracts are exported from `@zinh8803/sdk`. Implement the required status/list/pull/generate/stream methods for a chat adapter; honor AbortSignal and the explicit consent flag on downloads. Configuration is constructor injection, not a global provider registry.
 
 Register a typed tool using `runtime.tools.register({ name, description, inputSchema, outputSchema, permission: 'read', timeoutMs, execute })`. Add its name to `agent.enabledTools`, then pass `toolCalls: [{ name, input }]` to an Agent Mode `ask`. Tools cannot bypass KB scoping. Arbitrary tool text is not automatically trusted citation evidence.
 
@@ -38,4 +38,4 @@ Register a typed tool using `runtime.tools.register({ name, description, inputSc
 
 Use `runtime.memory.window`, `.rename`, `.delete`, `.export`, and `runtime.regenerate(conversationId, agentId, signal)`. Regeneration retains previous answers and appends a new assistant version without duplicating the question.
 
-Run `pnpm --filter @lka/examples sdk`, `run tool`, or `run pack` for complete runnable examples. SDK/pack examples use disposable temp directories and clean up only their own data.
+Run `pnpm --filter @zinh8803/examples sdk`, `run tool`, or `run pack` for complete runnable examples. SDK/pack examples use disposable temp directories and clean up only their own data.

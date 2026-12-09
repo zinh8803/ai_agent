@@ -3,6 +3,7 @@ import { serveStatic } from '@hono/node-server/serve-static';
 import { fileURLToPath } from 'node:url';
 import { createApp } from './app.js';
 import { openServerRuntime } from './startup.js';
+import { closeServerRuntime } from './shutdown.js';
 
 const host = process.env.LKA_SERVER_HOST ?? process.env.LKA_HOST ?? '127.0.0.1';
 const port = Number(process.env.LKA_SERVER_PORT ?? process.env.LKA_PORT ?? 4317);
@@ -55,10 +56,13 @@ app.get('*', serveStatic({ path: `${webRoot}/index.html` }));
 const server = serve({ fetch: app.fetch, hostname: host, port }, () =>
   console.log(`LocalKnowledge: http://${host}:${port}`)
 );
+let shuttingDown = false;
 for (const signal of ['SIGINT', 'SIGTERM'] as const)
   process.on(signal, () => {
-    server.close(() => {
-      runtime.close();
-      process.exit(0);
-    });
+    if (shuttingDown) return;
+    shuttingDown = true;
+    void closeServerRuntime(server, runtime).then(
+      () => process.exit(0),
+      (error: unknown) => { console.error('Shutdown failed:', error); process.exit(1); }
+    );
   });

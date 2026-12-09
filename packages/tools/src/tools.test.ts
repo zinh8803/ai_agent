@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { z } from 'zod';
-import { SqliteDatabaseManager } from '@lka/storage';
+import { SqliteDatabaseManager } from '@zinh8803/storage';
 import { ToolRegistry, registerReadTools } from './index.js';
 
 it('enforces schemas, permissions, timeout and cancellation', async () => {

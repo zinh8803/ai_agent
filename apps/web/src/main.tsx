@@ -42,7 +42,7 @@ import type {
   OllamaStatus,
   RetrievalResult,
   ResponseEffort
-} from '@lka/shared';
+} from '@zinh8803/shared';
 import { api, download, answerStream, InterruptedAnswerError, importDocument } from './api';
 import { Button } from './button';
 import { AiSetupGuide, EffortSelect, ModelSelect } from './ai-config';
@@ -538,7 +538,8 @@ function Knowledge({
   } | null>(null);
   const [query, setQuery] = useState('');
   const [mode, setMode] = useState('keyword');
-  const [result, setResult] = useState<RetrievalResult | null>(null);
+  const [searchResult, setSearchResult] = useState<{ knowledgeBaseId: string; value: RetrievalResult } | null>(null);
+  const result = searchResult?.knowledgeBaseId === kbId ? searchResult.value : null;
   const [uploading, setUploading] = useState(false);
   const uploadLock = useRef(false);
   const [importState, setImportState] = useState<{ filename: string; index: number; total: number; progress: ImportProgress | null; successes: number; errors: string[] } | null>(null);
@@ -611,7 +612,7 @@ function Knowledge({
             key={kb.id}
             onClick={() => {
               setSelected(kb.id);
-              setResult(null);
+              setSearchResult(null);
             }}
           >
             <BookOpen size={18} />
@@ -787,7 +788,7 @@ function Knowledge({
                 onSubmit={(event) => {
                   event.preventDefault();
                   act(async () =>
-                    setResult(await api(`/knowledge-bases/${kbId}/search`, 'POST', { query, mode }))
+                    setSearchResult({ knowledgeBaseId: kbId, value: await api(`/knowledge-bases/${kbId}/search`, 'POST', { query, mode }) })
                   );
                 }}
               >
@@ -1363,9 +1364,11 @@ function Chat({
   const [question, setQuestion] = useState('');
   const [draft, setDraft] = useState('');
   const [streaming, setStreaming] = useState(false);
+  const [loadingConversation, setLoadingConversation] = useState(false);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [citation, setCitation] = useState<Citation | null>(null);
   const controller = useRef<AbortController | null>(null);
+  const conversationRequest = useRef<AbortController | null>(null);
   const bottom = useRef<HTMLDivElement>(null);
   const conversations = useData<Conversation[]>(
     `/conversations${agentId ? `?agentId=${agentId}` : ''}`,
@@ -1376,7 +1379,7 @@ function Chat({
   useEffect(() => {
     if (!agentId && agents[0]) setAgentId(agents[0].id);
   }, [agentId, agents]);
-  useEffect(() => () => controller.current?.abort(), []);
+  useEffect(() => () => { controller.current?.abort(); conversationRequest.current?.abort(); }, []);
   useEffect(() => {
     if (!streaming) return;
     const startedAt = Date.now();
@@ -1388,11 +1391,28 @@ function Chat({
     bottom.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }, [messages, draft]);
   const load = async (id: string) => {
-    setMessages(await api<StoredMessage[]>(`/conversations/${id}/messages`));
-    setConversationId(id);
+    conversationRequest.current?.abort();
+    const request = new AbortController();
+    conversationRequest.current = request;
+    setLoadingConversation(true);
+    try {
+      const loaded = await api<StoredMessage[]>(`/conversations/${id}/messages`, 'GET', undefined, request.signal);
+      if (!request.signal.aborted) { setMessages(loaded); setConversationId(id); }
+    } catch (error) {
+      if (!request.signal.aborted) throw error;
+    } finally {
+      if (conversationRequest.current === request) { conversationRequest.current = null; setLoadingConversation(false); }
+    }
+  };
+  const resetConversation = () => {
+    conversationRequest.current?.abort();
+    conversationRequest.current = null;
+    setLoadingConversation(false);
+    setConversationId('');
+    setMessages([]);
   };
   const send = async () => {
-    if (!question.trim() || !agentId || streaming) return;
+    if (!question.trim() || !agentId || streaming || conversationRequest.current) return;
     const input = question;
     setQuestion('');
     setDraft('');
@@ -1467,8 +1487,7 @@ function Chat({
           onChange={(event) => {
             setAgentId(event.target.value);
             setChatEffort(''); setAnswerStyle('grounded');
-            setConversationId('');
-            setMessages([]);
+            resetConversation();
           }}
         >
           <option value="" disabled>
@@ -1486,10 +1505,7 @@ function Chat({
           <Button
             variant="outline"
             disabled={streaming}
-            onClick={() => {
-              setConversationId('');
-              setMessages([]);
-            }}
+            onClick={resetConversation}
           >
             <Plus size={16} />
             {t('New conversation', 'Hội thoại mới')}
@@ -1506,7 +1522,7 @@ function Chat({
               </button>
               <Button
                 variant="ghost"
-                disabled={streaming}
+                disabled={streaming || loadingConversation}
                 aria-label="Delete conversation"
                 onClick={() => {
                   if (confirm(t('Delete conversation?', 'Xóa hội thoại?')))
@@ -1609,7 +1625,8 @@ function Chat({
             )}
             <div ref={bottom} />
           </div>
-          {conversationId && !streaming && (
+          {loadingConversation && <p role="status">{t('Loading conversation…', 'Đang tải hội thoại…')}</p>}
+          {conversationId && !streaming && !loadingConversation && (
             <div className="conversation-tools">
               <Button
                 variant="ghost"
@@ -1683,7 +1700,7 @@ function Chat({
               )}
               value={question}
               onChange={(event) => setQuestion(event.target.value)}
-              disabled={!agentId || streaming}
+              disabled={!agentId || streaming || loadingConversation}
               rows={2}
               onKeyDown={(event) => {
                 if (event.key === 'Enter' && !event.shiftKey) {
@@ -1723,7 +1740,7 @@ function Chat({
                 {t('Stop', 'Dừng')}
               </Button>
             ) : (
-              <Button disabled={!agentId || !question.trim()} aria-label={t('Send', 'Gửi')}>
+              <Button disabled={!agentId || !question.trim() || loadingConversation} aria-label={t('Send', 'Gửi')}>
                 <Send size={18} />
               </Button>
             )}

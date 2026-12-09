@@ -1,13 +1,13 @@
 import path from 'node:path';
-import { validateDomainPack } from '@lka/domain';
+import { validateDomainPack } from '@zinh8803/domain';
 import {
   NotFoundError,
   ValidationError,
   type InstalledDomainPack,
   type OperatingMode
-} from '@lka/shared';
-import type { StorageRepositories, CreateKnowledgeBaseInput, KnowledgeBase, CreateAgentInput, Agent, Document } from '@lka/shared';
-import type { IngestBufferInput } from '@lka/knowledge';
+} from '@zinh8803/shared';
+import type { StorageRepositories, CreateKnowledgeBaseInput, KnowledgeBase, CreateAgentInput, Agent, Document } from '@zinh8803/shared';
+import type { IngestBufferInput } from '@zinh8803/knowledge';
 interface DomainPackHost {
   repositories: StorageRepositories;
   createKnowledgeBase(input: CreateKnowledgeBaseInput): KnowledgeBase;

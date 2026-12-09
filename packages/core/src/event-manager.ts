@@ -1,4 +1,4 @@
-import type { EventManagerPort, RuntimeEvent, RuntimeEventListener } from '@lka/shared';
+import type { EventManagerPort, RuntimeEvent, RuntimeEventListener } from '@zinh8803/shared';
 
 export class EventManager implements EventManagerPort {
   private readonly listeners = new Set<RuntimeEventListener>();

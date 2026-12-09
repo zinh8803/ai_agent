@@ -14,7 +14,7 @@ Khi bắt đầu hoặc tiếp tục phiên làm việc (đặc biệt sau khi h
 
 ## 2. Quy tắc bắt buộc khi triển khai
 
-- **TypeScript Strict Mode:** Không dùng `any` nếu không có lý do chính đáng. Tách bạch interface (`@lka/shared`) và implementation.
+- **TypeScript Strict Mode:** Không dùng `any` nếu không có lý do chính đáng. Tách bạch interface (`@zinh8803/shared`) và implementation.
 - **Không dùng orchestration framework ngoài:** Cấm dùng LangChain, LangGraph, CrewAI.
 - **Local-first & No API Key:** Không thêm dịch vụ cloud, không yêu cầu API key, mặc định bind `127.0.0.1`.
 - **Cô lập Knowledge Base:** Mọi truy vấn tài liệu/chunk/search bắt buộc lọc theo `knowledge_base_id`.

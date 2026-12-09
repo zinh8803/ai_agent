@@ -7,7 +7,7 @@ import {
   type Message,
   type RetrievedChunk,
   type TokenCounter
-} from '@lka/shared';
+} from '@zinh8803/shared';
 
 export interface BuildContextParams {
   answerStyle?: 'grounded' | 'expanded';

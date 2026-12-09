@@ -2,15 +2,15 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   DuplicateDocumentError,
   type EmbeddingOptions,
   type EmbeddingProvider,
   type EmbeddingResult,
   ValidationError
-} from '@lka/shared';
-import { LocalFileStorage, SqliteDatabaseManager } from '@lka/storage';
+} from '@zinh8803/shared';
+import { LocalFileStorage, SqliteDatabaseManager } from '@zinh8803/storage';
 import {
   BackgroundIndexingQueue,
   ChunkingEngine,
@@ -188,7 +188,7 @@ class DeterministicTestEmbeddingProvider implements EmbeddingProvider {
   }
 }
 
-describe('@lka/knowledge', () => {
+describe('@zinh8803/knowledge', () => {
   let dbManager: SqliteDatabaseManager;
   let tempDir: string;
   let fileStorage: LocalFileStorage;
@@ -306,6 +306,18 @@ describe('@lka/knowledge', () => {
     expect(parsedCsv.normalizedText).toContain('code: ERR_01 | description: Ollama offline');
   });
 
+  it('preserves the indexed document when an incremental replacement fails', async () => {
+    const provider = new DeterministicTestEmbeddingProvider();
+    const service = new DocumentIngestionService({ repositories: dbManager.repositories, fileStorage, embeddingProvider: provider });
+    const kb = dbManager.repositories.knowledgeBases.create({ name: 'Safe replacement', embeddingModel: 'bge-m3' });
+    const original = await service.ingestBuffer({ knowledgeBaseId: kb.id, filename: 'guide.txt', content: Buffer.from('Original source remains available.') });
+    vi.spyOn(provider, 'embed').mockRejectedValueOnce(new Error('Embedding failed'));
+    await expect(service.ingestBuffer({ knowledgeBaseId: kb.id, filename: 'guide.txt', content: Buffer.from('Replacement source.'), incremental: true })).rejects.toThrow();
+    expect(dbManager.repositories.documents.findById(original.document.id)?.status).toBe('Ready');
+    expect(dbManager.repositories.chunks.listByDocument(kb.id, original.document.id).length).toBeGreaterThan(0);
+    expect((await fileStorage.readDocumentFile(original.document.storagePath)).toString()).toContain('Original source');
+  });
+
   it('supports vector indexing, incremental updates, model-switch vector rebuild, and BackgroundIndexingQueue', async () => {
     const embedProvider = new DeterministicTestEmbeddingProvider();
     const service = new DocumentIngestionService({
@@ -396,7 +408,7 @@ describe('@lka/knowledge', () => {
         return { model: options.model, dimensions: 2, embeddings: options.texts.map(() => [1, 0]) };
       } }
     });
-    const progress: import('@lka/shared').ImportProgress[] = [];
+    const progress: import('@zinh8803/shared').ImportProgress[] = [];
     const result = await service.ingestBuffer({ knowledgeBaseId: kb.id, filename: 'many.md', content: Buffer.from(Array.from({ length: 40 }, (_, index) => `# Section ${index}\n\nDistinct text for section ${index}.`).join('\n\n')),
       onProgress: value => { progress.push(value); }
     });

@@ -1,4 +1,4 @@
-import { type Document, type DocumentChunk, type DocumentQualityReport, nowIso } from '@lka/shared';
+import { type Document, type DocumentChunk, type DocumentQualityReport, nowIso } from '@zinh8803/shared';
 
 /** Deterministic extraction checks, not a factual or completeness score. */
 export function inspectDocumentQuality(document: Document, chunks: DocumentChunk[], peers: Document[], knownDuplicates?: DocumentQualityReport['duplicates']): DocumentQualityReport {

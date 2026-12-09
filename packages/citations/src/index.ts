@@ -4,7 +4,7 @@ import type {
   CitationEnginePort,
   RetrievedChunk,
   VerifiedCitationsResult
-} from '@lka/shared';
+} from '@zinh8803/shared';
 
 function escapeXmlAttr(val: string): string {
   return val

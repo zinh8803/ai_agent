@@ -1,9 +1,10 @@
 import path from 'node:path';
 import { parse as parseCsvSync } from 'csv-parse/sync';
 import mammoth from 'mammoth';
+import { validateDocxBounds } from './docx-bounds.js';
 import { type HTMLElement, NodeType, parse as parseHtml } from 'node-html-parser';
 import { extractText } from 'unpdf';
-import { type DocumentFormat, ValidationError } from '@lka/shared';
+import { type DocumentFormat, ValidationError } from '@zinh8803/shared';
 import { normalizeDocumentText } from './normalizer.js';
 
 export interface ParsedSection {
@@ -352,6 +353,7 @@ export class DocxDocumentLoader implements DocumentLoader {
 
   public async parse(content: Buffer, filename: string): Promise<ParsedDocument> {
     try {
+      await validateDocxBounds(content);
       const converted = await mammoth.convertToHtml({ buffer: content });
       const root = parseHtml(converted.value);
       return extractSectionsFromHtmlTree(root);

@@ -2,10 +2,10 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { SecurityError, VectorModelMismatchError } from '@lka/shared';
+import { SecurityError, VectorModelMismatchError } from '@zinh8803/shared';
 import { LocalFileStorage, SqliteDatabaseManager } from './index.js';
 
-describe('@lka/storage', () => {
+describe('@zinh8803/storage', () => {
   let dbManager: SqliteDatabaseManager;
   let tempDir: string;
 
@@ -530,4 +530,24 @@ describe('@lka/storage', () => {
       fallbackDb.close();
     }
   });
+});
+
+
+it('rejects a storage directory symlink targeting another directory', async () => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'lka-symlink-'));
+  try {
+    const storageRoot = path.join(root, 'storage');
+    const outside = path.join(root, 'outside');
+    await fs.mkdir(storageRoot);
+    await fs.mkdir(outside);
+    await fs.writeFile(path.join(outside, 'marker.txt'), 'private');
+    await fs.symlink(outside, path.join(storageRoot, 'documents'), 'junction');
+    const storage = new LocalFileStorage(storageRoot);
+    await expect(storage.readDocumentFile('documents/marker.txt')).rejects.toBeInstanceOf(SecurityError);
+    await expect(storage.saveDocumentFile({ knowledgeBaseId: 'kb', documentId: 'doc', originalFilename: 'new.txt', content: Buffer.from('data') })).rejects.toBeInstanceOf(SecurityError);
+    await expect(storage.deleteDocumentFile('documents/marker.txt')).rejects.toBeInstanceOf(SecurityError);
+    expect(await fs.readFile(path.join(outside, 'marker.txt'), 'utf8')).toBe('private');
+  } finally {
+    await fs.rm(root, { recursive: true, force: true });
+  }
 });

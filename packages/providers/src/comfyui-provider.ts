@@ -8,7 +8,7 @@ import {
   type ImageGenerationProvider,
   type ImageGenerationSettings,
   type ImageProviderStatus
-} from '@lka/shared';
+} from '@zinh8803/shared';
 
 const MAX_RESPONSE = 16 * 1024 * 1024;
 const pngSignature = [137, 80, 78, 71, 13, 10, 26, 10];
@@ -193,9 +193,10 @@ export class ComfyUiImageProvider implements ImageGenerationProvider {
         signal.throwIfAborted();
         const history = z
           .record(
+            z.string(),
             z.object({
               status: z.object({ completed: z.boolean(), status_str: z.string() }).optional(),
-              outputs: z.record(z.object({ images: z.array(imageOutput).optional() })).default({})
+              outputs: z.record(z.string(), z.object({ images: z.array(imageOutput).optional() })).default({})
             })
           )
           .parse(await this.json(`/history/${promptId}`, signal));

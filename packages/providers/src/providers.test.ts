@@ -3,7 +3,7 @@ import {
   ConsentRequiredError,
   ExecutionCancelledError,
   ModelNotFoundError
-} from '@lka/shared';
+} from '@zinh8803/shared';
 import {
   OllamaChatProvider,
   OllamaEmbeddingProvider,
@@ -25,7 +25,7 @@ function createNdjsonStream(lines: string[], delayMs = 0): ReadableStream<Uint8A
   });
 }
 
-describe('@lka/providers', () => {
+describe('@zinh8803/providers', () => {
   it('filters split <think>...</think> blocks cleanly in StreamingThinkingFilter', () => {
     const filter = new StreamingThinkingFilter();
     const parts = [
@@ -263,4 +263,12 @@ it('filters mixed-case thinking tags split across chunks', () => {
 it('never returns an unterminated thinking block from generate', async () => {
   const provider = new OllamaChatProvider({ fetchFn: async () => new Response(JSON.stringify({ message: { content: '<THINK>private' } })) });
   await expect(provider.generate({ model: 'local', messages: [] })).rejects.toThrow('no final answer');
+});
+
+
+it('rejects a truncated model download instead of reporting success', async () => {
+  const provider = new OllamaChatProvider({
+    fetchFn: async () => new Response(createNdjsonStream([JSON.stringify({ status: 'pulling manifest' })]))
+  });
+  await expect(provider.pullModel({ model: 'test', confirmedByUser: true })).rejects.toThrow('before completion');
 });

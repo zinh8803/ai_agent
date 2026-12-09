@@ -18,8 +18,8 @@ import {
   generateId,
   sanitizeFilename,
   sha256Hex
-} from '@lka/shared';
-import type { LocalFileStorage } from '@lka/storage';
+} from '@zinh8803/shared';
+import type { LocalFileStorage } from '@zinh8803/storage';
 import { ChunkingEngine } from './chunker.js';
 import {
   type DocumentLoader,
@@ -164,15 +164,10 @@ export class DocumentIngestionService {
       throw new DuplicateDocumentError(kb.id, duplicateChecksumDoc.id, sha256);
     }
 
-    // Incremental update: if an existing document with the same name exists in this KB, replace it cleanly
-    if (input.incremental) {
-      const existingSameName = this.repos.documents
-        .listByKnowledgeBase(kb.id)
-        .find((d) => d.name === safeName);
-      if (existingSameName) {
-        await this.deleteDocument(existingSameName.id);
-      }
-    }
+    // Preserve the working document until its replacement finishes indexing.
+    const existingSameName = input.incremental
+      ? this.repos.documents.listByKnowledgeBase(kb.id).find((d) => d.name === safeName && d.status === 'Ready')
+      : undefined;
 
     const tempStorageKey = generateId();
     const storagePath = await this.fileStorage.saveDocumentFile({
@@ -192,7 +187,9 @@ export class DocumentIngestionService {
       language: input.language ?? kb.language
     });
 
-    return this.processStoredDocument(docRecord.id, input.content, input.signal, input.onProgress);
+    const result = await this.processStoredDocument(docRecord.id, input.content, input.signal, input.onProgress);
+    if (existingSameName) await this.deleteDocument(existingSameName.id);
+    return result;
   }
 
   public async reindexDocument(documentId: string, signal?: AbortSignal): Promise<IngestResult> {

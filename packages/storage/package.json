@@ -1,6 +1,6 @@
 {
-  "name": "@lka/storage",
-  "version": "0.1.0",
+  "name": "@zinh8803/storage",
+  "version": "0.2.0",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -15,16 +15,16 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@lka/shared": "workspace:*",
-    "better-sqlite3": "^11.8.1",
-    "sqlite-vec": "^0.1.6"
+    "@zinh8803/shared": "workspace:*",
+    "better-sqlite3": "^11.10.0",
+    "sqlite-vec": "^0.1.9"
   },
   "devDependencies": {
-    "@types/better-sqlite3": "^7.6.12"
+    "@types/better-sqlite3": "^7.6.13"
   },
   "license": "MIT",
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=22.13.0"
   },
   "files": [
     "dist",
@@ -35,5 +35,14 @@
   ],
   "publishConfig": {
     "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zinh8803/ai_agent.git",
+    "directory": "packages/storage"
+  },
+  "homepage": "https://github.com/zinh8803/ai_agent#readme",
+  "bugs": {
+    "url": "https://github.com/zinh8803/ai_agent/issues"
   }
 }

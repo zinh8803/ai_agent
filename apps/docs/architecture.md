@@ -1,6 +1,6 @@
 # Architecture
 
-The dependency graph is a DAG. `@lka/shared` defines contracts; `@lka/core` depends only on those contracts. `@lka/sdk` composes concrete providers, storage, retrieval and services. Hono and React are optional adapters, not dependencies of the SDK.
+The dependency graph is a DAG. `@zinh8803/shared` defines contracts; `@zinh8803/core` depends only on those contracts. `@zinh8803/sdk` composes concrete providers, storage, retrieval and services. Hono and React are optional adapters, not dependencies of the SDK.
 
 | Layer | Packages |
 | --- | --- |
@@ -16,4 +16,4 @@ Lite Mode is extractive search. Standard Mode streams local model output. Agent 
 
 Tool calling uses explicit caller plans, capped at five, rather than native model-selected calls. Conversation summaries are bounded recent-history extracts. These limits are deliberate and are not claims of general autonomous reasoning.
 
-Domain Pack parsing lives in `@lka/domain`; persisted metadata/archive storage lives in `@lka/storage`; installation orchestration lives in the SDK. Each install creates a dedicated KB/agent and rolls back failed imports. Archives are not extracted to arbitrary filesystem paths.
+Domain Pack parsing lives in `@zinh8803/domain`; persisted metadata/archive storage lives in `@zinh8803/storage`; installation orchestration lives in the SDK. Each install creates a dedicated KB/agent and rolls back failed imports. Archives are not extracted to arbitrary filesystem paths.

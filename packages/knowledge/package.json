@@ -1,6 +1,6 @@
 {
-  "name": "@lka/knowledge",
-  "version": "0.1.0",
+  "name": "@zinh8803/knowledge",
+  "version": "0.2.0",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -15,16 +15,17 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@lka/shared": "workspace:*",
-    "@lka/storage": "workspace:*",
-    "csv-parse": "^5.6.0",
-    "mammoth": "^1.9.0",
-    "node-html-parser": "^7.0.1",
-    "unpdf": "^0.12.1"
+    "@zinh8803/shared": "workspace:*",
+    "@zinh8803/storage": "workspace:*",
+    "csv-parse": "^7.0.3",
+    "mammoth": "^1.13.1",
+    "node-html-parser": "^7.1.0",
+    "unpdf": "^1.9.1",
+    "yauzl": "^3.4.0"
   },
   "license": "MIT",
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=22.13.0"
   },
   "files": [
     "dist",
@@ -35,5 +36,17 @@
   ],
   "publishConfig": {
     "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zinh8803/ai_agent.git",
+    "directory": "packages/knowledge"
+  },
+  "homepage": "https://github.com/zinh8803/ai_agent#readme",
+  "bugs": {
+    "url": "https://github.com/zinh8803/ai_agent/issues"
+  },
+  "devDependencies": {
+    "@types/yauzl": "^2.10.3"
   }
 }

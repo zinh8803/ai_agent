@@ -65,7 +65,26 @@ export const CreateAgentSchema = z.object({
   enabledTools: z.array(z.string().trim().min(1)).default([])
 });
 
-export const UpdateAgentSchema = CreateAgentSchema.partial();
+export const UpdateAgentSchema = z.object({
+  name: CreateAgentSchema.shape.name.optional(),
+  description: CreateAgentSchema.shape.description.removeDefault().optional(),
+  avatar: CreateAgentSchema.shape.avatar.removeDefault().optional(),
+  systemInstructions: CreateAgentSchema.shape.systemInstructions.removeDefault().optional(),
+  knowledgeBaseId: CreateAgentSchema.shape.knowledgeBaseId.optional(),
+  model: CreateAgentSchema.shape.model.removeDefault().optional(),
+  responseEffort: CreateAgentSchema.shape.responseEffort.removeDefault().optional(),
+  mode: CreateAgentSchema.shape.mode.removeDefault().optional(),
+  language: CreateAgentSchema.shape.language.removeDefault().optional(),
+  temperature: CreateAgentSchema.shape.temperature.removeDefault().optional(),
+  contextLength: CreateAgentSchema.shape.contextLength.removeDefault().optional(),
+  maxOutputTokens: CreateAgentSchema.shape.maxOutputTokens.removeDefault().optional(),
+  maxRetrievalAttempts: CreateAgentSchema.shape.maxRetrievalAttempts.removeDefault().optional(),
+  strictDomainMode: CreateAgentSchema.shape.strictDomainMode.removeDefault().optional(),
+  requireCitations: CreateAgentSchema.shape.requireCitations.removeDefault().optional(),
+  allowGeneralKnowledge: CreateAgentSchema.shape.allowGeneralKnowledge.removeDefault().optional(),
+  enableConversationMemory: CreateAgentSchema.shape.enableConversationMemory.removeDefault().optional(),
+  enabledTools: CreateAgentSchema.shape.enabledTools.removeDefault().optional()
+});
 
 export const AskInputSchema = z.object({
   answerStyle: z.enum(['grounded', 'expanded']).optional(),

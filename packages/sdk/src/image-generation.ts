@@ -1,5 +1,5 @@
 import { randomInt, randomUUID } from 'node:crypto';
-import { mkdir, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, rename, rm, stat, writeFile, lstat } from 'node:fs/promises';
 import path from 'node:path';
 import {
   ImageGenerationSchema,
@@ -7,11 +7,12 @@ import {
   GeneratedImageSchema,
   LkaError,
   NotFoundError,
+  SecurityError,
   type ImageGenerationInput,
   type ImageGenerationJob,
   type ImageGenerationProvider,
   type GeneratedImage
-} from '@lka/shared';
+} from '@zinh8803/shared';
 
 export class ImageGenerationService {
   private readonly directory: string;
@@ -78,7 +79,10 @@ export class ImageGenerationService {
     const file = this.file(job.id, 'png');
     const metadata = this.file(job.id, 'json');
     try {
+      signal.throwIfAborted();
+      await this.assertSafePath();
       await mkdir(this.directory, { recursive: true });
+      await this.assertSafePath();
       const existing = await readdir(this.directory);
       if (existing.filter((name) => name.endsWith('.json')).length >= 200)
         throw new LkaError({
@@ -87,6 +91,7 @@ export class ImageGenerationService {
             'The gallery holds up to 200 images. Delete older images before generating more.',
           statusCode: 409
         });
+      signal.throwIfAborted();
       const bytes = await this.provider.generate(settings, signal);
       signal.throwIfAborted();
       if (!bytes.byteLength || bytes.byteLength > 16 * 1024 * 1024)
@@ -97,6 +102,9 @@ export class ImageGenerationService {
         settings,
         sizeBytes: bytes.byteLength
       };
+      await this.assertSafePath(file);
+      await this.assertSafePath(`${metadata}.tmp`);
+      await this.assertSafePath(metadata);
       await writeFile(file, bytes, { flag: 'wx' });
       await writeFile(`${metadata}.tmp`, JSON.stringify(image), { flag: 'wx' });
       signal.throwIfAborted();
@@ -106,7 +114,7 @@ export class ImageGenerationService {
     } catch (error) {
       await Promise.all(
         [file, metadata, `${metadata}.tmp`].map((target) =>
-          rm(target, { force: true }).catch(() => {})
+          this.assertSafePath(target).then(() => rm(target, { force: true })).catch(() => {})
         )
       );
       job.status = controller.signal.aborted ? 'cancelled' : 'failed';
@@ -119,12 +127,27 @@ export class ImageGenerationService {
       if (this.active?.id === job.id) this.active = null;
     }
   }
+  // The data directory and ancestors are trusted. Reject existing links;
+  // this does not provide race-free traversal against a hostile local writer.
+  private async assertSafePath(filename?: string): Promise<void> {
+    for (const target of filename ? [this.directory, filename] : [this.directory]) {
+      try {
+        if ((await lstat(target)).isSymbolicLink()) {
+          throw new SecurityError('Symlinks are forbidden inside generated image storage.');
+        }
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === 'ENOENT') continue;
+        throw error;
+      }
+    }
+  }
   private file(id: string, extension: 'png' | 'json'): string {
     return path.join(this.directory, `${ImageIdSchema.parse(id)}.${extension}`);
   }
   async get(id: string): Promise<GeneratedImage> {
     try {
       const filename = this.file(id, 'json');
+      await this.assertSafePath(filename);
       // JSON escaping can use six bytes per accepted UTF-16 code unit.
       // Keep a bounded read while allowing the full prompt/negative-prompt limits.
       if ((await stat(filename)).size > 64 * 1024) throw new Error('Oversized metadata');
@@ -136,6 +159,7 @@ export class ImageGenerationService {
     }
   }
   async list(): Promise<GeneratedImage[]> {
+    await this.assertSafePath();
     const entries = await readdir(this.directory).catch((error: NodeJS.ErrnoException) => {
       if (error.code === 'ENOENT') return [];
       throw error;
@@ -152,6 +176,7 @@ export class ImageGenerationService {
   async read(id: string): Promise<Uint8Array> {
     const image = await this.get(id);
     const filename = this.file(id, 'png');
+    await this.assertSafePath(filename);
     try {
       if ((await stat(filename)).size !== image.sizeBytes)
         throw new NotFoundError('Generated image', id);
@@ -164,6 +189,8 @@ export class ImageGenerationService {
   }
   async delete(id: string): Promise<void> {
     await this.get(id);
+    await this.assertSafePath(this.file(id, 'png'));
+    await this.assertSafePath(this.file(id, 'json'));
     await rm(this.file(id, 'png'), { force: true });
     await rm(this.file(id, 'json'), { force: true });
   }

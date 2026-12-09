@@ -1,4 +1,4 @@
-import { type ChatProvider, type QuestionInterpreterPort, ExecutionCancelledError } from '@lka/shared';
+import { type ChatProvider, type QuestionInterpreterPort, ExecutionCancelledError } from '@zinh8803/shared';
 
 /** Only well-known chat shorthand is expanded locally; identifiers and numbers stay intact. */
 export function normalizeQuestion(question: string): string {

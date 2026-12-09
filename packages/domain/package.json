@@ -1,6 +1,6 @@
 {
-  "name": "@lka/domain",
-  "version": "0.1.0",
+  "name": "@zinh8803/domain",
+  "version": "0.2.0",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -15,20 +15,20 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "zod": "^3.24.2",
-    "@lka/shared": "workspace:*",
-    "yauzl": "^3.2.0",
+    "@zinh8803/shared": "workspace:*",
+    "semver": "^7.8.6",
+    "yauzl": "^3.4.0",
     "yazl": "^3.3.1",
-    "semver": "^7.7.0"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@types/semver": "^7.8.0",
     "@types/yauzl": "^2.10.3",
-    "@types/yazl": "^3.3.0",
-    "@types/semver": "^7.7.0"
+    "@types/yazl": "^3.3.1"
   },
   "license": "MIT",
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=22.13.0"
   },
   "files": [
     "dist",
@@ -39,5 +39,14 @@
   ],
   "publishConfig": {
     "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zinh8803/ai_agent.git",
+    "directory": "packages/domain"
+  },
+  "homepage": "https://github.com/zinh8803/ai_agent#readme",
+  "bugs": {
+    "url": "https://github.com/zinh8803/ai_agent/issues"
   }
 }

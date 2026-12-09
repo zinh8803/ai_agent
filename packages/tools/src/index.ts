@@ -8,7 +8,7 @@ import {
   type ToolContext,
   type ToolDefinition,
   type ToolRegistryPort
-} from '@lka/shared';
+} from '@zinh8803/shared';
 
 export class ToolRegistry implements ToolRegistryPort {
   private readonly handlers = new Map<

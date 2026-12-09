@@ -3,7 +3,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { expect, it, vi } from 'vitest';
-import { LocalKnowledgeRuntime, type ImageGenerationJob } from '@lka/sdk';
+import { LocalKnowledgeRuntime, type ImageGenerationJob } from '@zinh8803/sdk';
 import { createApp } from './app.js';
 
 it('protects the image lifecycle and files with existing auth/origin rules', async () => {

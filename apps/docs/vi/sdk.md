@@ -3,7 +3,7 @@
 SDK chạy trong Node.js, không cần HTTP server hay giao diện web. `pnpm release:pack` tạo tarball local; chưa phát hành package lên registry trong công việc này.
 
 ```ts
-import { createLocalKnowledgeRuntime } from '@lka/sdk';
+import { createLocalKnowledgeRuntime } from '@zinh8803/sdk';
 const runtime = createLocalKnowledgeRuntime({ dataDir: './my-data' });
 try {
   const kb = runtime.createKnowledgeBase({ name: 'Hướng dẫn' });
@@ -21,7 +21,7 @@ try {
 
 ## Provider và công cụ
 
-Truyền `ChatProvider` hoặc `EmbeddingProvider` qua cấu hình runtime. Hợp đồng được xuất từ `@lka/sdk`. Chat provider phải thực hiện status/list/pull/generate/stream, tôn trọng AbortSignal và xác nhận tải model.
+Truyền `ChatProvider` hoặc `EmbeddingProvider` qua cấu hình runtime. Hợp đồng được xuất từ `@zinh8803/sdk`. Chat provider phải thực hiện status/list/pull/generate/stream, tôn trọng AbortSignal và xác nhận tải model.
 
 Đăng ký công cụ bằng `runtime.tools.register({ name, description, inputSchema, outputSchema, permission: 'read', timeoutMs, execute })`. Thêm tên vào `agent.enabledTools`, sau đó truyền `toolCalls: [{ name, input }]` vào lần hỏi Agent. Công cụ vẫn phải lọc kho kiến thức; kết quả công cụ không tự trở thành bằng chứng citation tin cậy.
 
@@ -31,4 +31,4 @@ Truyền `ChatProvider` hoặc `EmbeddingProvider` qua cấu hình runtime. Hợ
 
 `runtime.memory` có `window`, `rename`, `delete`, `export`. `runtime.regenerate(conversationId, agentId, signal, responseEffort)` giữ đáp án trước và thêm bản trả lời mới, không lặp lại câu hỏi. `responseEffort` tùy chọn không đổi cấu hình trợ lý.
 
-Ví dụ: `pnpm --filter @lka/examples sdk`, `pnpm --filter @lka/examples run tool`, `pnpm --filter @lka/examples run pack`. Ví dụ SDK/gói dùng thư mục tạm riêng.
+Ví dụ: `pnpm --filter @zinh8803/examples sdk`, `pnpm --filter @zinh8803/examples run tool`, `pnpm --filter @zinh8803/examples run pack`. Ví dụ SDK/gói dùng thư mục tạm riêng.

@@ -1,6 +1,6 @@
 import { lstat, readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { ValidationError } from '@lka/shared';
+import { ValidationError } from '@zinh8803/shared';
 import {
   PACK_LIMITS,
   createDomainPackArchive,

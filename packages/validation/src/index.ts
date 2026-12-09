@@ -5,7 +5,7 @@ import type {
   EvidenceAssessment,
   EvidenceInput,
   EvidenceValidatorPort
-} from '@lka/shared';
+} from '@zinh8803/shared';
 
 const normalize = (text: string): string =>
   text.normalize('NFC').toLowerCase().replace(/\s+/gu, ' ').trim();

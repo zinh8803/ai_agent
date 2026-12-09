@@ -1,6 +1,6 @@
 {
-  "name": "@lka/sdk",
-  "version": "0.1.0",
+  "name": "@zinh8803/sdk",
+  "version": "0.2.0",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -15,21 +15,21 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@lka/citations": "workspace:*",
-    "@lka/core": "workspace:*",
-    "@lka/domain": "workspace:*",
-    "@lka/validation": "workspace:*",
-    "@lka/knowledge": "workspace:*",
-    "@lka/providers": "workspace:*",
-    "@lka/retrieval": "workspace:*",
-    "@lka/shared": "workspace:*",
-    "@lka/storage": "workspace:*",
-    "@lka/tools": "workspace:*",
-    "@lka/memory": "workspace:*"
+    "@zinh8803/citations": "workspace:*",
+    "@zinh8803/core": "workspace:*",
+    "@zinh8803/domain": "workspace:*",
+    "@zinh8803/validation": "workspace:*",
+    "@zinh8803/knowledge": "workspace:*",
+    "@zinh8803/providers": "workspace:*",
+    "@zinh8803/retrieval": "workspace:*",
+    "@zinh8803/shared": "workspace:*",
+    "@zinh8803/storage": "workspace:*",
+    "@zinh8803/tools": "workspace:*",
+    "@zinh8803/memory": "workspace:*"
   },
   "license": "MIT",
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=22.13.0"
   },
   "files": [
     "dist",
@@ -40,5 +40,14 @@
   ],
   "publishConfig": {
     "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zinh8803/ai_agent.git",
+    "directory": "packages/sdk"
+  },
+  "homepage": "https://github.com/zinh8803/ai_agent#readme",
+  "bugs": {
+    "url": "https://github.com/zinh8803/ai_agent/issues"
   }
 }

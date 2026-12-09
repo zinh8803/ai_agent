@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import {
   ChunkingConfigSchema,
   CreateAgentSchema,
+  UpdateAgentSchema,
+  DomainPackPoliciesSchema,
   DeterministicTokenCounter,
   OllamaUnavailableError,
   SecurityError,
@@ -11,7 +13,7 @@ import {
   sha256Hex
 } from './index.js';
 
-describe('@lka/shared', () => {
+describe('@zinh8803/shared', () => {
   it('estimates tokens deterministically for Vietnamese and English text', () => {
     const counter = new DeterministicTokenCounter();
     const viText = 'Hệ thống AI chạy hoàn toàn cục bộ trên máy tính cá nhân của người dùng.';
@@ -66,4 +68,12 @@ describe('@lka/shared', () => {
     expect(err.code).toBe('OLLAMA_UNAVAILABLE');
     expect(err.userGuidance).toContain('ollama serve');
   });
+});
+
+
+it('keeps omitted update fields and domain pack policies absent', () => {
+  expect(UpdateAgentSchema.parse({ name: 'Renamed' })).toEqual({ name: 'Renamed' });
+  expect(UpdateAgentSchema.parse({})).toEqual({});
+  expect(DomainPackPoliciesSchema.parse({})).toEqual({});
+  expect(DomainPackPoliciesSchema.parse({ mode: 'lite' })).toEqual({ mode: 'lite' });
 });

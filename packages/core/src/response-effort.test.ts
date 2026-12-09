@@ -1,8 +1,8 @@
 import { expect, it } from 'vitest';
-import { SqliteDatabaseManager } from '@lka/storage';
-import { CitationEngine } from '@lka/citations';
-import { OllamaChatProvider } from '@lka/providers';
-import { type ResponseEffort } from '@lka/shared';
+import { SqliteDatabaseManager } from '@zinh8803/storage';
+import { CitationEngine } from '@zinh8803/citations';
+import { OllamaChatProvider } from '@zinh8803/providers';
+import { type ResponseEffort } from '@zinh8803/shared';
 import { AgentRuntime } from './agent-runtime.js';
 
 it.each<[ResponseEffort, number, number, number]>([

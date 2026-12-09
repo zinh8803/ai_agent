@@ -8,7 +8,7 @@ import {
   RUNTIME_VERSION,
   ValidationError,
   type DomainPackManifest
-} from '@lka/shared';
+} from '@zinh8803/shared';
 
 export const PACK_LIMITS = Object.freeze({
   archiveBytes: 50 * 1024 * 1024,

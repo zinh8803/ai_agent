@@ -1,7 +1,7 @@
 import { afterEach, expect, it } from 'vitest';
-import { SqliteDatabaseManager } from '@lka/storage';
-import { CitationEngine } from '@lka/citations';
-import type { RetrievedChunk } from '@lka/shared';
+import { SqliteDatabaseManager } from '@zinh8803/storage';
+import { CitationEngine } from '@zinh8803/citations';
+import type { RetrievedChunk } from '@zinh8803/shared';
 import { EvidenceValidator } from './index.js';
 
 const db = new SqliteDatabaseManager({ dbPath: ':memory:' });

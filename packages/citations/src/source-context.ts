@@ -1,4 +1,4 @@
-import { type Document, type DocumentChunk, type DocumentSourceContext, ValidationError } from '@lka/shared';
+import { type Document, type DocumentChunk, type DocumentSourceContext, ValidationError } from '@zinh8803/shared';
 
 export function buildSourceContext(document: Document, chunk: DocumentChunk): DocumentSourceContext {
   if (document.id !== chunk.documentId || document.knowledgeBaseId !== chunk.knowledgeBaseId) throw new ValidationError('Source does not belong to this document and knowledge base');

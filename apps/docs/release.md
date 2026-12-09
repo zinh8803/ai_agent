@@ -7,7 +7,7 @@ pnpm verify
 pnpm release:pack
 ```
 
-Tarballs are written to `release/`, with public declarations, sources, README and MIT license. Workspace dependency references are rewritten by pnpm pack. The release check inspects their contents and dependencies. Do not publish until you control the @lka scope or rename it consistently.
+Tarballs are written to `release/`, with public declarations, sources, README and MIT license. Workspace dependency references are rewritten by pnpm pack. The release check inspects their contents and dependencies. Do not publish until you control the @zinh8803 scope or rename it consistently.
 
 `.github/workflows/ci.yml` defines Windows/Linux/macOS jobs. A local Windows pass is not a substitute for running those remote jobs after a repository exists. The workflow has no registry credentials and does not publish automatically.
 

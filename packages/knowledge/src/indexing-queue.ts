@@ -4,7 +4,7 @@ import {
   NoopLogger,
   NotFoundError,
   type StorageRepositories
-} from '@lka/shared';
+} from '@zinh8803/shared';
 import type { DocumentIngestionService } from './ingestion-service.js';
 
 export interface BackgroundIndexingQueueOptions {
@@ -71,6 +71,11 @@ export class BackgroundIndexingQueue {
     return job;
   }
 
+  /** Whether a worker still owns database work, including its final cleanup. */
+  public get isProcessing(): boolean {
+    return this.processingPromise !== null;
+  }
+
   /** Waits until all currently queued jobs have finished processing */
   public async drain(): Promise<void> {
     this.kickWorker();
@@ -86,6 +91,15 @@ export class BackgroundIndexingQueue {
 
     this.processingPromise = this.processLoop().finally(() => {
       this.processingPromise = null;
+    });
+    // Enqueue is synchronous: observe worker failures even when no caller drains.
+    // Keep the original rejected promise so drain() can still report the failure.
+    void this.processingPromise.catch((error: unknown) => {
+      try {
+        this.logger.error('Background indexing worker stopped', {
+          error: error instanceof Error ? error.message : String(error)
+        });
+      } catch { /* A logger must not create another detached rejection. */ }
     });
   }
 

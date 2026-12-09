@@ -7,7 +7,7 @@ pnpm verify
 pnpm release:pack
 ```
 
-Tarball trong `release/` gồm declarations, mã nguồn, README và giấy phép MIT. pnpm pack đổi tham chiếu dependency workspace. Chỉ publish khi bạn sở hữu scope `@lka` hoặc đã đổi tên package nhất quán.
+Tarball trong `release/` gồm declarations, mã nguồn, README và giấy phép MIT. pnpm pack đổi tham chiếu dependency workspace. Chỉ publish khi bạn sở hữu scope `@zinh8803` hoặc đã đổi tên package nhất quán.
 
 CI trong `.github/workflows/ci.yml` có Windows/Linux/macOS. Kiểm thử local Windows không thay thế kết quả CI remote. Workflow không có thông tin đăng nhập registry và không tự publish.
 

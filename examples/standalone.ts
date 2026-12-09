@@ -1,7 +1,7 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { createLocalKnowledgeRuntime } from '@lka/sdk';
+import { createLocalKnowledgeRuntime } from '@zinh8803/sdk';
 
 const dataDir = await mkdtemp(path.join(os.tmpdir(), 'lka-example-'));
 const runtime = createLocalKnowledgeRuntime({ dataDir });

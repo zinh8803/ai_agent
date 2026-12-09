@@ -154,7 +154,7 @@ pnpm lka ask "Làm thế nào cấu hình database migration?" --agent "Yii2 Exp
 ## Sử dụng trực tiếp qua Developer SDK (Node.js)
 
 ```ts
-import { createLocalKnowledgeRuntime } from '@lka/sdk';
+import { createLocalKnowledgeRuntime } from '@zinh8803/sdk';
 
 const runtime = createLocalKnowledgeRuntime({
   dataDir: './.lka-data',
@@ -230,9 +230,9 @@ Run `pnpm exec vitest run tests/eval/phase3.test.ts` to refresh `tests/eval/repo
 Dùng Node >=22.13 và pnpm11.5.1. `pnpm release:pack` tạo 13 tarball trong release/, kiểm tra LICENSE/README/declarations và workspace dependencies. `pnpm release:smoke` cài tarballs vào consumer riêng và kiểm tra SDK/native SQLite/citation/declarations. Không publish npm hoặc cloud.
 
 ```sh
-pnpm --filter @lka/examples sdk
-pnpm --filter @lka/examples tool
-pnpm --filter @lka/examples run pack
+pnpm --filter @zinh8803/examples sdk
+pnpm --filter @zinh8803/examples tool
+pnpm --filter @zinh8803/examples run pack
 pnpm lka pack create domain-packs/example example.zip
 pnpm lka pack validate example.zip
 pnpm lka pack import example.zip

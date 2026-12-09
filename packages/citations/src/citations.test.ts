@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { SqliteDatabaseManager } from '@lka/storage';
+import { SqliteDatabaseManager } from '@zinh8803/storage';
 import { CitationEngine } from './index.js';
 
-describe('@lka/citations', () => {
+describe('@zinh8803/citations', () => {
   let dbManager: SqliteDatabaseManager;
 
   beforeEach(() => {

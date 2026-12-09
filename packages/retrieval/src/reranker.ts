@@ -3,7 +3,7 @@ import {
   type Reranker,
   type RetrievedChunk,
   normalizeTextNfc
-} from '@lka/shared';
+} from '@zinh8803/shared';
 import { buildFts5Query } from './keyword-retriever.js';
 
 /**

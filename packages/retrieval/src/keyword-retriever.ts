@@ -6,7 +6,8 @@ import {
   type Retriever,
   type StorageRepositories,
   normalizeTextNfc
-} from '@lka/shared';
+} from '@zinh8803/shared';
+import { validateRetrievalOptions } from './input-validation.js';
 
 const STOP_WORDS = new Set([
   'biết',
@@ -120,6 +121,7 @@ export class Fts5KeywordRetriever implements Retriever {
   }
 
   public async retrieve(options: RetrievalOptions): Promise<RetrievalResult> {
+    validateRetrievalOptions({ ...options, topK: options.topK ?? this.defaultTopK, candidateCount: options.candidateCount ?? this.defaultCandidateCount });
     if (options.signal?.aborted) {
       throw new ExecutionCancelledError();
     }
@@ -149,8 +151,9 @@ export class Fts5KeywordRetriever implements Retriever {
     const cached = this.cache.get(cacheKey);
     if (cached) {
       return {
-        ...cached,
+        ...structuredClone(cached),
         query: options.query,
+        normalizedQuery,
         durationMs: Date.now() - startedAt
       };
     }
@@ -191,7 +194,7 @@ export class Fts5KeywordRetriever implements Retriever {
         this.cache.delete(oldestKey);
       }
     }
-    this.cache.set(cacheKey, result);
+    this.cache.set(cacheKey, structuredClone(result));
 
     return result;
   }

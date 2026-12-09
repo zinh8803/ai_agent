@@ -152,5 +152,56 @@ Bảng theo dõi tiến độ thực thi dự án theo [IMPLEMENTATION_PLAN.md](
 - [x] Thêm Giải thích mở rộng trong chat: ví dụ AI tự tạo có nhãn, nguồn tài liệu tách riêng, gửi/tạo lại/lưu hội thoại;152tests pass và thử model local thực tế. Code minh họa chưa được chạy/kiểm thử.
 - [x] Sửa6review Copilot PR1: source references, đủ nguồn mở rộng, bảo toàn chỉ số code, truy vấn không dấu, đọc1document và index lịch sử;159tests pass, backup trước migration4.
 - [x] Sửa review mới về kiểm tra tài liệu trùng: fingerprint chuẩn hóa có index theo KB, migration5/reindex đồng bộ, không đọc toàn bộ kho mỗi lần; verify160/160 và HTTP dữ liệu thật pass.
+
+## npm release readiness — 2026-12-08
+
+- [x] Initial package metadata/docs preparation and external artifact smoke, verified Node24 build/lint/types/168tests.
+- [x] Reject incomplete model pull streams with regression test.
+- [ ] Complete full-source audit and remediate dependency/security findings in NPM_RELEASE_AUDIT.md.
+- [ ] Verify scope ownership, licenses, Node22/24 OS matrix and controlled OIDC release configuration.
+
+- [x] Provider body timeout and existing storage symlink regressions, verify170tests and external artifacts pass.
+- [x] Compatible dependency updates reduce advisories to10 with0Critical.
+- [x] Resolve remaining Zod/docs dependency advisories (remaining release gates tracked below).
+
+- [x] Zod4/default-preserving updates and docs Vite override; dependency audit0; verify171tests.
+- [x] External consumer smoke on Linux Node22.22.3 and Node24.22.3.
+- [ ] Complete full-source/license review and remote Windows/macOS CI, scope/OIDC configuration.
+
+- [x] Changesets plan, topological artifact validation and production license inventory.
+- [x] Preserve original document on failed incremental replacement,172tests and external smoke pass.
+- [x] Reconcile newer image/docs code through origin/codex/development3739171 (same tree as main3f2102b).
+- [ ] Finish source/OS/release ownership gates.
+
+- [x] Guard SDK SQLite close during background indexing and observe detached worker failures; two lifecycle regressions.
+- [x] Verify final working changes on Linux Node22 and24:174tests/35files, build/lint/typecheck and13artifact consumer smoke on both runtimes.
+- [x] Consolidate current audit evidence and preserve explicit unverified release gates.
+
+- [x] Reproduce/fix migration stale snapshot and SQLite constructor handle leak.
+- [x] Reproduce/fix foreign-KB vector writes and constrain native/JS semantic search joins.
+- [x] Verify storage fixes on Node22/24:178tests/37files; rebuild13tarballs.
 - [x] Khôi phục mục Tạo ảnh trên web local sau merge PR3 bằng build/restart; verify184/184, HTTP trang/bundle/API pass; ComfyUI chưa chạy.
 - [x] Sửa URL docs không có đuôi .html (hướng dẫn tạo ảnh VI/EN); build/lint và7kiểm tra HTTP pass.
+
+- [x] Move audit to codex/development, merge upstream, fix ComfyUI Zod4 integration;195tests on Node22/24.
+
+- [x] Mitigate generated-image symlinks and prevent provider calls after early cancellation;198tests on Node22/24.
+
+- [x] Inventory83production sources and263tracked text files; document static/manual coverage separately.
+- [x] Inspect resolved production install hooks and actual baseline six-job remote CI; record missing npm authentication.
+- [x] Bound stalled custom chat stream reads; verify cancellation/timeout release and actual artifact error/cancellation/native-load behavior.
+- [x] Guard runtime/manifest version consistency during release packing;200tests on Linux Node22/24 and both artifact consumers pass.
+
+- [x] Bound direct DOCX expansion before Mammoth; regression and Linux Node24 full verify pass (201tests).
+- [x] Xác minh CI PR6 đủ6OS/Node jobs và tài khoản npm zinh8803; đổi scope cá nhân, áp dụng Changesets0.2.0 và đồng bộ runtime/Domain Pack mẫu.
+- [ ] Hoàn tất kiểm tra artifact scope cá nhân và phát hành npm; audit toàn bộ source vẫn còn mục chưa đóng.
+- [x] Kiểm thử candidate @zinh8803/*0.2.0:201tests/42files,13tarballs và cài consumer độc lập SDK/CLI/native/declarations pass.
+- [x] Audit hồi quy cache và tham số SDK/CLI:11case fail trước sửa,15targeted tests pass sau sửa; chưa publish.
+
+- [x] Hoàn tất review87production files; sửa cache/input/log/shutdown/FTS/UI race, verify215tests/46files, audit0advisories và13artifact consumer pass.
+- [ ] Xác minh CI đúng commit audit cuối và publish npm sau khi đủ gate.
+
+- [x] CI đúng audit commit eeac687 pass6/6;13tarballs dry-run pass.
+- [ ] npm publish: chờ tài khoản xác thực2FA; lần publish đầu bị E403, registry vẫn404.
+
+- [x] Publish13package @zinh8803/*0.2.0, xác minh SHA512 registry và cài thử npm cache mới: SDK/native/types/Lite/citation/cancellation/CLI help pass.

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { EmbeddingOptions, EmbeddingProvider, EmbeddingResult } from '@lka/shared';
-import { SqliteDatabaseManager } from '@lka/storage';
+import type { EmbeddingOptions, EmbeddingProvider, EmbeddingResult } from '@zinh8803/shared';
+import { SqliteDatabaseManager } from '@zinh8803/storage';
 import {
   Fts5KeywordRetriever,
   HybridRetriever,
@@ -39,7 +39,7 @@ class MockEmbeddingProvider implements EmbeddingProvider {
   }
 }
 
-describe('@lka/retrieval', () => {
+describe('@zinh8803/retrieval', () => {
   let dbManager: SqliteDatabaseManager;
 
   beforeEach(() => {

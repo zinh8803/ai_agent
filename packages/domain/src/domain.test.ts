@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { DomainGuardInput, RetrievedChunk } from '@lka/shared';
+import type { DomainGuardInput, RetrievedChunk } from '@zinh8803/shared';
 import { DomainGuard } from './index.js';
 
 const guard = new DomainGuard();

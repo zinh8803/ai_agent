@@ -126,3 +126,10 @@ Các quyết định kỹ thuật đã chốt để giữ tính nhất quán xuy
 ## 2026-12-07 — Persist normalized document fingerprints
 - Duplicate quality checks query indexed metadata rather than load all peer bodies. Fingerprint is SHA-256(NFC(text), whitespace collapsed and trimmed), case sensitive; empty text maps to NULL. Match Ready peers in the target KB, excluding self.
 - Migration5 backfills legacy rows using a deterministic SQLite function, processing one body at a time; this is one-time work proportional to corpus size. finalizeIngestion updates text/hash atomically, including reindex. Pure quality helper keeps its existing peer-based API for standalone callers; SDK supplies indexed duplicate metadata.
+
+## npm audit compatibility decisions — 2026-12-08
+- ADR-009 validation tooling is superseded by the verified dependency-remediation change: shared schemas now use Zod4 and native z.toJSONSchema. Explicit optional update schemas preserve omission semantics; public schema type/error-format changes are release-noted.
+- SDK close remains synchronous and now throws while background indexing is active. Applications finish other outstanding operations, await drainIndexingQueue(), then close. No implicit cancellation or asynchronous signature change.
+
+## 2026-12-08 — npm personal scope
+- User owns/selected npm login zinh8803. Public package namespace changes from @lka to @zinh8803; no backward aliases are published. First candidate version0.2.0 follows the existing minor Changeset for Node/Zod4 changes. Root/apps/examples stay private. Old audit/handoff names describe historical artifacts, not current install commands.
